@@ -420,11 +420,20 @@ input[type=color]{width:44px;height:42px;border:0;border-radius:12px;background:
 .chead input[type=text]{flex:1;min-width:0;background:transparent;box-shadow:none;padding:8px 6px;font-weight:700}
 .cic{width:32px;height:32px;flex:none;border:0;border-radius:10px;background:transparent;color:var(--mut);display:grid;place-items:center;transition:background .2s,color .2s}.cic:hover{background:var(--hov);color:var(--ink)}.cic.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
 .cic.del:hover,.cic.del.sure{color:#d1435b;background:#d1435b14}
-.cedit{padding:10px 4px 4px}.cpal{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:7px}
+.cedit{padding:10px 4px 4px}.cpal{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
 .cpal button,.cpick{aspect-ratio:1;width:100%;border-radius:50%;border:0;box-shadow:0 0 0 1px #00000012 inset;transition:transform .12s,box-shadow .2s;padding:0}
 .cpal button:hover{transform:scale(1.12)}.cpal button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 .cpick{position:relative;display:grid;place-items:center;background:var(--soft);box-shadow:0 0 0 1.5px var(--dash) inset!important;cursor:var(--hand);max-width:40px;max-height:40px;overflow:hidden}.cpick span{font-weight:800;color:var(--mut);font-size:16px;line-height:1;pointer-events:none}.cpick:hover span{color:var(--ink)}.cpick input{position:absolute;inset:0;opacity:0;cursor:inherit;width:100%;height:100%}
 .cpat{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.cpat button{border:0;background:var(--soft);border-radius:999px;padding:6px 12px 6px 6px;display:inline-flex;align-items:center;gap:7px;font:inherit;font-weight:700;font-size:13px;color:var(--ink)}.cpat button i{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px #00000014 inset}.cpat button.on{background:var(--card);box-shadow:0 0 0 2px var(--acc)}
+.mv{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;animation:fadeIn .3s}
+.mvh{font-size:12px;font-weight:800;color:var(--mut);text-align:center;padding:2px 0 4px}
+.mvd{min-height:clamp(76px,12vh,118px);background:var(--soft);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:3px;cursor:var(--hand);transition:background .2s,box-shadow .2s;min-width:0;overflow:hidden}
+.mvd:hover{background:var(--hov)}.mvd.out{opacity:.45}.mvd.today{box-shadow:0 0 0 2px var(--acc) inset}
+.mvn{display:flex;align-items:center;justify-content:space-between;gap:4px}.mvn b{font-size:13px;font-weight:800}.mvd.today .mvn b{color:var(--acc)}.mvn em{font-style:normal;font-size:10px;font-weight:800;color:var(--acc)}
+.mve{border:0;border-radius:7px;padding:3px 6px;font:inherit;font-size:11.5px;font-weight:700;color:var(--evink,#2b2232);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;width:100%}.mve i{font-style:normal;opacity:.7;font-weight:800}
+.mvm{font-size:11px;font-weight:800;color:var(--mut);padding-left:4px}
+@media (max-width:560px){.mvn em{font-size:0;width:6px;height:6px;border-radius:50%;background:var(--acc)}.mv{gap:3px}.mvd{min-height:64px;padding:4px;border-radius:10px}.mve{font-size:0;height:6px;padding:0;border-radius:4px}.mve i{display:none}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}}
 .catrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;margin-bottom:8px}
 .sw{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}
 .elinks{display:grid;gap:6px;margin-bottom:8px}
@@ -539,7 +548,7 @@ body.calm *{animation:none!important;transition:none!important}
     <button class="btn ic" id="next" aria-label="Suivant">›</button>
     <label class="wk"><span id="wk"></span><input type="date" id="jump" aria-label="Aller à une date"></label>
     <div class="sp"></div>
-    <nav class="tabs" id="view"><button data-v="day">Jour</button><button data-v="week">Semaine</button></nav>
+    <nav class="tabs" id="view"><button data-v="day">Jour</button><button data-v="week">Semaine</button><button data-v="month">Mois</button></nav>
     <button class="btn ic" id="fit" aria-label="Ajuster à l’écran"></button>
    </div>
    <div class="qrow"><div class="qa"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="text" id="qa" autocomplete="off" placeholder="Ajouter vite, ex. Musée jeudi 10h 18h" aria-label="Saisie rapide"><kbd>⌘K</kbd><button class="qgo" id="qgo" type="button">Ajouter</button><div class="qp" id="qp"></div></div>
