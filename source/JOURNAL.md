@@ -41,3 +41,5 @@ Ce dossier garde la source complète de Plume, pour reprendre le travail dans un
   * Bug de sauvegarde corrigé. Quand l’appareil n’avait pas de copie locale (artefact Claude, nouvel appareil), le guide de bienvenue se relançait avant l’arrivée des données en ligne et pouvait les écraser. Maintenant l’app attend les données en ligne, ne pousse rien avant, et ferme le guide si le compte est déjà prêt.
   * Les moments courts restent dans leur case horaire, texte ajusté sans déborder. Emoji d’humeur centré dans le rond.
   * Sélecteur d’heure maison dans la DA (colonnes Heure et Minutes), à la place de celui du système.
+  * Listes de choix (Rappel, réglages) dans la DA de l’app.
+  * Lieu sur une couleur (lieu habituel) et sur chaque moment, bouton Itinéraire qui ouvre Plans sur Apple ou Google Maps ailleurs, aussi dans « Et maintenant ».
