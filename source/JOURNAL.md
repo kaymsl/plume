@@ -33,6 +33,7 @@ Ce dossier garde la source complète de Plume, pour reprendre le travail dans un
 * 7 décembre 2026
   * Palette de couleurs rangée par teintes en dégradé, pois et rayures lisibles sur toutes les couleurs.
   * Palette fermée par défaut, elle s'ouvre en touchant le rond.
-  * Vue Jour, Semaine et Mois dans le calendrier.
+  * Vue Jour, Semaine, Mois et Année dans le calendrier.
   * Rond d'humeur en haut qui colore toute l'app, neutre par défaut en clair et en sombre.
   * Bug corrigé, le choix de couleur d'un moment était écrasé en petit rond « Trava ».
+  * Vue Année avec les 12 mois, chaque jour occupé coloré par son moment, touche un mois pour la vue Mois ou un jour pour la vue Jour.

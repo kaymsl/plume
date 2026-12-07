@@ -440,6 +440,15 @@ input[type=color]{width:44px;height:42px;border:0;border-radius:12px;background:
 .moods button{border:0;background:var(--soft);border-radius:16px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:var(--hand);transition:background .2s,box-shadow .2s,transform .2s}
 .moods button:hover{background:var(--hov);transform:translateY(-1px)}.moods button.on{box-shadow:0 0 0 2px var(--acc) inset;background:var(--card)}
 .moods i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:19px;box-shadow:0 4px 12px #0000001a}
+.yrv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;animation:fadeIn .3s}
+.yrm{background:var(--soft);border-radius:16px;padding:10px 10px 8px;min-width:0}.yrm.yr-now{box-shadow:0 0 0 2px var(--acc) inset}
+.yrh{border:0;background:none;font:inherit;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px;cursor:var(--hand);color:var(--ink)}.yrh b{font-size:14px;font-weight:800}.yrh:hover b{color:var(--acc)}
+.yrh small{font-size:10.5px;font-weight:800;color:var(--mut);background:var(--card);border-radius:999px;padding:1px 7px}
+.yrw,.yrg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}.yrw i{font-style:normal;font-size:9.5px;font-weight:800;color:var(--mut);padding-bottom:2px}
+.yrd{border:0;background:none;font:inherit;font-size:11px;font-weight:600;color:var(--ink);aspect-ratio:1;border-radius:50%;padding:0;cursor:var(--hand);position:relative;transition:background .15s}
+.yrd:hover{background:var(--hov)}.yrd.yr-has{background:var(--yc);color:#2b2232;font-weight:800}.yrd.yr-td{box-shadow:0 0 0 2px var(--acc);font-weight:800;color:var(--acc)}.yrd.yr-has.yr-td{color:#2b2232}
+@media (max-width:1100px){.yrv{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.yrv{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.yrm{padding:8px 6px 6px}.yrd{font-size:10px}}
 .catrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;margin-bottom:8px}
 .sw{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}
 .elinks{display:grid;gap:6px;margin-bottom:8px}
@@ -555,7 +564,7 @@ body.calm *{animation:none!important;transition:none!important}
     <button class="btn ic" id="next" aria-label="Suivant">›</button>
     <label class="wk"><span id="wk"></span><input type="date" id="jump" aria-label="Aller à une date"></label>
     <div class="sp"></div>
-    <nav class="tabs" id="view"><button data-v="day">Jour</button><button data-v="week">Semaine</button><button data-v="month">Mois</button></nav>
+    <nav class="tabs" id="view"><button data-v="day">Jour</button><button data-v="week">Semaine</button><button data-v="month">Mois</button><button data-v="year">Année</button></nav>
     <button class="btn ic" id="fit" aria-label="Ajuster à l’écran"></button>
    </div>
    <div class="qrow"><div class="qa"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="text" id="qa" autocomplete="off" placeholder="Ajouter vite, ex. Musée jeudi 10h 18h" aria-label="Saisie rapide"><kbd>⌘K</kbd><button class="qgo" id="qgo" type="button">Ajouter</button><div class="qp" id="qp"></div></div>

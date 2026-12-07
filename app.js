@@ -159,7 +159,7 @@ function trips(list){const out=[];
 /* rendu */
 const hp=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hp'))||52;
 const wkStart=d=>st.ui.ws===0?addD(d,-d.getDay()):mon(d);
-const days=()=>st.view==='month'?(()=>{const a=new Date(anchor.getFullYear(),anchor.getMonth(),1),n=new Date(a.getFullYear(),a.getMonth()+1,0).getDate();return Array.from({length:n},(_,i)=>addD(a,i))})():st.view==='day'?[addD(anchor,0)]:[0,1,2,3,4,5,6].map(i=>addD(wkStart(anchor),i)).filter(d=>st.ui.we||wd(d)<5);
+const days=()=>(st.view==='month'||st.view==='year')?(()=>{const a=new Date(anchor.getFullYear(),anchor.getMonth(),1),n=new Date(a.getFullYear(),a.getMonth()+1,0).getDate();return Array.from({length:n},(_,i)=>addD(a,i))})():st.view==='day'?[addD(anchor,0)]:[0,1,2,3,4,5,6].map(i=>addD(wkStart(anchor),i)).filter(d=>st.ui.we||wd(d)<5);
 const isoW=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-wd(d)),f=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-f)/864e5-3+wd(f))/7)};
 const FIT_IN='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',FIT_OUT='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 function fitH(){const r=document.documentElement;const fit=st.fit!==false;$('fit').innerHTML=fit?FIT_OUT:FIT_IN;$('fit').title=fit?'Agrandir les heures':'Voir toute la journée';
@@ -175,7 +175,8 @@ function header(){const n=new Date(),h=n.getHours();
  const ds=days(),a=ds[0],b=ds[ds.length-1];
  $('wk').textContent=st.view==='day'?cap(DN[wd(a)])+' '+a.getDate()+' '+MN[a.getMonth()]+(()=>{const i=dayInfo(dkey(a));return i.fer||i.key?' · '+(i.fer||i.key):''})():a.getMonth()===b.getMonth()?`${a.getDate()} au ${b.getDate()} ${MN[b.getMonth()]}`:`${a.getDate()} ${MN[a.getMonth()]} au ${b.getDate()} ${MN[b.getMonth()]}`;
  if(st.view==='month')$('wk').textContent=cap(MN[anchor.getMonth()])+' '+anchor.getFullYear();
- if(st.ui.wn&&st.view!=='month')$('wk').insertAdjacentHTML('beforeend',`<small class="wn">S${isoW(ds[Math.floor(ds.length/2)])}</small>`);$('jump').value=dkey(anchor);[...$('view').children].forEach(x=>x.classList.toggle('on',x.dataset.v===st.view));document.body.classList.toggle('erase',tool==='erase');document.body.classList.toggle('dupmode',tool==='dup');document.body.classList.toggle('selmode',tool==='sel')}
+ if(st.view==='year')$('wk').textContent=String(anchor.getFullYear());
+ if(st.ui.wn&&st.view!=='month'&&st.view!=='year')$('wk').insertAdjacentHTML('beforeend',`<small class="wn">S${isoW(ds[Math.floor(ds.length/2)])}</small>`);$('jump').value=dkey(anchor);[...$('view').children].forEach(x=>x.classList.toggle('on',x.dataset.v===st.view));document.body.classList.toggle('erase',tool==='erase');document.body.classList.toggle('dupmode',tool==='dup');document.body.classList.toggle('selmode',tool==='sel')}
 function pal(){
  const icPen='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="m14 7 3 3"/></svg>';
  const icDup='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
@@ -193,7 +194,16 @@ function monthCal(){const a=new Date(anchor.getFullYear(),anchor.getMonth(),1),w
  for(let i=0;i<cells;i++){const d=addD(start,i),k=dkey(d),inM=d.getMonth()===a.getMonth(),L=occ(k),inf=dayInfo(k),max=3;
   h+=`<div class="mvd${inM?'':' out'}${k===tk?' today':''}" data-k="${k}"><div class="mvn"><b>${d.getDate()}</b>${inf.fer?`<em title="${esc(inf.fer)}">férié</em>`:''}</div>${L.slice(0,max).map(e=>{const c=cat(e.c);return `<button class="mve" data-id="${e.id}" data-od="${e.od||''}" data-k="${k}" style="background:${bg(c)}" title="${esc((e.t||c.name)+' · '+fm(e.s)+' à '+fm(e.e))}"><i>${fm(e.s)}</i> ${esc(e.t||c.name)}</button>`}).join('')}${L.length>max?`<span class="mvm">+${L.length-max}</span>`:''}</div>`}
  g.innerHTML=h;$('cal').replaceChildren(g)}
-function cal(){if(st.view==='month')return monthCal();const ds=days(),H=hp(),tk=dkey(new Date());
+function yearCal(){const Y=anchor.getFullYear(),ws=st.ui.ws??1,tk=dkey(new Date());
+ const g=document.createElement('div');g.className='yrv'+(dir>0?' in-l':dir<0?' in-r':'');dir=0;let h='';
+ for(let m=0;m<12;m++){const a=new Date(Y,m,1),off=((a.getDay()-ws)+7)%7,n=new Date(Y,m+1,0).getDate();let cnt=0,c='';
+  const ini=[0,1,2,3,4,5,6].map(i=>DN[(((ws+6)%7)+i)%7][0].toUpperCase());
+  for(let i=0;i<off;i++)c+='<span></span>';
+  for(let d=1;d<=n;d++){const k=dkey(new Date(Y,m,d)),L=occ(k);cnt+=L.length;const col=L.length?bg(cat(L[0].c)):'';
+   c+=`<button class="yrd${k===tk?' yr-td':''}${L.length?' yr-has':''}" data-k="${k}" title="${d} ${MN[m]}${L.length?' · '+L.length+' moment'+(L.length>1?'s':''):''}"${L.length?` style="--yc:${col.includes('gradient')?cat(L[0].c).col:col}"`:''}>${d}</button>`}
+  h+=`<section class="yrm${Y===new Date().getFullYear()&&m===new Date().getMonth()?' yr-now':''}"><button class="yrh" data-m="${m}"><b>${cap(MN[m])}</b>${cnt?`<small>${cnt}</small>`:''}</button><div class="yrw">${ini.map(x=>`<i>${x}</i>`).join('')}</div><div class="yrg">${c}</div></section>`}
+ g.innerHTML=h;$('cal').replaceChildren(g)}
+function cal(){if(st.view==='month')return monthCal();if(st.view==='year')return yearCal();const ds=days(),H=hp(),tk=dkey(new Date());
  const g=document.createElement('div');g.className='cg'+(st.view==='day'?' day':'')+(dir>0?' in-l':dir<0?' in-r':'');dir=0;
  g.style.gridTemplateColumns=`46px repeat(${ds.length},minmax(0,1fr))`;
  let h='<div></div>'+ds.map(d=>{const k=dkey(d),pins=st.posts.filter(p=>p.due===k&&!p.done).length;const inf=dayInfo(k);return `<button class="dh${k===tk?' today':''}${inf.fer?' fer':''}" data-k="${k}" title="${esc([inf.fer,inf.key].filter(Boolean).join(' · '))}"><small>${DN[wd(d)].slice(0,3)}</small><b>${d.getDate()}</b>${inf.fer||inf.key?`<em class="hl ${inf.fer?'f':'k'}">${esc(inf.fer||inf.key)}</em>`:'<em class="hl" style="visibility:hidden">.</em>'}<span class="pin">${'<i></i>'.repeat(Math.min(pins,3))}</span></button>`}).join('');
@@ -514,9 +524,10 @@ function editEv(o,isNew){
 /* glisser : créer, déplacer, étirer en haut et en bas */
 const snapM=y=>Math.round(y/hp()*60/SNAP)*SNAP+START*60;
 let drag=null,lastTap={};
-$('cal').addEventListener('click',e=>{if(st.view!=='month')return;const ev=e.target.closest('.mve');if(ev){const o=occ(ev.dataset.k).find(x=>x.id===ev.dataset.id&&String(x.od||'')===ev.dataset.od)||occ(ev.dataset.k).find(x=>x.id===ev.dataset.id);if(o)editEv(o,false);return}
+$('cal').addEventListener('click',e=>{if(st.view==='year'){const mh=e.target.closest('.yrh');if(mh){anchor=new Date(anchor.getFullYear(),+mh.dataset.m,1);st.view='month';save();render();return}const yd=e.target.closest('.yrd');if(yd){anchor=pd(yd.dataset.k);st.view='day';save();render()}return}
+ if(st.view!=='month')return;const ev=e.target.closest('.mve');if(ev){const o=occ(ev.dataset.k).find(x=>x.id===ev.dataset.id&&String(x.od||'')===ev.dataset.od)||occ(ev.dataset.k).find(x=>x.id===ev.dataset.id);if(o)editEv(o,false);return}
  const d=e.target.closest('.mvd');if(d){anchor=pd(d.dataset.k);st.view='day';save();render()}});
-$('cal').addEventListener('pointerdown',e=>{if(st.view==='month')return;
+$('cal').addEventListener('pointerdown',e=>{if(st.view==='month'||st.view==='year')return;
  const dh=e.target.closest('.dh');if(dh){anchor=pd(dh.dataset.k);if(st.view==='week'){st.view='day';save()}render();return}
  const tr=e.target.closest('.trip');if(tr&&tool!=='erase'){e.preventDefault();tripDlg(tr.dataset.id,tr.dataset.k,tr.dataset.od);return}
  const ev=e.target.closest('.ev'),col=e.target.closest('.col');if(!col)return;e.preventDefault();
@@ -602,7 +613,7 @@ function removeOccRaw(id,od){const b=st.ev.find(x=>x.id===id);if(!b)return;if(is
 function removeOcc(id,od,quiet){const b=st.ev.find(x=>x.id===id);if(!b)return;snap();if(!quiet&&tool==='erase')toast('Effacé','',true);if(isRec(b))b.ex=[...(b.ex||[]),od];else st.ev=st.ev.filter(x=>x.id!==id);save();cal();side();space()}
 
 /* navigation */
-function go(n){dir=n;anchor=st.view==='month'?new Date(anchor.getFullYear(),anchor.getMonth()+n,1):addD(anchor,n*(st.view==='day'?1:7));render()}
+function go(n){dir=n;anchor=st.view==='year'?new Date(anchor.getFullYear()+n,0,1):st.view==='month'?new Date(anchor.getFullYear(),anchor.getMonth()+n,1):addD(anchor,n*(st.view==='day'?1:7));render()}
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 $('fit').onclick=()=>{st.fit=st.fit===false;save();fitH();cal()};
 $('todayB').onclick=()=>{anchor=new Date();render()};
