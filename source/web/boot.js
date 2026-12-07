@@ -2,7 +2,8 @@
 import { FIREBASE_CONFIG, ADMIN_EMAILS } from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
-  sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+  sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signOut,
+  signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, getDocFromCache, setDoc,
   onSnapshot, collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
@@ -44,13 +45,29 @@ $('gMailF').onsubmit = async e => {
     say('C’est envoyé. Ouvre le mail de Plume et touche le lien, sur cet appareil.', 'ok');
   } catch (x) { say('Envoi impossible pour le moment. Vérifie l’adresse et ta connexion.', 'err'); }
 };
+// ---------- mot de passe ----------
+let pwCreate = false;
+$('gSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; [...$('gSeg').children].forEach(x => x.classList.toggle('on', x === b));
+  const pw = b.dataset.m === 'pw'; $('gPwF').hidden = !pw; $('gMailF').hidden = pw;
+  say(pw ? (pwCreate ? 'Choisis un mot de passe d’au moins 6 caractères.' : 'Connecte toi avec ton adresse mail et ton mot de passe.') : 'Tu reçois un lien par mail, tu le touches, et tu es connectée. Pas de mot de passe.'); };
+$('gEye').onclick = () => { const i = $('gPw'), v = i.type === 'password'; i.type = v ? 'text' : 'password'; $('gEye').textContent = v ? 'Cacher' : 'Voir'; };
+$('gPwMode').onclick = () => { pwCreate = !pwCreate; $('gPwGo').textContent = pwCreate ? 'Créer mon compte' : 'Me connecter'; $('gPwMode').textContent = pwCreate ? 'J’ai déjà un compte' : 'Créer mon compte';
+  $('gPw').autocomplete = pwCreate ? 'new-password' : 'current-password'; say(pwCreate ? 'Choisis un mot de passe d’au moins 6 caractères.' : 'Connecte toi avec ton adresse mail et ton mot de passe.'); };
+const PWERR = { 'auth/invalid-credential': 'Adresse ou mot de passe incorrect.', 'auth/wrong-password': 'Mot de passe incorrect.', 'auth/user-not-found': 'Aucun compte avec cette adresse. Touche « Créer mon compte ».',
+  'auth/email-already-in-use': 'Un compte existe déjà avec cette adresse. Connecte toi, ou utilise « Mot de passe oublié ».', 'auth/weak-password': 'Mot de passe trop court, 6 caractères minimum.',
+  'auth/invalid-email': 'Cette adresse mail n’est pas valable.', 'auth/too-many-requests': 'Trop d’essais. Patiente quelques minutes.', 'auth/operation-not-allowed': 'La connexion par mot de passe n’est pas encore activée.', 'auth/network-request-failed': 'Pas de réseau pour le moment.' };
+$('gPwF').onsubmit = async e => { e.preventDefault(); const mail = $('gPwMail').value.trim(), pw = $('gPw').value; if (!mail || !pw) return;
+  try { if (pwCreate) await createUserWithEmailAndPassword(auth, mail, pw); else await signInWithEmailAndPassword(auth, mail, pw); }
+  catch (x) { say(PWERR[x.code] || 'Connexion impossible pour le moment.', 'err'); } };
+$('gForgot').onclick = async () => { const mail = $('gPwMail').value.trim(); if (!mail) { say('Écris ton adresse mail, puis touche « Mot de passe oublié ».', 'err'); $('gPwMail').focus(); return; }
+  try { await sendPasswordResetEmail(auth, mail); say('C’est envoyé. Ouvre le mail de Plume pour choisir un nouveau mot de passe.', 'ok'); } catch (x) { say(PWERR[x.code] || 'Envoi impossible pour le moment.', 'err'); } };
 const cleanUrl = () => history.replaceState(null, '', location.origin + location.pathname);
 let pendingLink = false;
 getRedirectResult(auth).catch(() => {});
 if (isSignInWithEmailLink(auth, location.href)) {
   const mail = localStorage.getItem('plumeMail');
   if (mail) signInWithEmailLink(auth, mail, location.href).then(cleanUrl).catch(() => { showForm(); say('Ce lien a expiré ou n’est pas valable. Demande‑en un nouveau.', 'err'); });
-  else { pendingLink = true; showForm(); say('Confirme ton adresse mail pour terminer la connexion.', ''); }
+  else { pendingLink = true; showForm(); $('gSeg').children[1].click(); say('Confirme ton adresse mail pour terminer la connexion.', ''); }
 }
 
 window.PLUME_SIGNOUT = async () => { try { await signOut(auth); } finally { location.reload(); } };
