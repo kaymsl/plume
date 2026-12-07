@@ -47,3 +47,4 @@ Ce dossier garde la source complète de Plume, pour reprendre le travail dans un
   * Barre du calendrier qui reste alignée sans déborder quand la place manque.
   * Le zoom ne touche plus que le calendrier (vues Jour et Semaine) : heures plus hautes et texte des moments plus grand. Loupe placée à côté de Jour, Semaine, Mois, Année.
   * « Vider la semaine » rangé derrière un petit bouton ⋯ dans la gomme, avec une fenêtre de confirmation par dessus l’app.
+  * iPhone. Notifications via le service worker (seule voie sur iPhone), demande d’autorisation au bon moment avec l’étape écran d’accueil si besoin, toucher une notification rouvre Plume, rappels rattrapés jusqu’à 30 min au retour dans l’app, son débloqué au premier toucher, pas de zoom automatique sur les champs.

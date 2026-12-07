@@ -1,5 +1,5 @@
 // Plume : garde l'app disponible hors ligne et récupère les mises à jour dès que le réseau revient.
-const V = 'plume-v1';
+const V = 'plume-v2';
 const SHELL = ['./', 'index.html', 'app.js', 'boot.js', 'firebase-config.js', 'login.css', 'manifest.webmanifest', 'nuit.jpg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
@@ -14,4 +14,13 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(e.request).then(r => { if (r && (r.ok || r.type === 'opaque')) { const c = r.clone(); caches.open(V).then(x => x.put(e.request, c)); } return r; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
   }
+});
+
+// Toucher une notification ouvre Plume (ou la ramène devant).
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) if ('focus' in c) return c.focus();
+    return self.clients.openWindow('./');
+  }));
 });
