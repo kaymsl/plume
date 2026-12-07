@@ -163,7 +163,7 @@ function pal(){
  const icSel='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3.5v15l4.2-3.9 2.8 6.3 2.7-1.2-2.7-6.2h5.8z"/></svg>';
  const hint={sel:'',pen:'',dup:'Glisse un moment pour le copier ailleurs, ou touche‑le pour le doubler juste après.',erase:'Gomme les moments, ou trace un cadre pour en effacer plusieurs.'}[tool];
  $('pal').innerHTML=`<button class="tb${tool==='sel'?' on':''}" data-t="sel" title="Flèche, pour sélectionner et naviguer (V)" aria-label="Flèche">${icSel}</button><button class="tb${tool==='pen'?' on':''}" data-t="pen" title="Crayon" aria-label="Crayon">${icPen}</button><button class="tb${tool==='dup'?' on':''}" data-t="dup" title="Dupliquer, ou Alt + glisser" aria-label="Dupliquer">${icDup}</button><button class="tb${tool==='erase'?' on':''}" data-t="erase" title="Gomme" aria-label="Gomme">${icGum}</button>`
- +`<div class="cols-w${tool==='pen'?'':' hide'}"><span class="sep"></span>`+st.cats.map(x=>`<button class="swn${st.cur===x.id?' on':''}" data-c="${x.id}"><i style="background:${bg(x)}"></i><span>${esc(x.name)}</span></button>`).join('')
+ +`<div class="cols-w${tool==='pen'?'':' hide'}"><span class="sep"></span>`+st.cats.map(x=>`<button class="swn${st.cur===x.id?' on':''}" data-c="${x.id}" title="${st.cur===x.id?'Touche encore pour modifier '+esc(x.name):esc(x.name)}"><i style="background:${bg(x)}"></i><span>${esc(x.name)}</span></button>`).join('')
  +`<button class="tb" data-t="cats" title="Mes couleurs" aria-label="Mes couleurs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>`
  +(hint?`<span class="thint">${hint}</span>`:'')+(tool==='erase'?`<button class="btn danger" data-t="wipe" style="min-height:36px;padding:6px 12px;flex:none">${st.view==='day'?'Vider ce jour':'Vider cette semaine'}</button>`:'')}
 function cal(){const ds=days(),H=hp(),tk=dkey(new Date());
@@ -580,7 +580,9 @@ $('todayB').onclick=()=>{anchor=new Date();render()};
 $('jump').onchange=e=>{if(e.target.value){anchor=pd(e.target.value);render()}};
 $('view').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;st.view=b.dataset.v;save();render()};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.body.dataset.tab=b.dataset.t;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));scrollTo({top:0,behavior:'smooth'});if(b.dataset.t==='space'&&st.onboarded&&!st.tutSpace)setTimeout(()=>{if(document.body.dataset.tab==='space'&&!st.tutSpace)spaceTour()},450)};
-$('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='pen'&&!st.cats.length){tool='pen';pal();return catsDlg()}if(b.dataset.c){st.cur=b.dataset.c;tool='pen'}else if(['sel','pen','dup','erase'].includes(b.dataset.t)){tool=b.dataset.t;if(tool!=='sel')clearSel()}else if(b.dataset.t==='wipe')return wipe();else return catsDlg();save();pal();header()};
+$('pal').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-c]');if(!b)return;e.preventDefault();catsDlg(b.dataset.c)});
+$('pal').addEventListener('dblclick',e=>{const b=e.target.closest('[data-c]');if(b)catsDlg(b.dataset.c)});
+$('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='pen'&&!st.cats.length){tool='pen';pal();return catsDlg()}if(b.dataset.c&&st.cur===b.dataset.c&&tool==='pen')return catsDlg(b.dataset.c);if(b.dataset.c){st.cur=b.dataset.c;tool='pen'}else if(['sel','pen','dup','erase'].includes(b.dataset.t)){tool=b.dataset.t;if(tool!=='sel')clearSel()}else if(b.dataset.t==='wipe')return wipe();else return catsDlg();save();pal();header()};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase(),inF=e.target.closest('input,textarea,[contenteditable]');if((e.metaKey||e.ctrlKey)&&!inF&&((k==='z'&&e.shiftKey)||(k==='y'&&e.ctrlKey&&!e.metaKey))){e.preventDefault();redo();return}
  if((e.metaKey||e.ctrlKey)&&!inF&&k===','){e.preventDefault();profile();return}
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!(e.target.closest('input,textarea,[contenteditable]')&&!(e.target.id==='qa'&&!e.target.value))){e.preventDefault();undo();return}
@@ -709,28 +711,28 @@ $('addL').onclick=()=>linkForm({},l=>{if(l){st.links.push(l);save();space()}clos
 $('links').addEventListener('click',e=>{const x=e.target.closest('[data-l]');if(!x)return;e.preventDefault();st.links=st.links.filter(l=>l.id!==x.dataset.l);save();space()});
 
 /* couleurs */
-function catsDlg(){let L=st.cats.map(c=>({...c,pat:patOf(c)})),open=null;
+function catsDlg(only){let L=st.cats.map(c=>({...c,pat:patOf(c)})),open=only||null;
  const icD='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
  const icT='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
  const icCar='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17v2M18 17v2M4 13l2-5a2 2 0 0 1 2-1h8a2 2 0 0 1 2 1l2 5v4H4z"/><circle cx="8" cy="14" r=".8" fill="currentColor"/><circle cx="16" cy="14" r=".8" fill="currentColor"/></svg>';
- const draw=sh=>{const box=sh.querySelector('#cl');box.innerHTML=L.map((c,i)=>`<div class="crow${open===c.id?' open':''}" data-id="${c.id}">
+ const draw=sh=>{const box=sh.querySelector('#cl');box.innerHTML=L.filter(c=>!only||c.id===only).map((c,i)=>`<div class="crow${open===c.id?' open':''}" data-id="${c.id}">
    <div class="chead"><button class="cdot" data-a="tog" style="background:${bg(c)}" aria-label="Changer la couleur de ${esc(c.name)||'cette couleur'}"></button><input type="text" maxlength="30" value="${esc(c.name)}" placeholder="Nom, ex. Sport" data-a="name">
    <button class="cic${c.trip?' on':''}" data-a="trip" title="Ajouter ${st.travel} min de trajet avant et après" aria-label="Trajet" aria-pressed="${!!c.trip}">${icCar}</button><button class="cic" data-a="dup" title="Dupliquer" aria-label="Dupliquer">${icD}</button><button class="cic del" data-a="del" title="Supprimer" aria-label="Supprimer">${icT}</button></div>
    ${open===c.id?`<div class="cedit"><div class="cpal">${PASTELS.map(h=>`<button data-a="col" data-c="${h}" class="${c.col.toLowerCase()===h?'on':''}" style="background:${h}" aria-label="Couleur ${h}"></button>`).join('')}<label class="cpick" title="Ma couleur à moi" aria-label="Ma couleur à moi"><input type="color" value="${c.col}" data-a="pick"><span>+</span></label></div>
    <div class="cpat">${[['','Uni'],['dots','Pointillés'],['stripes','Rayures']].map(([k,v])=>`<button data-a="pat" data-p="${k}" class="${(c.pat||'')===k?'on':''}"><i style="background:${bg({...c,pat:k,dot:''})}"></i>${v}</button>`).join('')}</div></div>`:''}</div>`).join('')||'<p class="hint">Aucune couleur pour l’instant.</p>'};
- sheet(`<h3>Mes couleurs</h3><p class="hint" style="margin:-4px 0 14px">Touche un rond pour choisir sa teinte et son motif. La petite voiture ajoute ${st.travel} min de trajet avant et après.</p><div id="cl" class="clist"></div><button class="btn" id="cAdd">+ Nouvelle couleur</button><div class="acts"><button class="btn" id="cNo">Annuler</button><button class="btn pri" id="cOk">Enregistrer</button></div>`,sh=>{
+ sheet(`<h3>${only?'Modifier cette couleur':'Mes couleurs'}</h3><p class="hint" style="margin:-4px 0 14px">${only?'Change son nom, sa teinte, son motif. Tous ses moments suivent.':'Touche un rond pour choisir sa teinte et son motif. La petite voiture ajoute '+st.travel+' min de trajet avant et après.'}</p><div id="cl" class="clist"></div>${only?'':'<button class="btn" id="cAdd">+ Nouvelle couleur</button>'}<div class="acts"><button class="btn" id="cNo">Annuler</button><button class="btn pri" id="cOk">Enregistrer</button></div>`,sh=>{
   draw(sh);const box=sh.querySelector('#cl');
   box.addEventListener('input',e=>{const r=e.target.closest('[data-id]');if(!r)return;const c=L.find(x=>x.id===r.dataset.id);if(e.target.dataset.a==='name')c.name=e.target.value;if(e.target.dataset.a==='pick'){c.col=e.target.value;c.dot='';r.querySelector('.cdot').style.background=bg(c)}});
   box.addEventListener('change',e=>{if(e.target.dataset.a==='pick')draw(sh)});
   box.onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;const r=b.closest('[data-id]'),c=L.find(x=>x.id===r.dataset.id),a=b.dataset.a;
-   if(a==='tog')open=open===c.id?null:c.id;
+   if(a==='tog')open=only?only:open===c.id?null:c.id;
    else if(a==='trip')c.trip=!c.trip;
-   else if(a==='dup'){const n={...c,id:uid(),name:(c.name||'Couleur')+' 2'};L.splice(L.indexOf(c)+1,0,n);open=n.id}
-   else if(a==='del'){const used=st.ev.filter(x=>x.c===c.id).length;if(used&&!b.classList.contains('sure')){b.classList.add('sure');b.title='Touche encore, '+used+' moment'+(used>1?'s':'')+' partira'+(used>1?'ont':'');toast(used+' moment'+(used>1?'s':'')+' utilise'+(used>1?'nt':'')+' cette couleur. Touche encore pour supprimer.');return}L=L.filter(x=>x!==c)}
+   else if(a==='dup'){const n={...c,id:uid(),name:(c.name||'Couleur')+' 2'};L.splice(L.indexOf(c)+1,0,n);open=n.id;if(only)only=n.id}
+   else if(a==='del'){const used=st.ev.filter(x=>x.c===c.id).length;if(used&&!b.classList.contains('sure')){b.classList.add('sure');b.title='Touche encore, '+used+' moment'+(used>1?'s':'')+' partira'+(used>1?'ont':'');toast(used+' moment'+(used>1?'s':'')+' utilise'+(used>1?'nt':'')+' cette couleur. Touche encore pour supprimer.');return}L=L.filter(x=>x!==c);if(only){sh.querySelector('#cOk').click();return}}
    else if(a==='col'){c.col=b.dataset.c;c.dot=''}
    else if(a==='pat'){c.pat=b.dataset.p;c.dot=''}
    draw(sh)};
-  sh.querySelector('#cAdd').onclick=()=>{const used=new Set(L.map(c=>c.col));const col=PASTELS.find(h=>!used.has(h))||PASTELS[0];const n={id:uid(),name:'',col,pat:'',trip:false};L.push(n);open=n.id;draw(sh);box.querySelector(`[data-id="${n.id}"] input[type=text]`).focus()};
+  if(!only)sh.querySelector('#cAdd').onclick=()=>{const used=new Set(L.map(c=>c.col));const col=PASTELS.find(h=>!used.has(h))||PASTELS[0];const n={id:uid(),name:'',col,pat:'',trip:false};L.push(n);open=n.id;draw(sh);box.querySelector(`[data-id="${n.id}"] input[type=text]`).focus()};
   sh.querySelector('#cNo').onclick=close;
   sh.querySelector('#cOk').onclick=()=>{snap();const next=L.map(c=>({id:c.id,name:(c.name||'').trim()||'Sans nom',col:c.col,pat:c.pat||'',dot:c.dot||'',trip:!!c.trip}));
    const ids=new Set(next.map(c=>c.id)),gone=st.ev.filter(x=>!ids.has(x.c)).length;st.ev=st.ev.filter(x=>ids.has(x.c));st.cats=next;if(!ids.has(st.cur))st.cur=next[0]?next[0].id:null;save();close();render();if(gone)toast(gone+' moment'+(gone>1?'s':'')+' retiré'+(gone>1?'s':''),'',true)}})}
