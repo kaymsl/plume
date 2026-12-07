@@ -313,7 +313,7 @@ function dpOpen(inp,anchor,btn){dpClose();const opt=inp.dataset.opt==='1';let v=
   else if(e.target.closest('[data-x]')){inp.value='';inp.dispatchEvent(new Event('change',{bubbles:true}));dpSync(inp);dpClose()}};
  el.addEventListener('wheel',e=>{e.preventDefault();mv=new Date(mv.getFullYear(),mv.getMonth()+(e.deltaY>0?1:-1),1);draw()},{passive:false});
  const place=()=>{const r=anchor.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;let x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+8;el.classList.remove('up');if(y+h>innerHeight-8&&r.top-h-8>8){y=r.top-h-8;el.classList.add('up')}el.style.left=x+'px';el.style.top=Math.max(8,y)+'px'};
- draw();place()}
+ DP.place=place;draw();place()}
 function dpSync(inp){const b=inp._dpb;if(!b)return;b.classList.toggle('empty',!inp.value);b.querySelector('span').textContent=inp.value?dFmt(inp.value):(inp.dataset.ph||'Choisir')}
 function dpEnh(root){(root||document).querySelectorAll('input[type=date]').forEach(inp=>{
  const opt=['eU','pD'].includes(inp.id);inp.dataset.opt=opt?'1':'';inp.dataset.ph=inp.id==='eU'?'Sans fin':inp.id==='pD'?'Sans date':'Choisir';inp.type='hidden';
@@ -323,9 +323,35 @@ function dpEnh(root){(root||document).querySelectorAll('input[type=date]').forEa
  b.onclick=()=>DP&&DP.inp===inp?dpClose():dpOpen(inp,b,b);dpSync(inp)})}
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches?.('input[type=date]')||n.querySelector?.('input[type=date]')))dpEnh(n.parentNode||document)}).observe(document.body,{childList:true,subtree:true});
 dpEnh();
+/* sélecteur d'heure maison, dans la DA */
+const icClk='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+const tFmt=v=>{if(!v)return '';const[h,m]=v.split(':').map(Number);return h+'h'+(m?String(m).padStart(2,'0'):'')};
+function tpSync(inp){const b=inp._dpb;if(!b)return;b.classList.toggle('empty',!inp.value);b.querySelector('span').textContent=inp.value?tFmt(inp.value):(inp.dataset.ph||'Choisir')}
+function tpOpen(inp,btn){dpClose();const opt=inp.dataset.opt==='1',stp=Math.max(5,Math.round((+inp.getAttribute('step')||300)/60));
+ let [h,m]=(inp.value||'').split(':').map(Number);const had=!!inp.value;if(!had){const n=new Date();h=n.getHours();m=0}
+ const el=document.createElement('div');el.className='dp tp';el.setAttribute('role','dialog');document.body.appendChild(el);DP={el,inp,btn};btn.classList.add('act');
+ const put=close=>{inp.value=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));tpSync(inp);if(close)dpClose()};
+ const mins=[];for(let x=0;x<60;x+=stp)mins.push(x);if(!mins.includes(m))m=mins.reduce((a,x)=>Math.abs(x-m)<Math.abs(a-m)?x:a,0);
+ const draw=()=>{el.innerHTML=`<div class="mh"><b>${had||inp.value?tFmt(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')):'Choisis l’heure'}</b></div><div class="tcols"><div class="tcol" data-c="h"><i>Heure</i>${Array.from({length:24},(_,x)=>`<button class="md${x===h?' st':''}" data-h="${x}">${x}h</button>`).join('')}</div><div class="tcol" data-c="m"><i>Minutes</i>${mins.map(x=>`<button class="md${x===m?' st':''}" data-m="${x}">${String(x).padStart(2,'0')}</button>`).join('')}</div></div><div class="ft">${opt&&inp.value?'<button data-x>Effacer</button>':''}<button class="go" data-ok>OK</button></div>`;
+  el.querySelectorAll('.tcol').forEach(c=>{const on=c.querySelector('.st');if(on)c.scrollTop=on.offsetTop-c.clientHeight/2+on.offsetHeight/2})};
+ el.onclick=e=>{const a=e.target.closest('[data-h]'),b=e.target.closest('[data-m]');
+  if(a){h=+a.dataset.h;put(false);const sc=el.querySelector('[data-c=m]').scrollTop;draw();el.querySelector('[data-c=m]').scrollTop=sc}
+  else if(b){m=+b.dataset.m;put(true)}
+  else if(e.target.closest('[data-ok]'))put(true);
+  else if(e.target.closest('[data-x]')){inp.value='';inp.dispatchEvent(new Event('change',{bubbles:true}));tpSync(inp);dpClose()}};
+ const place=()=>{const r=btn.getBoundingClientRect(),w=el.offsetWidth,hh=el.offsetHeight;let x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+8;el.classList.remove('up');if(y+hh>innerHeight-8&&r.top-hh-8>8){y=r.top-hh-8;el.classList.add('up')}el.style.left=x+'px';el.style.top=Math.max(8,y)+'px'};
+ DP.place=place;draw();place()}
+function tpEnh(root){(root||document).querySelectorAll('input[type=time]').forEach(inp=>{
+ const opt=inp.id==='pT';inp.dataset.opt=opt?'1':'';inp.dataset.ph=opt?'Pas de rappel':'Choisir';inp.type='hidden';
+ const b=document.createElement('button');b.type='button';b.className='dbtn';b.innerHTML=icClk+'<span></span>';if(inp.id)b.id=inp.id+'_b';inp.after(b);inp._dpb=b;
+ const lb=inp.id&&document.querySelector(`label[for="${inp.id}"]`);if(lb)lb.htmlFor=b.id;
+ b.onclick=()=>DP&&DP.inp===inp?dpClose():tpOpen(inp,b);tpSync(inp)})}
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches?.('input[type=time]')||n.querySelector?.('input[type=time]')))tpEnh(n.parentNode||document)}).observe(document.body,{childList:true,subtree:true});
+tpEnh();
 document.addEventListener('pointerdown',e=>{if(DP&&!DP.el.contains(e.target)&&!(DP.btn&&DP.btn.contains(e.target))&&!e.target.closest('label.wk'))dpClose()},true);
 document.addEventListener('keydown',e=>{if(DP&&e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();dpClose()}},true);
-addEventListener('resize',dpClose);document.addEventListener('scroll',e=>{if(DP&&!DP.el.contains(e.target))dpClose()},true);
+addEventListener('resize',dpClose);document.addEventListener('scroll',e=>{if(DP&&!DP.el.contains(e.target)){if(DP.place){const r=(DP.btn||DP.inp).getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)dpClose();else DP.place()}else dpClose()}},true);
+
 
 /* sommeil : cadran 24 h, heures régulières + nuit par nuit */
 const MIN_SLEEP=420;

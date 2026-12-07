@@ -40,3 +40,4 @@ Ce dossier garde la source complète de Plume, pour reprendre le travail dans un
   * Zoom en 3 niveaux (Standard, Grand, Très grand) avec la loupe en haut, Ctrl ou ⌘ + Alt + plus ou moins, ou Paramètres puis Apparence. Toute l’interface passe en unités rem pour grandir d’un bloc.
   * Bug de sauvegarde corrigé. Quand l’appareil n’avait pas de copie locale (artefact Claude, nouvel appareil), le guide de bienvenue se relançait avant l’arrivée des données en ligne et pouvait les écraser. Maintenant l’app attend les données en ligne, ne pousse rien avant, et ferme le guide si le compte est déjà prêt.
   * Les moments courts restent dans leur case horaire, texte ajusté sans déborder. Emoji d’humeur centré dans le rond.
+  * Sélecteur d’heure maison dans la DA (colonnes Heure et Minutes), à la place de celui du système.
