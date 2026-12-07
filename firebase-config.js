@@ -1,11 +1,12 @@
-// Colle ici la configuration de ton projet Firebase (étape 3 du guide).
+// Configuration du projet Firebase « Plume » (plume-13a4f). Ces valeurs sont publiques par nature,
+// la sécurité vient des règles Firestore.
 export const FIREBASE_CONFIG = {
-  apiKey: "REMPLACE_MOI",
-  authDomain: "REMPLACE_MOI.firebaseapp.com",
-  projectId: "REMPLACE_MOI",
-  storageBucket: "REMPLACE_MOI.appspot.com",
-  messagingSenderId: "REMPLACE_MOI",
-  appId: "REMPLACE_MOI"
+  apiKey: "AIzaSyCoJA0vuxlPPJmA87TY_Tc8UtZVqjwjVds",
+  authDomain: "plume-13a4f.firebaseapp.com",
+  projectId: "plume-13a4f",
+  storageBucket: "plume-13a4f.firebasestorage.app",
+  messagingSenderId: "785413284179",
+  appId: "1:785413284179:web:0fcba620a0b064234281a6"
 };
-// Les adresses qui peuvent lire toute la boîte à idées (la tienne).
-export const ADMIN_EMAILS = ["ton.adresse@gmail.com"];
+// Les adresses qui peuvent lire toute la boîte à idées.
+export const ADMIN_EMAILS = [];
