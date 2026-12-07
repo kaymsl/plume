@@ -37,3 +37,4 @@ Ce dossier garde la source complète de Plume, pour reprendre le travail dans un
   * Rond d'humeur en haut qui colore toute l'app, neutre par défaut en clair et en sombre.
   * Bug corrigé, le choix de couleur d'un moment était écrasé en petit rond « Trava ».
   * Vue Année avec les 12 mois, chaque jour occupé coloré par son moment, touche un mois pour la vue Mois ou un jour pour la vue Jour.
+  * Zoom en 3 niveaux (Standard, Grand, Très grand) avec la loupe en haut, Ctrl ou ⌘ + Alt + plus ou moins, ou Paramètres puis Apparence. Toute l’interface passe en unités rem pour grandir d’un bloc.

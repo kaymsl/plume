@@ -30,7 +30,7 @@ function fresh(){return{name:'',avatar:'',travel:30,sound:'goutte',vol:.6,defRem
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||!Array.isArray(st.cats))st=fresh();
 if(!st.ui)st.ui={};st.ui={start:7,end:24,snap:15,dur:60,ws:1,we:true,wn:true,fs:1,font:'rounded',motion:true,defView:'last',...st.ui};
-function applyUI(){if(!st.sl)st.sl={};if(!st.hab)st.hab={};(st.cats||[]).forEach(c=>{if(/pay[ée]|double/i.test(c.name)&&/mus[ée]e/i.test(c.name))c.name='Musée X2'});st.ui=Object.assign(st.ui||{},{start:7,end:24,snap:15,dur:60,ws:1,we:true,wn:true,fs:1,font:'rounded',motion:true,defView:'last'},{...(st.ui||{})});if(!st.sleep)st.sleep={wk:480,we:570,bed:1410};if(!st.hol)st.hol={on:true,am:CONFIG.am!==false,key:true};const u=st.ui,r=document.documentElement;START=u.start;END=u.end;SNAP=u.snap;r.style.setProperty('--fs',u.fs);r.style.setProperty('--font',{rounded:'ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,Nunito,system-ui,sans-serif',classic:'-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Nunito,system-ui,sans-serif',serif:'ui-serif,"New York",Georgia,serif'}[u.font]||'');document.body.classList.toggle('calm',!u.motion)}
+function applyUI(){if(!st.sl)st.sl={};if(!st.hab)st.hab={};(st.cats||[]).forEach(c=>{if(/pay[ée]|double/i.test(c.name)&&/mus[ée]e/i.test(c.name))c.name='Musée X2'});st.ui=Object.assign(st.ui||{},{start:7,end:24,snap:15,dur:60,ws:1,we:true,wn:true,fs:1,font:'rounded',motion:true,defView:'last'},{...(st.ui||{})});if(!st.sleep)st.sleep={wk:480,we:570,bed:1410};if(!st.hol)st.hol={on:true,am:CONFIG.am!==false,key:true};const u=st.ui,r=document.documentElement;u.fs=ZOOMS.reduce((a,z)=>Math.abs(z[0]-(+u.fs||1))<Math.abs(a-(+u.fs||1))?z[0]:a,1);zoomBtn();START=u.start;END=u.end;SNAP=u.snap;r.style.setProperty('--fs',u.fs);r.style.setProperty('--font',{rounded:'ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,Nunito,system-ui,sans-serif',classic:'-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Nunito,system-ui,sans-serif',serif:'ui-serif,"New York",Georgia,serif'}[u.font]||'');document.body.classList.toggle('calm',!u.motion)}
 if(st.ui.defView!=='last')st.view=st.ui.defView==='auto'?(innerWidth<700?'day':'week'):st.ui.defView;
 if(!st.sleep)st.sleep={wk:480,we:570,bed:1410};if(!st.sl)st.sl={};
 if(!st.hol)st.hol={on:true,am:CONFIG.am!==false,key:true};
@@ -73,6 +73,9 @@ function repText(r,date,more){const extra=(more||[]).length;if(!r||!r.f)return e
  else t='Chaque année, le '+s.getDate()+' '+MN[s.getMonth()];
  if(r.until){const u=pd(r.until);t+=`, jusqu’au ${u.getDate()} ${MN[u.getMonth()]}`}else if(r.count)t+=`, ${r.count} fois`;if(extra)t+=`, et ${extra} date${extra>1?'s':''} en plus`;return t}
 let anchor=new Date(),tool='sel',dir=0,SEL=[];
+const ZOOMS=[[1,'Standard'],[1.15,'Grand'],[1.3,'Très grand']];
+function zoomBtn(){const b=$('zoomB');if(!b)return;const i=ZOOMS.findIndex(z=>z[0]===st.ui.fs);b.dataset.z=i;b.title='Zoom '+(ZOOMS[i]||ZOOMS[0])[1].toLowerCase()+', touche pour changer (Ctrl ou ⌘ + Alt + plus ou moins)'}
+function setZoom(d,abs){const i=Math.max(0,ZOOMS.findIndex(z=>z[0]===st.ui.fs));const j=abs!=null?abs:Math.max(0,Math.min(ZOOMS.length-1,i+d));st.ui.fs=ZOOMS[j][0];save();render();toast('Zoom '+ZOOMS[j][1].toLowerCase())}
 const MOODS=[['','Neutre','🤍',''],['calme','Sereine','🌿','#5f9e86'],['joie','Joyeuse','☀️','#e0a43a'],['tendre','Tendre','🌸','#e07a9c'],['energie','Pleine d’énergie','⚡','#ee7b4f'],['reve','Rêveuse','🌙','#8a7ad8'],['focus','Concentrée','🎯','#4a86d0'],['fatigue','Fatiguée','☁️','#8f98a6'],['melancolie','Mélancolique','🌧️','#6b7fa8'],['fiere','Fière','✨','#b05fb0'],['amour','Amoureuse','💗','#d9506e'],['zen','Apaisée','🍵','#8aa05a']];
 const moodOf=()=>MOODS.find(m=>m[0]===st.mood&&m[0]);
 const baseAcc=()=>{const m=moodOf();return m?m[3]:(st.accent||'')};
@@ -113,6 +116,8 @@ function applyTheme(){const r=document.documentElement,t=st.theme||'auto',vt=r.g
  const dark=t==='dark'||(t==='auto'&&(vt?vt==='dark':mq.matches));r.dataset.mode=dark?'dark':'light';
  smartTheme(dark);$('cs').content=dark?'dark':'light'}
 $('moodB').onclick=()=>moodDlg();
+$('zoomB').onclick=()=>{const i=Math.max(0,ZOOMS.findIndex(z=>z[0]===st.ui.fs));setZoom(0,(i+1)%ZOOMS.length)};
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||!e.altKey)return;if(['=','+','Equal','NumpadAdd'].includes(e.key)||e.code==='Equal'||e.code==='NumpadAdd'){e.preventDefault();setZoom(1)}else if(e.key==='-'||e.code==='Minus'||e.code==='NumpadSubtract'){e.preventDefault();setZoom(-1)}else if(e.code==='Digit0'||e.code==='Numpad0'){e.preventDefault();setZoom(0,0)}});
 mq.addEventListener&&mq.addEventListener('change',()=>{applyTheme()});
 new MutationObserver(()=>{if((st.theme||'auto')==='auto')applyTheme()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 const cat=id=>st.cats.find(c=>c.id===id)||{name:'Sans couleur',col:'#eeeeee'};
@@ -157,7 +162,7 @@ function trips(list){const out=[];
   if(R>0){const a=Math.min(END*60,e.e+R);if(e.e<END*60&&!list.some(o=>o.id!==e.id&&o.s<a&&o.e>e.e))out.push({s:e.e,e:a,ev:e,k:'r'})}});return out}
 
 /* rendu */
-const hp=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hp'))||52;
+const hp=()=>{const v=getComputedStyle(document.documentElement).getPropertyValue('--hp').trim();const n=parseFloat(v);return n?(v.endsWith('rem')?n*parseFloat(getComputedStyle(document.documentElement).fontSize):n):52};
 const wkStart=d=>st.ui.ws===0?addD(d,-d.getDay()):mon(d);
 const days=()=>(st.view==='month'||st.view==='year')?(()=>{const a=new Date(anchor.getFullYear(),anchor.getMonth(),1),n=new Date(a.getFullYear(),a.getMonth()+1,0).getDate();return Array.from({length:n},(_,i)=>addD(a,i))})():st.view==='day'?[addD(anchor,0)]:[0,1,2,3,4,5,6].map(i=>addD(wkStart(anchor),i)).filter(d=>st.ui.we||wd(d)<5);
 const isoW=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-wd(d)),f=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-f)/864e5-3+wd(f))/7)};
@@ -165,7 +170,7 @@ const FIT_IN='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentCo
 function fitH(){const r=document.documentElement;const fit=st.fit!==false;$('fit').innerHTML=fit?FIT_OUT:FIT_IN;$('fit').title=fit?'Agrandir les heures':'Voir toute la journée';
  if(!fit){r.style.removeProperty('--hp');return}
  const top=$('cal').getBoundingClientRect().top+scrollY,avail=innerHeight-Math.min(top,innerHeight*.55)-(innerWidth<700?20:40)-(innerWidth<700&&st.view==='day'?8:58);
- r.style.setProperty('--hp',Math.max(innerHeight<620?22:16,Math.min(64,Math.floor(avail/(END-START+.6))))+'px')}
+ const zf=parseFloat(getComputedStyle(r).fontSize)/15;r.style.setProperty('--hp',Math.max(zf>1.01?30*zf:(innerHeight<620?22:16),Math.min(64*zf,Math.floor(avail/(END-START+.6))))+'px')}
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{fitH();cal()},120)});
 function render(){if(st.cats.length&&!st.cats.some(c=>c.id===st.cur))st.cur=st.cats[0].id;if(!st.cats.length)st.cur=null;applyUI();applyTheme();header();pal();fitH();cal();side();space()}
 function header(){const n=new Date(),h=n.getHours();
@@ -817,7 +822,7 @@ function profile(sec){const synced=!!ref&&$('cloud').classList.contains('on'),u=
  <section id="S-i" class="sset">
  <div class="f"><label>Thème</label><div class="themes" id="thm">${[['auto','Comme mon appareil'],['light','Clair'],['dark','Sombre']].map(([k,v])=>`<button data-m="${k}" class="${(st.theme||'auto')===k?'on':''}">${v}</button>`).join('')}</div></div>
  <div class="f"><label>Couleur de l’app</label><div class="accs" id="acc">${[['','Neutre'],...ACCS].map(([c,n])=>`<button data-a="${c}" class="${baseAcc()===c?'on':''}" style="background:${c||'conic-gradient(from 200deg,#ece7e2,#cdc4ca,#ece7e2)'}" aria-label="${n}" title="${n}"></button>`).join('')}<input type="color" id="accC" value="${baseAcc()||'#8a7f8c'}" aria-label="Autre couleur"></div><p class="hint" style="margin-top:6px">Ou touche le rond d’humeur en haut pour colorer l’app selon ton humeur.</p></div>
- <div class="f"><label>Taille du texte</label>${seg('uFs',[[.9,'Petit'],[1,'Normal'],[1.1,'Grand'],[1.2,'Très grand']],u.fs)}</div>
+ <div class="f"><label>Zoom</label>${seg('uFs',ZOOMS,u.fs)}<p class="hint" style="margin-top:6px">Tout s’agrandit, texte et boutons. Raccourci rapide avec la loupe en haut, ou Ctrl ou ⌘ + Alt + plus ou moins.</p></div>
  <div class="f"><label>Police</label>${seg('uFont',[['rounded','Arrondie'],['classic','Classique'],['serif','Élégante']],u.font)}</div>
  ${tog('uSc',u.smartCol!==false,'Couleurs assorties','Toute l’app prend une teinte douce de ta couleur, toujours lisible en clair comme en sombre.')}
  ${tog('uMo',u.motion,'Animations','Les petits mouvements doux de l’app.')}
@@ -850,7 +855,7 @@ function profile(sec){const synced=!!ref&&$('cloud').classList.contains('on'),u=
  <p class="hint" id="idSt" style="margin-top:8px">Ton idée part dans la boîte à idées de Plume, avec ta capture, pour la prochaine mise à jour.</p>
  <div id="idL" class="idl"></div>${window.PLUME_ADMIN?'<button class="btn" id="idAll" style="margin-top:10px">Voir toute la boîte à idées</button><div id="idAllL" class="idl" style="margin-top:8px"></div>':''}
  <div class="row" style="margin-top:14px"><span><b>Tutoriel</b><br><span class="hint">Revoir comment tout marche, pas à pas.</span></span><button class="btn" id="pTut">Revoir</button></div>
- <div class="row"><span><b>Raccourcis clavier</b><br><span class="hint">⌘ ou Ctrl + Z revenir · ⌘ ou Ctrl + Maj + Z avancer · Ctrl + Y avancer · ⌘ ou Ctrl + K ajouter vite · ⌘ ou Ctrl + , paramètres · V flèche · P crayon · D dupliquer · E gomme · Suppr effacer · Échap fermer · ← → semaine</span></span></div></section>
+ <div class="row"><span><b>Raccourcis clavier</b><br><span class="hint">⌘ ou Ctrl + Z revenir · ⌘ ou Ctrl + Maj + Z avancer · Ctrl + Y avancer · ⌘ ou Ctrl + Alt + plus ou moins zoomer · ⌘ ou Ctrl + K ajouter vite · ⌘ ou Ctrl + , paramètres · V flèche · P crayon · D dupliquer · E gomme · Suppr effacer · Échap fermer · ← → semaine</span></span></div></section>
  <div class="acts sfoot"><button class="btn pri" id="sOk">Terminé</button></div>`,sh=>{
   {const W=$('sheet');W.classList.add('setw');const T={p:'Profil',i:'Apparence',a:'Agenda',r:'Rappels et sons',d:'Données',h:'Idées et aide'};
    const show=k=>{W.dataset.sec=k||'';sh.querySelector('#sTitle').textContent=k?T[k]:'Paramètres';W.scrollTop=0;const sc=W.querySelector('.sheet-in')||W;sc.scrollTop=0};
