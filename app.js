@@ -27,7 +27,8 @@ const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){retu
 /* état */
 function fresh(){return{name:'',avatar:'',travel:30,sound:'goutte',vol:.6,defRem:30,cats:[],ev:[],posts:[],goals:[],links:[],photos:[],cur:null,view:innerWidth<700?'day':'week',
  sleep:{wk:480,we:480,bed:1380,weOn:false},ui:{sleepCal:false},onboarded:false,tut:false,tutSpace:false}}
-let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+let st;const BOOT_EMPTY=(()=>{try{return !localStorage.getItem(KEY)}catch(e){return true}})();try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+let readyRes;const READY=new Promise(r=>readyRes=r);setTimeout(()=>readyRes(),6000);
 if(!st||!Array.isArray(st.cats))st=fresh();
 if(!st.ui)st.ui={};st.ui={start:7,end:24,snap:15,dur:60,ws:1,we:true,wn:true,fs:1,font:'rounded',motion:true,defView:'last',...st.ui};
 function applyUI(){if(!st.sl)st.sl={};if(!st.hab)st.hab={};(st.cats||[]).forEach(c=>{if(/pay[ée]|double/i.test(c.name)&&/mus[ée]e/i.test(c.name))c.name='Musée X2'});st.ui=Object.assign(st.ui||{},{start:7,end:24,snap:15,dur:60,ws:1,we:true,wn:true,fs:1,font:'rounded',motion:true,defView:'last'},{...(st.ui||{})});if(!st.sleep)st.sleep={wk:480,we:570,bed:1410};if(!st.hol)st.hol={on:true,am:CONFIG.am!==false,key:true};const u=st.ui,r=document.documentElement;u.fs=ZOOMS.reduce((a,z)=>Math.abs(z[0]-(+u.fs||1))<Math.abs(a-(+u.fs||1))?z[0]:a,1);zoomBtn();START=u.start;END=u.end;SNAP=u.snap;r.style.setProperty('--fs',u.fs);r.style.setProperty('--font',{rounded:'ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,Nunito,system-ui,sans-serif',classic:'-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Nunito,system-ui,sans-serif',serif:'ui-serif,"New York",Georgia,serif'}[u.font]||'');document.body.classList.toggle('calm',!u.motion)}
@@ -134,16 +135,19 @@ let SYNC='local';function syncDot(s){SYNC=s;const d=$('sdot');if(!d)return;d.cla
 addEventListener('offline',()=>syncDot('warn'));addEventListener('online',()=>{if(ref){syncDot('saving');push()}else syncDot('local')});
 let ref=null,pushT=null,lastRemote='',writing=false,again=false,localAt=+(localStorage.getItem(KEY+'-at')||0);
 function save(){typeof badge==='function'&&badge();typeof tray==='function'&&setTimeout(tray,50);localAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(KEY+'-at',localAt)}catch(e){toast('Mémoire pleine, retire une photo')}if(ref){syncDot(navigator.onLine?'saving':'warn');clearTimeout(pushT);pushT=setTimeout(push,700)}histUI()}
-async function push(){if(!ref)return;if(writing){again=true;return}writing=true;
- try{if(!navigator.onLine)throw{code:'offline'};const json=JSON.stringify(st);lastRemote=json;await ref.set({json,at:localAt||Date.now()});syncDot('ok')}catch(e){syncDot('warn');if(e&&e.code==='quota_exceeded')toast('Espace en ligne plein, retire des photos');else if(e&&e.code==='invalid_argument'){ref=null;$('cloud').classList.remove('on')}}
+let gotRemote=false,held=false;
+async function push(){if(!ref)return;if(BOOT_EMPTY&&!gotRemote){held=true;return}if(writing){again=true;return}writing=true;
+ try{if(!navigator.onLine)throw{code:'offline'};const json=JSON.stringify(st);lastRemote=json;await ref.set({json,at:localAt||Date.now()});syncDot('ok')}catch(e){syncDot('warn');if(e&&e.code==='quota_exceeded')toast('Espace en ligne plein, retire des photos');else if(e&&e.code==='invalid_argument'){ref=null;$('cloud').classList.remove('on');toast('Sauvegarde en ligne impossible, il y a trop de photos. Retire en une ou deux.')}}
  writing=false;if(again){again=false;push()}}
-(async()=>{try{const C=window.claude;if(!C||!C.use)return;
- const [d,u]=await Promise.all([C.use('db'),C.use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;
+(async()=>{try{const C=window.claude;if(!C||!C.use)return readyRes();
+ const [d,u]=await Promise.all([C.use('db'),C.use('user')]);if(!d||!u)return readyRes();const id=await u.id();if(!id)return readyRes();
  ref=d.doc('data/users/'+id+'/agenda3');let first=true;
  ref.onSnapshot(s=>{
-  if(s.exists){const b=s.data();if(b&&typeof b.json==='string'&&b.json!==lastRemote&&!s.metadata.hasPendingWrites){if(pushT&&localAt>(b.at||0)||writing||localAt>(b.at||0)+1500){push();return}try{const r=JSON.parse(b.json);if(r&&r.cats){st=r;lastRemote=b.json;localAt=b.at||Date.now();try{localStorage.setItem(KEY,b.json);localStorage.setItem(KEY+'-at',localAt)}catch(e){}render()}}catch(e){}}}
-  else if(first)push();
-  if(!s.metadata.fromCache&&ref){$('cloud').classList.add('on');if(!pushT&&!writing&&SYNC!=='warn')syncDot('ok')}first=false},()=>{ref=null;$('cloud').classList.remove('on');syncDot('warn')});
+  const fresh0=BOOT_EMPTY&&!gotRemote;
+  if(s.exists){const b=s.data();if(b&&typeof b.json==='string'&&b.json!==lastRemote&&!(s.metadata&&s.metadata.hasPendingWrites)){if(!fresh0&&(pushT&&localAt>(b.at||0)||writing||localAt>(b.at||0)+1500)){gotRemote=true;readyRes();push();return}try{const r=JSON.parse(b.json);if(r&&r.cats){st=r;lastRemote=b.json;localAt=b.at||Date.now();try{localStorage.setItem(KEY,b.json);localStorage.setItem(KEY+'-at',localAt)}catch(e){}if(st.onboarded&&window.onbRedraw){window.onbRedraw=null;close()}render()}}catch(e){}}}
+  if(!gotRemote&&(!s.metadata||!s.metadata.fromCache||s.exists)){gotRemote=true;readyRes();if(held){held=false;push()}}
+  if(!s.exists&&gotRemote&&!(s.metadata&&s.metadata.fromCache)&&!window._plInit){window._plInit=1;push()}
+  if(!(s.metadata&&s.metadata.fromCache)&&ref){$('cloud').classList.add('on');if(!pushT&&!writing&&SYNC!=='warn')syncDot('ok')}first=false},()=>{gotRemote=true;readyRes();ref=null;$('cloud').classList.remove('on');syncDot('warn')});
 }catch(e){}})();
 
 /* occurrences */
@@ -226,7 +230,7 @@ function lanes(list){const out=[];let grp=[],end=-1;
  list.forEach(e=>{if(e.s>=end&&grp.length)flush();grp.push(e);end=Math.max(end,e.e)});if(grp.length)flush();return out}
 const I={bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/></svg>',rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"/></svg>',link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',check:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="m5 12 5 5 9-10"/></svg>'};
 function evEl(e,i=0,n=1){const c=cat(e.c),H=hp(),el=document.createElement('div');el.className='ev'+(SEL.some(x=>x.id===e.id&&x.od===e.od)?' picked':'');el.dataset.id=e.id;el.dataset.od=e.od;
- el.style.top=(e.s-START*60)/60*H+1+'px';el.style.height=Math.max(18,(e.e-e.s)/60*H-3)+'px';el.style.left=`calc(${i/n*100}% + 3px)`;el.style.width=`calc(${100/n}% - 6px)`;el.style.background=bg(c);
+ el.style.top=(e.s-START*60)/60*H+1+'px';const hh=Math.max(10,(e.e-e.s)/60*H-2);el.style.height=hh+'px';el.style.setProperty('--h',hh+'px');el.style.left=`calc(${i/n*100}% + 3px)`;el.style.width=`calc(${100/n}% - 6px)`;el.style.background=bg(c);
  const hgt=(e.e-e.s)/60*H;if(hgt<34)el.classList.add('xs');
  el.innerHTML=`<div class="rz t"></div><div class="flags">${(e.links||[]).length?I.link:''}${e.rem?I.bell:''}${isRec(e)?I.rep:''}</div><b>${esc(e.t||c.name)}</b><span>${fm(e.s)} à ${fm(e.e)}</span>${e.n?`<em>${esc(e.n)}</em>`:''}<div class="rz b"></div>`;return el}
 function side(){const now=new Date(),nm=now.getHours()*60+now.getMinutes();let nx=null;
@@ -1060,5 +1064,5 @@ render();wDraw();
 {const sp=$('splash'),quick=!st.ui.motion||matchMedia('(prefers-reduced-motion: reduce)').matches;
  setTimeout(()=>{sp.classList.add('out');document.querySelector('.app').classList.add('enter');setTimeout(()=>sp.remove(),700)},quick?0:1650)}
 const T0=(!st.ui.motion?300:2100);
-if(!st.onboarded)setTimeout(onboarding,T0);else if(!st.tut)setTimeout(agendaTour,T0);
+setTimeout(()=>READY.then(()=>{if(!st.onboarded)onboarding();else if(!st.tut)agendaTour()}),T0);
 }

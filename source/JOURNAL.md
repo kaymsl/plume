@@ -38,3 +38,5 @@ Ce dossier garde la source complète de Plume, pour reprendre le travail dans un
   * Bug corrigé, le choix de couleur d'un moment était écrasé en petit rond « Trava ».
   * Vue Année avec les 12 mois, chaque jour occupé coloré par son moment, touche un mois pour la vue Mois ou un jour pour la vue Jour.
   * Zoom en 3 niveaux (Standard, Grand, Très grand) avec la loupe en haut, Ctrl ou ⌘ + Alt + plus ou moins, ou Paramètres puis Apparence. Toute l’interface passe en unités rem pour grandir d’un bloc.
+  * Bug de sauvegarde corrigé. Quand l’appareil n’avait pas de copie locale (artefact Claude, nouvel appareil), le guide de bienvenue se relançait avant l’arrivée des données en ligne et pouvait les écraser. Maintenant l’app attend les données en ligne, ne pousse rien avant, et ferme le guide si le compte est déjà prêt.
+  * Les moments courts restent dans leur case horaire, texte ajusté sans déborder. Emoji d’humeur centré dans le rond.
