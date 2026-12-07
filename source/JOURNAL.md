@@ -1,0 +1,38 @@
+# Plume, journal des sessions
+
+Ce dossier garde la source complète de Plume, pour reprendre le travail dans une nouvelle session avec Claude, même si l'ancienne est perdue.
+
+## Les fichiers
+* `app.html` est la source unique de l'app. Tout part d'ici.
+* `build_artifacts.py` fabrique les deux versions Claude (Jennifer et Marion) à partir de `app.html`.
+* `web_build.py` fabrique la version en ligne (`index.html` et `app.js`) à partir de `app.html` et du dossier `web`.
+* `web/` contient la connexion Firebase, le service worker, le manifeste, les icônes et les règles Firestore.
+* `humeur.html` est le prototype de suggestions selon l'humeur (artefact séparé).
+
+## Où vit l'app
+* En ligne sur https://plume-note.web.app (Firebase Hosting, site plume-note, projet plume-13a4f, plan gratuit Spark, aucun moyen de paiement).
+* Copie sur https://kaymsl.github.io/plume/ (GitHub Pages, dépôt kaymsl/plume).
+* Artefacts Claude « Plume » (Jennifer) et « Plume de Marion ».
+* Les données de chaque personne sont dans Firestore, sous data/users/<uid>/, et en cache hors ligne sur l'appareil.
+
+## Pour reprendre dans une nouvelle session
+1. Cloner https://github.com/kaymsl/plume et copier `source/` dans un dossier de travail (les scripts attendent /home/claude/semaine, à adapter).
+2. Modifier `app.html`, lancer `web_build.py`, copier `index.html` et `app.js` à la racine du dépôt, commit et push.
+3. Déployer depuis Cloud Shell avec la commande
+   `cd ~ && rm -rf plume && git clone -q https://github.com/kaymsl/plume && cd plume && firebase deploy --only hosting --project plume-13a4f`
+4. Vérifier les quotas sur https://console.firebase.google.com/project/plume-13a4f/usage et les donner à Marion après chaque mise à jour.
+
+## Règles de travail voulues par Marion
+* Prévenir des quotas et du coût à chaque mise à jour. Ne jamais passer au plan payant Blaze sans son accord.
+* Textes de l'app fluides, clairs, sans tirets ni deux points qui font « IA ».
+* Chiffres scientifiques uniquement avec une source fiable citée.
+
+## Historique
+* Agenda pastel, sommeil en cadran (7 h minimum, coucher idéal 22 h à 23 h), objectifs en liste ou en série, carnets de la semaine et du mois, boîte à idées, raccourcis clavier, mode hors ligne.
+* Passage en vraie app indépendante avec connexion Google ou lien par mail.
+* 7 décembre 2026
+  * Palette de couleurs rangée par teintes en dégradé, pois et rayures lisibles sur toutes les couleurs.
+  * Palette fermée par défaut, elle s'ouvre en touchant le rond.
+  * Vue Jour, Semaine et Mois dans le calendrier.
+  * Rond d'humeur en haut qui colore toute l'app, neutre par défaut en clair et en sombre.
+  * Bug corrigé, le choix de couleur d'un moment était écrasé en petit rond « Trava ».

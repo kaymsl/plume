@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plume · Selon mon humeur (prototype)</title>
+<style>
+:root{--bg:#fbf7f8;--card:#fff;--soft:#f4eef0;--ink:#2b2232;--mut:#857a88;--acc:#e2557a;--lil:#8b7cf0}
+@media (prefers-color-scheme:dark){:root{--bg:#141016;--card:#1e1922;--soft:#2a2430;--ink:#f3eef5;--mut:#a79daa}}
+*{box-sizing:border-box}body{margin:0;font-family:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;place-items:start center;min-height:100vh;padding:28px 16px}
+.wrap{width:min(440px,100%)}.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--lil);background:color-mix(in srgb,var(--lil) 14%,transparent);border-radius:999px;padding:4px 10px;margin-bottom:10px}
+.card{background:var(--card);border-radius:26px;padding:20px;box-shadow:0 0 0 1px #0000000d,0 20px 50px -30px #6b4b6a66}
+h1{font-size:22px;margin:0 0 4px}p.s{color:var(--mut);margin:0 0 16px;font-weight:600;font-size:14px}
+.curve{height:70px;margin:0 0 6px}.curve path{fill:none;stroke:url(#g);stroke-width:3;stroke-linecap:round}.cl{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--mut);margin-bottom:16px}
+.q{font-weight:800;margin:14px 0 8px}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:0;background:var(--soft);color:var(--ink);border-radius:999px;padding:9px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:transform .12s,box-shadow .2s,background .2s}
+.chips button:active{transform:scale(.95)}.chips button.on{background:var(--card);box-shadow:0 0 0 2px var(--acc)}
+.mood button{font-size:24px;padding:8px 12px}
+.res{margin-top:18px;border-radius:22px;padding:18px;background:linear-gradient(135deg,#efe9ff,#ffe5ee);color:#2b2232;animation:in .4s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.res small{font-weight:800;font-size:11px;letter-spacing:.05em;text-transform:uppercase;opacity:.6}.res h2{margin:4px 0 6px;font-size:20px}.res p{margin:0;line-height:1.45}
+.acts{display:flex;gap:8px;margin-top:14px}.btn{border:0;border-radius:13px;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer;background:#ffffffaa;color:#2b2232}.btn.pri{background:#2b2232;color:#fff}
+.note{font-size:12px;color:var(--mut);margin-top:14px;line-height:1.4}
+</style></head><body><div class="wrap">
+<span class="tag">Prototype, pas encore dans l’app</span>
+<div class="card">
+ <h1>Selon mon humeur</h1><p class="s">Plume regarde ta semaine et te propose la bonne chose au bon moment.</p>
+ <svg class="curve" viewBox="0 0 300 70" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#8b7cf0"/><stop offset="1" stop-color="#e2557a"/></linearGradient></defs><path id="cv"/></svg>
+ <div class="cl"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
+ <div class="q">Là, tout de suite, tu te sens…</div>
+ <div class="chips mood" id="mood"><button data-m="1" title="À plat">😮‍💨</button><button data-m="2" title="Un peu bas">😔</button><button data-m="3" title="Ça va">🙂</button><button data-m="4" title="Bien">😊</button><button data-m="5" title="Au top">🤩</button></div>
+ <div class="q">Et tu as envie de…</div>
+ <div class="chips" id="need"><button data-n="calme">Me poser</button><button data-n="bouger">Bouger</button><button data-n="sortir">Sortir</button><button data-n="creer">Créer</button><button data-n="inspi">Être inspirée</button></div>
+ <div id="out"></div>
+ <p class="note">Dans l’app, la courbe viendrait de tes phrases du jour et de leurs emojis. Ici, c’est une courbe d’exemple.</p>
+</div></div>
+<script>
+const curve=[3,2,2,3,4,3,0];let mood=0,need='';
+const draw=()=>{const pts=curve.map((v,i)=>[i*50,62-(v||mood||3)*11]);let d='M'+pts[0].join(' ');for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i];d+=` C${a+25} ${b},${c-25} ${e},${c} ${e}`}document.getElementById('cv').setAttribute('d',d)};draw();
+const S={
+ calme:{low:[{k:'Musique',t:'Weightless, Marconi Union',p:'Un morceau très lent, pensé pour faire redescendre. Lumière tamisée, casque, et tu laisses faire.'},{k:'Avec toi‑même',t:'Dix minutes de rien',p:'Allonge‑toi, téléphone loin. Respire en comptant 4 à l’inspiration et 6 à l’expiration.'},{k:'Citation',t:'« Le bonheur de ta vie dépend de la qualité de tes pensées. »',p:'Marc Aurèle, Pensées pour moi‑même.'}],
+  high:[{k:'Musique',t:'Clair de lune, Debussy',p:'Doux et lumineux, pour garder ta bonne humeur au calme.'},{k:'Avec toi‑même',t:'Un thé et ton carnet',p:'Écris trois choses qui t’ont fait du bien aujourd’hui.'}]},
+ bouger:{low:[{k:'Avec toi‑même',t:'Quinze minutes dehors',p:'Une marche sans but autour de chez toi. La lumière et le mouvement aident l’humeur à remonter.'},{k:'Musique',t:'Here Comes the Sun, The Beatles',p:'Pour se remettre en mouvement en douceur.'}],
+  high:[{k:'Avec toi‑même',t:'Danse dans ta chambre',p:'Trois chansons que tu aimes, volume haut, personne ne regarde.'},{k:'Musique',t:'Dancing Queen, ABBA',p:'Énergie garantie.'}]},
+ sortir:{low:[{k:'Sortie',t:'Un café en terrasse ou en vitrine',p:'Juste regarder la ville passer, sans rien à faire.'},{k:'Sortie',t:'Une librairie',p:'Feuilleter sans obligation d’acheter, c’est apaisant.'}],
+  high:[{k:'Sortie',t:'Une expo ou un musée',p:'Choisis une seule salle et prends ton temps.'},{k:'Sortie',t:'Appeler une amie pour un verre',p:'Ton énergie est haute, partage‑la.'}]},
+ creer:{low:[{k:'Avec toi‑même',t:'Créer sans but',p:'Dix minutes de gribouillage ou de photos du quotidien, sans chercher le beau.'}],high:[{k:'Avec toi‑même',t:'Lance ton projet',p:'Profite de l’élan, avance d’une étape sur ton objectif.'},{k:'Musique',t:'Gymnopédie n°1, Erik Satie',p:'Un fond doux qui aide à se concentrer.'}]},
+ inspi:{low:[{k:'Citation',t:'« Il n’est point de vent favorable pour celui qui ne sait où il va. »',p:'Sénèque, Lettres à Lucilius. Choisis juste ta prochaine petite direction.'}],high:[{k:'Citation',t:'« Rien n’est plus fort qu’une idée dont l’heure est venue. »',p:'D’après Victor Hugo. Et si c’était le moment de la tienne ?'}]}};
+let idx=0;
+function show(){const o=document.getElementById('out');if(!mood||!need){o.innerHTML='';return}const L=S[need][mood<=2?'low':'high'],x=L[idx%L.length];
+ o.innerHTML=`<div class="res"><small>${x.k}</small><h2></h2><p></p><div class="acts"><button class="btn pri" id="ok">J’essaie</button><button class="btn" id="oth">Autre idée</button></div></div>`;
+ o.querySelector('h2').textContent=x.t;o.querySelector('p').textContent=x.p;
+ o.querySelector('#oth').onclick=()=>{idx++;show()};o.querySelector('#ok').onclick=()=>{o.querySelector('#ok').textContent='Belle idée ✓'}}
+document.getElementById('mood').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mood=+b.dataset.m;curve[6]=mood;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));draw();idx=0;show()};
+document.getElementById('need').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;need=b.dataset.n;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));idx=0;show()};
+</script></body></html>

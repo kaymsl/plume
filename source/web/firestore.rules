@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    // Adresses qui peuvent lire toute la boîte à idées (à compléter).
+    function admin() {
+      return signedIn() && request.auth.token.email != null
+        && request.auth.token.email.lower() in [];
+    }
+
+    // Les données de chacune, privées : personne d'autre ne peut les lire.
+    match /data/users/{uid}/{rest=**} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // La boîte à idées : chacune écrit la sienne.
+    match /ideas/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read: if admin();
+      match /media/{m} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+        allow read: if admin();
+      }
+    }
+  }
+}
