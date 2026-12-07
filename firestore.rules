@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Les deux seules adresses autorisées dans Plume. Remplace par les vraies.
+    function invitee() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['ton.adresse@gmail.com', 'adresse.de.jennifer@gmail.com'];
+    }
+    function admin() {
+      return invitee() && request.auth.token.email.lower() in ['ton.adresse@gmail.com'];
+    }
+
+    // Les données de chacune, privées.
+    match /data/users/{uid}/{rest=**} {
+      allow read, write: if invitee() && request.auth.uid == uid;
+    }
+
+    // La boîte à idées : chacune écrit la sienne, Marion peut toutes les lire.
+    match /ideas/{uid} {
+      allow read, write: if invitee() && request.auth.uid == uid;
+      allow read: if admin();
+      match /media/{m} {
+        allow read, write: if invitee() && request.auth.uid == uid;
+        allow read: if admin();
+      }
+    }
+  }
+}
