@@ -73,6 +73,9 @@ function repText(r,date,more){const extra=(more||[]).length;if(!r||!r.f)return e
  else t='Chaque année, le '+s.getDate()+' '+MN[s.getMonth()];
  if(r.until){const u=pd(r.until);t+=`, jusqu’au ${u.getDate()} ${MN[u.getMonth()]}`}else if(r.count)t+=`, ${r.count} fois`;if(extra)t+=`, et ${extra} date${extra>1?'s':''} en plus`;return t}
 let anchor=new Date(),tool='sel',dir=0,SEL=[];
+const MOODS=[['','Neutre','🤍',''],['calme','Sereine','🌿','#5f9e86'],['joie','Joyeuse','☀️','#e0a43a'],['tendre','Tendre','🌸','#e07a9c'],['energie','Pleine d’énergie','⚡','#ee7b4f'],['reve','Rêveuse','🌙','#8a7ad8'],['focus','Concentrée','🎯','#4a86d0'],['fatigue','Fatiguée','☁️','#8f98a6'],['melancolie','Mélancolique','🌧️','#6b7fa8'],['fiere','Fière','✨','#b05fb0'],['amour','Amoureuse','💗','#d9506e'],['zen','Apaisée','🍵','#8aa05a']];
+const moodOf=()=>MOODS.find(m=>m[0]===st.mood&&m[0]);
+const baseAcc=()=>{const m=moodOf();return m?m[3]:(st.accent||'')};
 const ACCS=[['#e2557a','Framboise'],['#ff7eb6','Rose'],['#7b6cf6','Lilas'],['#4fae8b','Sauge'],['#f08a4b','Pêche'],['#4a9be8','Ciel'],['#2b2232','Encre']];
 const mq=matchMedia('(prefers-color-scheme: dark)');
 
@@ -82,21 +85,34 @@ function rgbHsl([r,g,b]){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min
 function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return'#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
 const lum=hex=>{const c=hexRgb(hex).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-function smartTheme(dark){const r=document.documentElement,base=st.accent||'#e2557a';let[h,sa,l]=rgbHsl(hexRgb(base));
+function smartTheme(dark){const r=document.documentElement,base=baseAcc();
+ if(!base){/* neutre : doux, chaud, calé sur clair ou sombre */
+  const N=dark?{'--acc':'#ddd5cf','--onacc':'#1a181c','--bg':'#141316','--card':'#1c1b1e','--soft':'#252327','--line':'#2c2a2e','--hov':'#302e33','--seg':'#252327','--segon':'#37343a','--sheet':'#1c1b1e','--top':'#141316cc','--today':'#232126','--dash':'#3a373d','--nextbg':'linear-gradient(135deg,#2b282b,#25252c)','--nextink':'#cdc6cb'}
+   :{'--acc':'#5b5361','--onacc':'#ffffff','--bg':'#f7f5f3','--card':'#ffffff','--soft':'#f1eeeb','--line':'#e9e4df','--hov':'#ebe6e2','--seg':'#eeeae6','--segon':'#ffffff','--sheet':'#ffffff','--top':'#f7f5f3cc','--today':'#fbfaf8','--dash':'#ddd6d0','--nextbg':'linear-gradient(135deg,#f0ece8,#eae8ee)','--nextink':'#5c5560'};
+  for(const k in N)r.style.setProperty(k,N[k]);moodBtn();return}
+ let[h,sa,l]=rgbHsl(hexRgb(base));
  /* accent lisible sur le fond : on éclaircit en sombre, on fonce en clair */
  const card=dark?'#1e1922':'#ffffff';let acc=base,g=0;while(contrast(acc,card)<3&&g++<40){l+=dark?2:-2;acc=hsl(h,sa,Math.max(5,Math.min(92,l)))}
  r.style.setProperty('--acc',acc);
  /* texte posé sur l'accent : blanc ou encre, le plus lisible */
  r.style.setProperty('--onacc',contrast(acc,'#ffffff')>=2.6?'#ffffff':'#2b2232');
  const P=['--bg','--card','--soft','--line','--hov','--seg','--segon','--sheet','--top','--today','--dash','--nextbg','--nextink','--glass'];
- if(st.ui.smartCol===false||sa<8){P.forEach(k=>r.style.removeProperty(k));return}
+ if(st.ui.smartCol===false||sa<8){P.forEach(k=>r.style.removeProperty(k));moodBtn();return}
  const S=Math.min(sa,60);
  const V=dark?{'--bg':hsl(h,S*.22,7.5),'--card':hsl(h,S*.2,11.5),'--soft':hsl(h,S*.2,16),'--line':hsl(h,S*.18,19),'--hov':hsl(h,S*.2,21),'--seg':hsl(h,S*.2,16),'--segon':hsl(h,S*.2,24),'--sheet':hsl(h,S*.2,11.5),'--top':hsl(h,S*.22,7.5)+'cc','--today':hsl(h,S*.3,14),'--dash':hsl(h,S*.18,24),'--nextbg':`linear-gradient(135deg,${hsl(h,S*.45,20)},${hsl((h+40)%360,S*.4,18)})`,'--nextink':hsl(h,S*.25,80)}
  :{'--bg':hsl(h,S*.5,97.6),'--card':'#ffffff','--soft':hsl(h,S*.45,95),'--line':hsl(h,S*.4,91),'--hov':hsl(h,S*.45,91.5),'--seg':hsl(h,S*.45,93),'--segon':'#ffffff','--sheet':'#ffffff','--top':hsl(h,S*.5,97.6)+'cc','--today':hsl(h,S*.8,98.5),'--dash':hsl(h,S*.35,85),'--nextbg':`linear-gradient(135deg,${hsl(h,S*1.2,93)},${hsl((h+40)%360,S*1.1,93)})`,'--nextink':hsl(h,S*.35,35)};
- for(const k in V)r.style.setProperty(k,V[k])}
+ for(const k in V)r.style.setProperty(k,V[k]);moodBtn()}
+function moodBtn(){const b=$('moodB');if(!b)return;const m=moodOf();b.innerHTML=`<i style="background:${m?m[3]:'conic-gradient(from 200deg,#e9e4df,#cfc6cc,#e9e4df)'}"></i><span>${m?m[2]:'🤍'}</span>`;b.title=m?'Humeur '+m[1]+', touche pour changer':'Mon humeur, change la couleur de l’app'}
+function moodDlg(){
+ sheet(`<h2>Ton humeur du moment</h2><p class="hint">Choisis une humeur, toute l’app prend sa couleur. Neutre garde un ton doux qui suit le mode clair ou sombre.</p>
+ <div class="moods" id="mdL">${MOODS.map(([id,n,e,c])=>`<button data-m="${id}" class="${(moodOf()?st.mood:'')===id&&(id||!st.accent)?'on':''}"><i style="background:${c||'conic-gradient(from 200deg,#ece7e2,#cdc4ca,#ece7e2)'}">${e}</i><span>${n}</span></button>`).join('')}</div>
+ <div class="acts"><button class="btn pri" id="mdOk">Terminé</button></div>`,sh=>{
+  sh.querySelector('#mdL').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;st.mood=b.dataset.m;if(!st.mood)st.accent='';save();const m=moodOf();toast(m?'Humeur '+m[1].toLowerCase()+' '+m[2]:'Retour au neutre');sh.querySelectorAll('#mdL button').forEach(y=>y.classList.toggle('on',y===b));applyTheme()};
+  sh.querySelector('#mdOk').onclick=()=>{render();close()}})}
 function applyTheme(){const r=document.documentElement,t=st.theme||'auto',vt=r.getAttribute('data-theme');
  const dark=t==='dark'||(t==='auto'&&(vt?vt==='dark':mq.matches));r.dataset.mode=dark?'dark':'light';
  smartTheme(dark);$('cs').content=dark?'dark':'light'}
+$('moodB').onclick=()=>moodDlg();
 mq.addEventListener&&mq.addEventListener('change',()=>{applyTheme()});
 new MutationObserver(()=>{if((st.theme||'auto')==='auto')applyTheme()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 const cat=id=>st.cats.find(c=>c.id===id)||{name:'Sans couleur',col:'#eeeeee'};
@@ -789,7 +805,7 @@ function profile(sec){const synced=!!ref&&$('cloud').classList.contains('on'),u=
  <p class="hint">${window.PLUME_ACCOUNT?'Tout est sauvegardé automatiquement et te suit sur tous tes appareils, même hors ligne.':synced?'Connectée à ton compte, tout te suit sur tes appareils.':'Tout est gardé sur cet appareil. Connecte‑toi à ton compte Claude pour retrouver ton agenda partout.'}</p></section>
  <section id="S-i" class="sset">
  <div class="f"><label>Thème</label><div class="themes" id="thm">${[['auto','Comme mon appareil'],['light','Clair'],['dark','Sombre']].map(([k,v])=>`<button data-m="${k}" class="${(st.theme||'auto')===k?'on':''}">${v}</button>`).join('')}</div></div>
- <div class="f"><label>Couleur de l’app</label><div class="accs" id="acc">${ACCS.map(([c,n])=>`<button data-a="${c}" class="${(st.accent||'#e2557a')===c?'on':''}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('')}<input type="color" id="accC" value="${st.accent||'#e2557a'}" aria-label="Autre couleur"></div></div>
+ <div class="f"><label>Couleur de l’app</label><div class="accs" id="acc">${[['','Neutre'],...ACCS].map(([c,n])=>`<button data-a="${c}" class="${baseAcc()===c?'on':''}" style="background:${c||'conic-gradient(from 200deg,#ece7e2,#cdc4ca,#ece7e2)'}" aria-label="${n}" title="${n}"></button>`).join('')}<input type="color" id="accC" value="${baseAcc()||'#8a7f8c'}" aria-label="Autre couleur"></div><p class="hint" style="margin-top:6px">Ou touche le rond d’humeur en haut pour colorer l’app selon ton humeur.</p></div>
  <div class="f"><label>Taille du texte</label>${seg('uFs',[[.9,'Petit'],[1,'Normal'],[1.1,'Grand'],[1.2,'Très grand']],u.fs)}</div>
  <div class="f"><label>Police</label>${seg('uFont',[['rounded','Arrondie'],['classic','Classique'],['serif','Élégante']],u.font)}</div>
  ${tog('uSc',u.smartCol!==false,'Couleurs assorties','Toute l’app prend une teinte douce de ta couleur, toujours lisible en clair comme en sombre.')}
@@ -842,7 +858,7 @@ function profile(sec){const synced=!!ref&&$('cloud').classList.contains('on'),u=
   (async()=>{try{const d=desk||(window.claude&&await window.claude.use('desktop'));if(!d||d.window)return;const s=await d.install.state();if(s==='available'||(s==='installed'&&d.install.open)){const r=sh.querySelector('#instRow');r.hidden=false;const b=sh.querySelector('#pInst');if(s==='installed')b.textContent='Ouvrir';b.onclick=()=>d.install[s==='installed'?'open':'request']().catch(()=>{})}}catch(e){}})();
   sh.querySelector('#pAv').onclick=()=>$('fileAv').click();{const o=sh.querySelector('#pOut');if(o)o.onclick=()=>window.PLUME_SIGNOUT&&window.PLUME_SIGNOUT()}
   sh.querySelector('#thm').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;st.theme=b.dataset.m;sh.querySelectorAll('#thm button').forEach(y=>y.classList.toggle('on',y===b));applyTheme();save()};
-  const setAcc=c=>{st.accent=c;sh.querySelectorAll('#acc button').forEach(y=>y.classList.toggle('on',y.dataset.a===c));applyTheme();save()};
+  const setAcc=c=>{st.accent=c;st.mood='';sh.querySelectorAll('#acc button').forEach(y=>y.classList.toggle('on',y.dataset.a===c));applyTheme();save()};
   sh.querySelector('#acc').onclick=e=>{const b=e.target.closest('[data-a]');if(b)setAcc(b.dataset.a)};
   sh.querySelector('#accC').oninput=e=>setAcc(e.target.value);
   const x=sh.querySelector('#pAvX');if(x)x.onclick=()=>{st.avatar='';save();header();profile('p')};

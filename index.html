@@ -434,6 +434,12 @@ input[type=color]{width:44px;height:42px;border:0;border-radius:12px;background:
 .mvm{font-size:11px;font-weight:800;color:var(--mut);padding-left:4px}
 @media (max-width:560px){.mvn em{font-size:0;width:6px;height:6px;border-radius:50%;background:var(--acc)}.mv{gap:3px}.mvd{min-height:64px;padding:4px;border-radius:10px}.mve{font-size:0;height:6px;padding:0;border-radius:4px}.mve i{display:none}}
 @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}}
+.moodb{border:0;background:var(--soft);height:36px;min-width:36px;padding:0 4px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:var(--hand);position:relative;transition:transform .2s,background .2s}
+.moodb:hover{transform:scale(1.06);background:var(--hov)}.moodb i{width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}.moodb span{position:absolute;right:-3px;bottom:-3px;font-size:12px;line-height:1}
+.moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:14px 0 6px}
+.moods button{border:0;background:var(--soft);border-radius:16px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:var(--hand);transition:background .2s,box-shadow .2s,transform .2s}
+.moods button:hover{background:var(--hov);transform:translateY(-1px)}.moods button.on{box-shadow:0 0 0 2px var(--acc) inset;background:var(--card)}
+.moods i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:19px;box-shadow:0 4px 12px #0000001a}
 .catrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;margin-bottom:8px}
 .sw{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}
 .elinks{display:grid;gap:6px;margin-bottom:8px}
@@ -534,6 +540,7 @@ body.calm *{animation:none!important;transition:none!important}
   <div class="hello"><h1 id="hi">Bonjour</h1><p id="today"></p></div>
   <div class="sp"></div>
   <div class="hist"><button class="ib" id="hUndo" title="Revenir en arrière (Ctrl ou ⌘ + Z)" aria-label="Revenir en arrière" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="ib" id="hRedo" title="Avancer (Ctrl ou ⌘ + Maj + Z)" aria-label="Avancer" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div>
+  <button class="moodb" id="moodB" title="Mon humeur, change la couleur de l’app" aria-label="Mon humeur"></button>
   <div class="clock" id="clock" role="status"><span id="clk"></span><i class="sdot" id="sdot"></i></div>
   <svg class="ico cloud" hidden id="cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/><path d="m9.5 13 2 2 3.5-3.5"/></svg>
   <button class="btn ic" id="gear" aria-label="Paramètres" title="Paramètres"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></button>
