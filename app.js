@@ -78,8 +78,8 @@ const icPin='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke=
 const placeOf=e=>((e&&e.loc)||(cat(e&&e.c)||{}).place||'').trim();
 const mapUrl=a=>{const q=encodeURIComponent(a);return /Mac|iPhone|iPad|iPod/.test(navigator.userAgent)?'https://maps.apple.com/?daddr='+q:'https://www.google.com/maps/dir/?api=1&destination='+q};
 const ZOOMS=[[1,'Standard'],[1.15,'Grand'],[1.3,'Très grand']];
-function zoomBtn(){const b=$('zoomB');if(!b)return;const i=ZOOMS.findIndex(z=>z[0]===st.ui.fs);b.dataset.z=i;b.title='Zoom '+(ZOOMS[i]||ZOOMS[0])[1].toLowerCase()+', touche pour changer (Ctrl ou ⌘ + Alt + plus ou moins)'}
-function setZoom(d,abs){const i=Math.max(0,ZOOMS.findIndex(z=>z[0]===st.ui.fs));const j=abs!=null?abs:Math.max(0,Math.min(ZOOMS.length-1,i+d));st.ui.fs=ZOOMS[j][0];save();render();toast('Zoom '+ZOOMS[j][1].toLowerCase())}
+function zoomBtn(){const b=$('zoomB');if(!b)return;const i=ZOOMS.findIndex(z=>z[0]===st.ui.fs);b.dataset.z=i;b.hidden=st.view==='month'||st.view==='year';b.title='Zoom du calendrier '+(ZOOMS[i]||ZOOMS[0])[1].toLowerCase()+', touche pour changer (Ctrl ou ⌘ + Alt + plus ou moins)'}
+function setZoom(d,abs){const i=Math.max(0,ZOOMS.findIndex(z=>z[0]===st.ui.fs));const j=abs!=null?abs:Math.max(0,Math.min(ZOOMS.length-1,i+d));st.ui.fs=ZOOMS[j][0];save();render();toast('Calendrier en zoom '+ZOOMS[j][1].toLowerCase())}
 const MOODS=[['','Neutre','🤍',''],['calme','Sereine','🌿','#5f9e86'],['joie','Joyeuse','☀️','#e0a43a'],['tendre','Tendre','🌸','#e07a9c'],['energie','Pleine d’énergie','⚡','#ee7b4f'],['reve','Rêveuse','🌙','#8a7ad8'],['focus','Concentrée','🎯','#4a86d0'],['fatigue','Fatiguée','☁️','#8f98a6'],['melancolie','Mélancolique','🌧️','#6b7fa8'],['fiere','Fière','✨','#b05fb0'],['amour','Amoureuse','💗','#d9506e'],['zen','Apaisée','🍵','#8aa05a']];
 const moodOf=()=>MOODS.find(m=>m[0]===st.mood&&m[0]);
 const baseAcc=()=>{const m=moodOf();return m?m[3]:(st.accent||'')};
@@ -175,12 +175,12 @@ const days=()=>(st.view==='month'||st.view==='year')?(()=>{const a=new Date(anch
 const isoW=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-wd(d)),f=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-f)/864e5-3+wd(f))/7)};
 const FIT_IN='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',FIT_OUT='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 function fitH(){const r=document.documentElement;const fit=st.fit!==false;$('fit').innerHTML=fit?FIT_OUT:FIT_IN;$('fit').title=fit?'Agrandir les heures':'Voir toute la journée';
- if(!fit){r.style.removeProperty('--hp');return}
+ const zf=+st.ui.fs||1;if(!fit){if(zf>1)r.style.setProperty('--hp',Math.round(52*zf)+'px');else r.style.removeProperty('--hp');return}
  const top=$('cal').getBoundingClientRect().top+scrollY,avail=innerHeight-Math.min(top,innerHeight*.55)-(innerWidth<700?20:40)-(innerWidth<700&&st.view==='day'?8:58);
- const zf=parseFloat(getComputedStyle(r).fontSize)/15;r.style.setProperty('--hp',Math.max(zf>1.01?30*zf:(innerHeight<620?22:16),Math.min(64*zf,Math.floor(avail/(END-START+.6))))+'px')}
+ const base=Math.max(innerHeight<620?22:16,Math.min(64,Math.floor(avail/(END-START+.6))));r.style.setProperty('--hp',Math.round(zf>1?Math.max(base*zf,zf>1.2?60:44):base)+'px')}
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{fitH();cal()},120)});
 function render(){if(st.cats.length&&!st.cats.some(c=>c.id===st.cur))st.cur=st.cats[0].id;if(!st.cats.length)st.cur=null;applyUI();applyTheme();header();pal();fitH();cal();side();space()}
-function header(){const n=new Date(),h=n.getHours();
+function header(){zoomBtn();const n=new Date(),h=n.getHours();
  $('hi').textContent=(h<5||h>=18?'Bonsoir ':'Bonjour ')+(st.name||'');
  $('today').textContent=cap(DN[wd(n)])+' '+n.getDate()+' '+MN[n.getMonth()];
  $('av').innerHTML=st.avatar?`<img alt="" src="${st.avatar}">`:esc((st.name||'?')[0].toUpperCase());
@@ -891,7 +891,7 @@ function profile(sec){const synced=!!ref&&$('cloud').classList.contains('on'),u=
  <section id="S-i" class="sset">
  <div class="f"><label>Thème</label><div class="themes" id="thm">${[['auto','Comme mon appareil'],['light','Clair'],['dark','Sombre']].map(([k,v])=>`<button data-m="${k}" class="${(st.theme||'auto')===k?'on':''}">${v}</button>`).join('')}</div></div>
  <div class="f"><label>Couleur de l’app</label><div class="accs" id="acc">${[['','Neutre'],...ACCS].map(([c,n])=>`<button data-a="${c}" class="${baseAcc()===c?'on':''}" style="background:${c||'conic-gradient(from 200deg,#ece7e2,#cdc4ca,#ece7e2)'}" aria-label="${n}" title="${n}"></button>`).join('')}<input type="color" id="accC" value="${baseAcc()||'#8a7f8c'}" aria-label="Autre couleur"></div><p class="hint" style="margin-top:6px">Ou touche le rond d’humeur en haut pour colorer l’app selon ton humeur.</p></div>
- <div class="f"><label>Zoom</label>${seg('uFs',ZOOMS,u.fs)}<p class="hint" style="margin-top:6px">Tout s’agrandit, texte et boutons. Raccourci rapide avec la loupe en haut, ou Ctrl ou ⌘ + Alt + plus ou moins.</p></div>
+ <div class="f"><label>Zoom du calendrier</label>${seg('uFs',ZOOMS,u.fs)}<p class="hint" style="margin-top:6px">Les heures et les moments s’agrandissent en vue Jour et Semaine. Raccourci rapide avec la loupe à côté de Jour, Semaine, Mois, ou Ctrl ou ⌘ + Alt + plus ou moins.</p></div>
  <div class="f"><label>Police</label>${seg('uFont',[['rounded','Arrondie'],['classic','Classique'],['serif','Élégante']],u.font)}</div>
  ${tog('uSc',u.smartCol!==false,'Couleurs assorties','Toute l’app prend une teinte douce de ta couleur, toujours lisible en clair comme en sombre.')}
  ${tog('uMo',u.motion,'Animations','Les petits mouvements doux de l’app.')}

@@ -42,8 +42,8 @@ body,.card,.sheet,.top{transition:background-color .35s,color .35s}
 .accs button.on{box-shadow:0 0 0 0.1333rem var(--card),0 0 0 0.2667rem var(--ink);transform:scale(1.08)}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
 html,body{background:var(--bg)}
-html{font-size:calc(15px * (1 + (var(--fs,1) - 1) * var(--zk,1)))}
-@media (max-width:560px){:root{--zk:.55}#zoomB{display:none}.top .hello h1,.top .hello p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+html{font-size:15px}
+
 body{color:var(--ink);font:500 1rem/1.45 var(--font,ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,Nunito,system-ui,sans-serif);cursor:var(--cur);overflow-x:clip;padding:1.2rem max(1.0667rem,3vw) 2.6667rem;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button,a,.chip,.dh,.post .more,select,input[type=date],input[type=time],input[type=range],input[type=color],label.wk,.photos figure{cursor:var(--hand)}
@@ -149,7 +149,7 @@ input[type=text],input[type=url],textarea,[contenteditable]{cursor:text}
 .ev:hover{box-shadow:0 0 0 0.1333rem #2b223230,0 0.6667rem 1.2rem -10px #3a2a4a80}
 .ev b{display:block;font-weight:800;font-size:0.8667rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:2rem}
 .ev span{display:block;opacity:.72;font-weight:700;white-space:nowrap}
-.ev.xs{padding:0 0.4667rem;display:flex;gap:0.4rem;align-items:center;border-radius:min(0.8rem,calc(var(--h) / 2));container-type:inline-size;line-height:1}.ev.xs b{padding-right:0;font-size:clamp(9px,calc(var(--h) - 5px),0.8rem);flex:0 1 auto;min-width:0}.ev.xs span{font-size:clamp(8px,calc(var(--h) - 6px),0.7333rem);flex:0 0 auto}@container (max-width:8.5rem){.ev.xs span{display:none}}.ev.xs em,.ev.xs .flags{display:none}
+.ev.xs{padding:0 0.4667rem;display:flex;gap:0.4rem;align-items:center;border-radius:min(0.8rem,calc(var(--h) / 2));container-type:inline-size;line-height:1}.ev.xs b{padding-right:0;font-size:clamp(9px,calc(var(--h) - 5px),calc(0.8rem * var(--fs,1)));flex:0 1 auto;min-width:0}.ev.xs span{font-size:clamp(8px,calc(var(--h) - 6px),calc(0.7333rem * var(--fs,1)));flex:0 0 auto}@container (max-width:8.5rem){.ev.xs span{display:none}}.ev.xs em,.ev.xs .flags{display:none}
 .ev em{display:block;font-style:normal;margin-top:0.2rem;opacity:.85;overflow:hidden}
 .ev .flags{position:absolute;top:0.4rem;right:0.4rem;display:flex;gap:0.2rem}
 .ev .flags svg{width:0.8667rem;height:0.8667rem;opacity:.65}
@@ -470,8 +470,10 @@ input[type=color]{width:2.9333rem;height:2.8rem;border:0;border-radius:0.8rem;ba
 main.card{container-type:inline-size;container-name:cal}
 .vctl{display:flex;align-items:center;gap:0.5333rem;margin-left:auto}
 .bar .wk{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
-@container cal (max-width:56rem){#view button{padding:0.4667rem 0.6667rem}.bar .wk{font-size:1.2rem}.bar .wk .wn{display:none}}
+@container cal (max-width:64rem){#view button{padding:0.4667rem 0.6667rem}.bar .wk{font-size:1.2rem}.bar .wk .wn{display:none}}
 @container cal (max-width:50rem){.bar #todayB{padding-left:0.6667rem;padding-right:0.6667rem}}
+#cal .ev{font-size:calc(0.8333rem * var(--fs,1))}#cal .ev:not(.xs) b{font-size:calc(0.8667rem * var(--fs,1))}#cal .hours div{font-size:calc(0.8rem * var(--fs,1))}#cal .dh b{font-size:calc(1.1333rem * var(--fs,1))}
+.zoomb[hidden]{display:none!important}
 .catrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:0.5333rem;align-items:center;margin-bottom:0.5333rem}
 .sw{display:flex;align-items:center;gap:0.4rem;font-size:0.8667rem;font-weight:700;color:var(--mut);white-space:nowrap}
 .elinks{display:grid;gap:0.4rem;margin-bottom:0.5333rem}
@@ -572,7 +574,6 @@ body.calm *{animation:none!important;transition:none!important}
   <div class="hello"><h1 id="hi">Bonjour</h1><p id="today"></p></div>
   <div class="sp"></div>
   <div class="hist"><button class="ib" id="hUndo" title="Revenir en arrière (Ctrl ou ⌘ + Z)" aria-label="Revenir en arrière" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="ib" id="hRedo" title="Avancer (Ctrl ou ⌘ + Maj + Z)" aria-label="Avancer" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div>
-  <button class="ib zoomb" id="zoomB" aria-label="Zoom" data-z="0"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/><path class="zp" d="M8 10.5h5"/><path class="zp2" d="M10.5 8v5"/></svg><i class="zd"><b></b><b></b><b></b></i></button>
   <button class="moodb" id="moodB" title="Mon humeur, change la couleur de l’app" aria-label="Mon humeur"></button>
   <div class="clock" id="clock" role="status"><span id="clk"></span><i class="sdot" id="sdot"></i></div>
   <svg class="ico cloud" hidden id="cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/><path d="m9.5 13 2 2 3.5-3.5"/></svg>
@@ -589,6 +590,7 @@ body.calm *{animation:none!important;transition:none!important}
     <label class="wk"><span id="wk"></span><input type="date" id="jump" aria-label="Aller à une date"></label>
     <div class="sp"></div>
     <div class="vctl"><nav class="tabs" id="view"><button data-v="day">Jour</button><button data-v="week">Semaine</button><button data-v="month">Mois</button><button data-v="year">Année</button></nav>
+    <button class="btn ic zoomb" id="zoomB" aria-label="Zoom du calendrier" data-z="0"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/><path class="zp" d="M8 10.5h5"/><path class="zp2" d="M10.5 8v5"/></svg><i class="zd"><b></b><b></b><b></b></i></button>
     <button class="btn ic" id="fit" aria-label="Ajuster à l’écran"></button></div>
    </div>
    <div class="qrow"><div class="qa"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="text" id="qa" autocomplete="off" placeholder="Ajouter vite, ex. Musée jeudi 10h 18h" aria-label="Saisie rapide"><kbd>⌘K</kbd><button class="qgo" id="qgo" type="button">Ajouter</button><div class="qp" id="qp"></div></div>

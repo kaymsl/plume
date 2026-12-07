@@ -45,3 +45,4 @@ Ce dossier garde la source complète de Plume, pour reprendre le travail dans un
   * Lieu sur une couleur (lieu habituel) et sur chaque moment, bouton Itinéraire qui ouvre Plans sur Apple ou Google Maps ailleurs, aussi dans « Et maintenant ».
   * Clic droit sur un moment ouvre ses outils (modifier, dupliquer juste après, copier au lendemain, itinéraire, changer de couleur, supprimer).
   * Barre du calendrier qui reste alignée sans déborder quand la place manque.
+  * Le zoom ne touche plus que le calendrier (vues Jour et Semaine) : heures plus hautes et texte des moments plus grand. Loupe placée à côté de Jour, Semaine, Mois, Année.
