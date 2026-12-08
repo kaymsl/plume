@@ -7,12 +7,13 @@
 <title>Plume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script>window.PLUME_APPV="fe1476dc";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
+<script>window.PLUME_APPV="2a36f8d7";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbf4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141016" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>try{var k=localStorage.getItem("plume-icon");if(k&&k!=="rose"){document.querySelector("link[rel=apple-touch-icon]").href="icons/alt/"+k+"-180.png";document.querySelector("link[rel=icon]").href="icons/alt/"+k+"-192.png"}}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -590,6 +591,20 @@ html.wv-lock,html.wv-lock body{overflow:hidden}
 @media (max-width:560px){.cg.tight .hours div.sm{visibility:hidden}.cg.wkg .hours div{font-size:0.6667rem;font-weight:800}}
 @media (max-width:560px){.toast{white-space:nowrap;width:max-content;max-width:calc(100vw - 1.6rem);padding:0.5333rem 0.5333rem 0.5333rem 1.0667rem;font-size:0.9333rem;border-radius:999px;gap:0.4rem;min-height:2.6667rem}.toast .tt{overflow:hidden;text-overflow:ellipsis;min-width:0}.toast:not(:has(.tu)){padding-right:1.0667rem}.toast .tu{margin-left:0.2rem;flex:none;border-radius:999px;padding:0.3333rem 0.8rem}}
 @media (max-width:560px){.cg.wkg .ev.xs{display:block!important;padding-top:0.1333rem!important}.cg.wkg .ev.xs span{display:none}}
+.focusc .ftot{color:var(--mut);font-size:0.8667rem;font-weight:700}
+.fidle,.frun{display:grid;justify-items:center;gap:0.8rem;text-align:center}
+.fpot{display:grid;place-items:center;height:12.5rem}.fplant{overflow:visible}.fplant path,.fplant ellipse,.fplant g{transition:all .8s ease}
+.frun .fplant{animation:fsway 4s ease-in-out infinite;transform-origin:50% 92%}@keyframes fsway{50%{transform:rotate(1.6deg)}}
+.fdur{display:flex;gap:0.4rem;flex-wrap:wrap;justify-content:center}.fdur button{border:0;background:var(--soft);color:var(--ink);font:inherit;font-weight:800;font-size:1.0667rem;border-radius:1rem;padding:0.5333rem 0.8rem;display:grid;line-height:1.05;min-width:3.4rem}.fdur button small{font-size:0.6667rem;color:var(--mut);font-weight:700}.fdur button.on{background:var(--acc);color:var(--onacc,#fff)}.fdur button.on small{color:inherit;opacity:.8}
+.fstep{display:flex;align-items:center;gap:0.8rem}.fstep b{min-width:4.5rem;font-size:1.0667rem}
+#fLab{width:100%;max-width:22rem;text-align:center;background:var(--soft);border:0;border-radius:1rem;padding:0.7333rem 1rem;font:inherit;font-size:16px;color:var(--ink)}
+.fstrict{display:flex;align-items:center;gap:0.5333rem;color:var(--mut);font-size:0.9333rem;font-weight:600}.fstrict input{width:1.1rem;height:1.1rem;accent-color:var(--acc)}
+.fgo{min-height:3.0667rem;padding:0.6667rem 1.4rem;font-size:1.0667rem;border-radius:1.2rem}
+.ftime{font-size:3.2rem;font-weight:800;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;line-height:1}.flab{font-weight:800}.fhint{color:var(--mut);font-size:0.8667rem;max-width:20rem}
+.fstop{background:var(--soft)}.fstop.sure{background:#f4d6d6;color:#8a2a2a}
+.fforest{margin-top:1rem;padding-top:0.8rem;border-top:1px solid var(--line);text-align:center}.fforest small{color:var(--mut);font-weight:700}.fforest div{display:flex;flex-wrap:wrap;justify-content:center;gap:0.1333rem;margin-top:0.4rem}
+.icos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0.4rem}@media (max-width:560px){.icos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.icos button{border:0;background:var(--soft);border-radius:1rem;padding:0.5333rem 0.2rem 0.4rem;display:grid;justify-items:center;gap:0.2667rem;font:inherit;color:var(--ink)}.icos button small{font-size:0.7333rem;font-weight:700}.icos button svg{border-radius:0.8rem;box-shadow:0 0.2rem 0.6rem -0.2rem #0003}.icos button.on{box-shadow:inset 0 0 0 2px var(--acc)}
 .catrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:0.5333rem;align-items:center;margin-bottom:0.5333rem}
 .sw{display:flex;align-items:center;gap:0.4rem;font-size:0.8667rem;font-weight:700;color:var(--mut);white-space:nowrap}
 .elinks{display:grid;gap:0.4rem;margin-bottom:0.5333rem}
@@ -728,6 +743,7 @@ body.calm *{animation:none!important;transition:none!important}
   <section class="card" hidden><h2>Ma cagnotte <span class="sp"></span><button class="btn" id="addG" style="min-height:34px;padding:6px 12px">Ajouter</button></h2><div id="gains"></div></section>
   <section class="card" hidden><h2>Ma semaine en heures</h2><div class="tot" id="tot"></div></section>
   <section class="card"><h2>Mon sommeil <span class="sp"></span><button class="ib" id="slOpt" aria-label="Réglages du sommeil" title="Réglages"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button><button class="ib" id="slInfo" aria-label="En savoir plus sur le sommeil" title="En savoir plus"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/></svg></button></h2><div class="slp" id="slp"></div></section>
+  <section class="card focusc" id="focusC"><h2>Concentration <span class="sp"></span><small class="ftot" id="fTot"></small></h2><div id="focus"></div></section>
   <section class="card carnet" id="carnet"><h2>Mon carnet <span class="sp"></span><span class="seg cmode" id="cMode"><button data-m="w" class="on">Semaines</button><button data-m="m">Mois</button></span></h2>
    <div class="cwrite" id="cWrite"><div class="ctype" id="cType" hidden><button data-k="day" class="on">Phrase du jour</button><button data-k="week">Phrase de la semaine</button></div>
     <div class="cin"><button class="cemo" id="cEmo" aria-label="Ajouter un emoji" title="Mon humeur">🙂</button><textarea id="cTx" rows="1" maxlength="400" placeholder="Ma phrase du jour…"></textarea></div>

@@ -73,6 +73,7 @@ function repText(r,date,more){const extra=(more||[]).length;if(!r||!r.f)return e
  else if(r.f==='m')t=(r.i>1?`Tous les ${r.i} mois`:'Chaque mois')+', le '+s.getDate();
  else t='Chaque année, le '+s.getDate()+' '+MN[s.getMonth()];
  if(r.until){const u=pd(r.until);t+=`, jusqu’au ${u.getDate()} ${MN[u.getMonth()]}`}else if(r.count)t+=`, ${r.count} fois`;if(extra)t+=`, et ${extra} date${extra>1?'s':''} en plus`;return t}
+try{setTimeout(()=>applyIcon(st&&st.ui&&st.ui.icon),0)}catch(e){}
 let BOOTV='week';let anchor=(()=>{try{const o=JSON.parse(localStorage.getItem('plume-anchor')||'null');if(o&&Date.now()-o.at<3*3600000){if(o.v)BOOTV=o.v;return new Date(o.d)}}catch(e){}return new Date()})(),tool='sel',dir=0,SEL=[];
 try{if(st&&['day','week','month','year'].includes(BOOTV))st.view=BOOTV}catch(e){}
 addEventListener('pagehide',()=>{try{localStorage.setItem('plume-anchor',JSON.stringify({d:anchor.getTime(),v:st.view,at:Date.now()}))}catch(e){}});document.addEventListener('visibilitychange',()=>{if(document.hidden)try{localStorage.setItem('plume-anchor',JSON.stringify({d:anchor.getTime(),v:st.view,at:Date.now()}))}catch(e){}});
@@ -85,6 +86,11 @@ function setZoom(d,abs){const i=Math.max(0,ZOOMS.findIndex(z=>z[0]===st.ui.fs));
 const MOODS=[['','Neutre','🤍',''],['calme','Sereine','🌿','#5f9e86'],['joie','Joyeuse','☀️','#e0a43a'],['tendre','Tendre','🌸','#e07a9c'],['energie','Pleine d’énergie','⚡','#ee7b4f'],['reve','Rêveuse','🌙','#8a7ad8'],['focus','Concentrée','🎯','#4a86d0'],['fatigue','Fatiguée','🌙','#2f4275'],['melancolie','Mélancolique','🌧️','#9fb6d8'],['fiere','Fière','✨','#b05fb0'],['amour','Amoureuse','💗','#d9506e'],['zen','Apaisée','🍵','#8aa05a']];
 const moodOf=()=>MOODS.find(m=>m[0]===st.mood&&m[0]);
 const baseAcc=()=>{const m=moodOf();return m?m[3]:(st.accent||'')};
+const ICONS=[['rose','Rose','#ffc2d4','#c9bfff','#fff'],['nuit','Nuit','#1c2a66','#3b2d6e','#e9e4ff'],['sauge','Sauge','#cfe9d6','#9fcfb5','#fff'],['peche','Pêche','#ffd9b8','#ffb3a7','#fff'],['creme','Crème','#fbf4ea','#efe3d3','#c98aa7'],['encre','Encre','#2b2232','#4a3b55','#ffc2d4']];
+const icoSvg=(a,b,f)=>`<svg viewBox="0 0 64 64" width="52" height="52"><defs><linearGradient id="ig${a.slice(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#ig${a.slice(1)})"/><path d="M44 14c-12 2-22 12-24 28l-3 8 4-2c3-9 9-16 17-21-6 6-10 12-12 19 10-2 17-11 18-32z" fill="${f}"/></svg>`;
+function applyIcon(k){k=k||'rose';try{localStorage.setItem('plume-icon',k)}catch(e){}if(!window.PLUME_APPV)return;const q=s=>document.querySelector(s);const t=q('link[rel=apple-touch-icon]'),i=q('link[rel=icon]');
+ if(t)t.href=k==='rose'?'icons/apple-touch-icon.png':'icons/alt/'+k+'-180.png';if(i)i.href=k==='rose'?'icons/icon-192.png':'icons/alt/'+k+'-192.png';
+ fetch('manifest.webmanifest').then(r=>r.json()).then(m=>{if(k!=='rose')m.icons=[{src:location.origin+'/icons/alt/'+k+'-192.png',sizes:'192x192',type:'image/png'},{src:location.origin+'/icons/alt/'+k+'-512.png',sizes:'512x512',type:'image/png'}];m.start_url=location.origin+'/';const l=q('link[rel=manifest]');if(l)l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}))}).catch(()=>{})}
 const ACCS=[['#e2557a','Framboise'],['#ff7eb6','Rose'],['#7b6cf6','Lilas'],['#4fae8b','Sauge'],['#f08a4b','Pêche'],['#4a9be8','Ciel'],['#2b2232','Encre']];
 const mq=matchMedia('(prefers-color-scheme: dark)');
 
@@ -307,7 +313,47 @@ function goalVal(g){const[a,b]=perRange(g.per||'w');
  if(g.type==='tasks'){const n=st.posts.filter(p=>p.done&&p.doneAt&&(g.per==='t'||(p.doneAt>=dkey(a)&&p.doneAt<=dkey(b)))).length;return{val:n,tgt:g.target,lab:String(n),sub:'sur '+g.target+' tâche'+(g.target>1?'s':'')}}
  const n=(g.counts||{})[perKey(g.per||'w')]||0;return{val:n,tgt:g.target,lab:String(n),sub:'sur '+g.target+(g.unit?' '+g.unit:'')}}
 function goalHint(g){const p=perTxt[g.per||'w'];if(g.type==='time')return 'Temps '+p+' en '+(st.cats.filter(c=>g.cats.includes(c.id)).map(c=>c.name).join(' et ')||'aucune couleur choisie');if(g.type==='tasks')return 'Tâches cochées '+p;return (g.unit?cap(g.unit):'Compteur')+' '+p+', touche +1 à chaque fois'}
-function space(){const ds=days(),n={};let used=0;sleepCard();
+/* concentration : une plante pousse pendant que tu restes concentrée */
+const FDUR=[15,25,45,60,90];let fTick=null,fHidAt=0;
+function fPlant(p,dead,sz=150){const a=dead?'#b8a99a':'color-mix(in srgb,var(--acc) 30%,#6fbf8a)',l=dead?'#c9bba9':'color-mix(in srgb,var(--acc) 70%,#7fc89a)',h=Math.round(8+70*Math.min(1,p*1.25));
+ const lf=(x,y,r,o)=>`<ellipse cx="${x}" cy="${y}" rx="11" ry="5.5" fill="${l}" transform="rotate(${r} ${x} ${y})" opacity="${o}"/>`;
+ const top=118-h,crown=p>.55?Math.min(1,(p-.55)/.45):0;
+ return `<svg class="fplant${dead?' dead':''}" viewBox="0 0 120 160" width="${sz}" height="${sz*4/3}" aria-hidden="true"><ellipse cx="60" cy="150" rx="34" ry="5" fill="#0000000f"/>
+ <path d="M34 118h52l-6 30H40z" fill="color-mix(in srgb,var(--acc) 22%,#f3e7dc)"/><rect x="31" y="112" width="58" height="9" rx="4.5" fill="color-mix(in srgb,var(--acc) 32%,#eadbcc)"/>
+ ${p>0||dead?`<path d="M60 116 C60 ${116-h*.5} ${dead?70:58} ${top+10} ${dead?76:60} ${top}" stroke="${dead?'#a8957f':'#6aa77f'}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`:'<circle cx="60" cy="112" r="4" fill="#a9876a"/>'}
+ ${p>.15||dead?lf(dead?66:52,116-h*.35,dead?40:-30,1)+lf(dead?70:68,116-h*.45,dead?60:30,1):''}
+ ${p>.38&&!dead?lf(51,116-h*.62,-35,1)+lf(69,116-h*.7,35,1):''}
+ ${crown&&!dead?`<g transform="translate(60 ${top}) scale(${.35+.65*crown})"><circle r="22" fill="${a}" opacity=".9"/><circle cx="-14" cy="6" r="13" fill="${a}" opacity=".75"/><circle cx="14" cy="5" r="13" fill="${a}" opacity=".75"/><circle cx="-6" cy="-9" r="5" fill="#fff" opacity=".35"/></g>`:''}
+ ${dead?`<path d="M${76-8} ${top+2}q8 6 14 2" stroke="#a8957f" stroke-width="3" fill="none" stroke-linecap="round"/>`:''}</svg>`}
+function fmMs(ms){const t=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(t/60),x=t%60;return m+':'+String(x).padStart(2,'0')}
+function fEnd(ok,why){const f=st.focus;if(!f)return;st.flog=st.flog||[];st.flog.push({at:f.s,d:f.d,ok,t:f.t||''});st.focus=null;save();clearInterval(fTick);fTick=null;
+ if(ok){try{chime()}catch(e){}toast('Ta plante a poussé 🌳 '+f.d+' min de concentration')}else if(why)toast(why);focusUI();try{pushSoon()}catch(e){}}
+function focusUI(){const el=$('focus');if(!el)return;const f=st.focus,now=Date.now(),L=st.flog||[],tk=dkey(new Date()),mw=mon(new Date()).getTime();
+ const today=L.filter(x=>dkey(new Date(x.at))===tk),okMin=a=>a.filter(x=>x.ok).reduce((s,x)=>s+x.d,0),wk=L.filter(x=>x.at>=mw);
+ const hm=m=>m>=60?Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):''):m+' min';
+ $('fTot').textContent=okMin(wk)?'Semaine '+hm(okMin(wk)):'';
+ const forest=today.length?`<div class="fforest"><small>Aujourd’hui · ${hm(okMin(today))}</small><div>${today.map(x=>`<span title="${esc((x.t?x.t+' · ':'')+x.d+' min')}">${fPlant(x.ok?1:.6,!x.ok,30)}</span>`).join('')}</div></div>`:'';
+ if(f){const end=f.s+f.d*60000;if(now>=end){fEnd(true);return}
+  const p=(now-f.s)/(f.d*60000);
+  el.innerHTML=`<div class="frun"><div class="fpot">${fPlant(p,false)}</div><div class="ftime" id="fTime">${fmMs(end-now)}</div>${f.t?`<div class="flab">${esc(f.t)}</div>`:''}<div class="fhint">${f.strict?'Reste dans Plume, ta plante pousse. Si tu pars plus de 15 s, elle fane.':'Ta plante pousse, une notification te prévient à la fin.'}</div><button class="btn fstop" id="fStop">Abandonner</button></div>${forest}`;
+  el.querySelector('#fStop').onclick=e=>{const b=e.currentTarget;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Vraiment ? Ta plante va faner';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Abandonner'}},2600);return}fEnd(false,'Plante abandonnée, ce n’est pas grave 🍂')};
+  clearInterval(fTick);let lastStage=-1;fTick=setInterval(()=>{const f2=st.focus;if(!f2){clearInterval(fTick);return}const n=Date.now(),e2=f2.s+f2.d*60000;if(n>=e2){fEnd(true);return}const t=$('fTime');if(t)t.textContent=fmMs(e2-n);const pp=(n-f2.s)/(f2.d*60000),stg=Math.floor(pp*40);if(stg!==lastStage){lastStage=stg;const pot=el.querySelector('.fpot');if(pot)pot.innerHTML=fPlant(pp,false)}},1000);return}
+ const d=st.ui.fDur||25,strict=st.ui.fStrict!==false;
+ el.innerHTML=`<div class="fidle"><div class="fpot">${fPlant(0,false)}</div>
+  <div class="fdur" id="fDur">${FDUR.map(m=>`<button data-m="${m}" class="${m===d?'on':''}">${m}<small>min</small></button>`).join('')}</div>
+  <div class="fstep"><button class="ib" data-s="-5" aria-label="5 minutes de moins">−</button><b id="fD">${d} min</b><button class="ib" data-s="5" aria-label="5 minutes de plus">+</button></div>
+  <input type="text" id="fLab" maxlength="40" placeholder="Sur quoi je me concentre ? (facultatif)" value="${esc(st.ui.fLab||'')}">
+  <label class="fstrict"><input type="checkbox" id="fStr" ${strict?'checked':''}><span>Si je quitte Plume, ma plante fane</span></label>
+  <button class="btn acc fgo" id="fGo">🌱 Planter et commencer</button></div>${forest}`;
+ const setD=m=>{m=Math.max(5,Math.min(180,m));st.ui.fDur=m;save();el.querySelector('#fD').textContent=m+' min';el.querySelectorAll('#fDur button').forEach(b=>b.classList.toggle('on',+b.dataset.m===m))};
+ el.querySelector('#fDur').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setD(+b.dataset.m)};
+ el.querySelectorAll('.fstep [data-s]').forEach(b=>b.onclick=()=>setD((st.ui.fDur||25)+ +b.dataset.s));
+ el.querySelector('#fStr').onchange=e=>{st.ui.fStrict=e.target.checked;save()};
+ el.querySelector('#fGo').onclick=()=>{const t=el.querySelector('#fLab').value.trim();st.ui.fLab=t;st.focus={s:Date.now(),d:st.ui.fDur||25,t,strict:st.ui.fStrict!==false};save();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}focusUI();try{pushSoon()}catch(e){}}}
+document.addEventListener('visibilitychange',()=>{const f=st.focus;if(!f)return;if(document.hidden){fHidAt=Date.now();return}
+ const end=f.s+f.d*60000;if(Date.now()>=end&&(!f.strict||!fHidAt||fHidAt>=end-15000||Date.now()-fHidAt<=15000)){fEnd(true);fHidAt=0;return}
+ if(f.strict&&fHidAt&&Date.now()-fHidAt>15000){fHidAt=0;fEnd(false,'Ta plante a fané, tu as quitté Plume trop longtemps 🍂');return}fHidAt=0;focusUI()});
+function space(){try{focusUI()}catch(e){}const ds=days(),n={};let used=0;sleepCard();
  /* objectif + temps pour moi */
  goalsInit();
  const wk=[0,1,2,3,4,5,6].map(i=>addD(mon(anchor),i));
@@ -951,7 +997,8 @@ function catsDlg(only){let L=st.cats.map(c=>({...c,pat:patOf(c)})),open=null;
 
 /* sons doux, générés sur place */
 let AC=null;
-const SOUNDS={goutte:'Goutte',cristal:'Cristal',carillon:'Carillon',bulle:'Bulle',harpe:'Harpe',aucun:'Silence'};
+const SOUNDS={plume:'Plume',goutte:'Goutte',cristal:'Cristal',carillon:'Carillon',bulle:'Bulle',harpe:'Harpe',aucun:'Silence'};
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type!=='plume-push')return;if(document.visibilityState==='visible'){chime();toast((d.title&&d.title!=='Plume'?d.title+' · ':'')+(d.body||'Rappel'))}})}catch(e){}
 function chime(name=st.sound){if(name==='aucun')return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
  const t=AC.currentTime,V=(st.vol??.6)*.32;
  const note=(f,at,dur,type='sine',g=1,f2)=>{const o=AC.createOscillator(),a=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t+at);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+at+dur*.6);a.gain.setValueAtTime(0,t+at);a.gain.linearRampToValueAtTime(V*g,t+at+.015);a.gain.exponentialRampToValueAtTime(.0001,t+at+dur);o.connect(a).connect(AC.destination);o.start(t+at);o.stop(t+at+dur+.05)};
@@ -959,7 +1006,8 @@ function chime(name=st.sound){if(name==='aucun')return;try{AC=AC||new (window.Au
   cristal:()=>{note(1760,0,1.1,'triangle',.7);note(2637,.06,1,'sine',.35);note(2093,.18,1.2,'sine',.4)},
   carillon:()=>{[784,988,1175].forEach((f,i)=>note(f,i*.16,1.2,'sine',.8));note(1568,.5,1.4,'sine',.3)},
   bulle:()=>{note(520,0,.22,'sine',.9,980);note(880,.14,.3,'sine',.5,1320)},
-  harpe:()=>{[523,659,784,1046,1318].forEach((f,i)=>note(f,i*.09,1.1,'triangle',.55))}})[name]()}catch(e){}}
+  harpe:()=>{[523,659,784,1046,1318].forEach((f,i)=>note(f,i*.09,1.1,'triangle',.55))},
+  plume:()=>{note(698,0,.9,'sine',.7,1047);note(1397,.12,.8,'sine',.3);note(880,.32,1.1,'sine',.55);note(1760,.4,.9,'sine',.18)}})[name]()}catch(e){}}
 
 /* profil */
 let IDB=null;(async()=>{try{const C=window.claude;if(!C||!C.use)return;const[d,u]=await Promise.all([C.use('db'),C.use('user')]);if(!d||!u)return;const id=await u.id();if(id)IDB=d.doc('ideas/'+id)}catch(e){}})();
@@ -989,6 +1037,7 @@ function profile(sec){const synced=!!ref&&$('cloud').classList.contains('on'),u=
  <section id="S-i" class="sset">
  <div class="f"><label>Thème</label><div class="themes" id="thm">${[['auto','Comme mon appareil'],['light','Clair'],['dark','Sombre']].map(([k,v])=>`<button data-m="${k}" class="${(st.theme||'auto')===k?'on':''}">${v}</button>`).join('')}</div></div>
  <div class="f"><label>Couleur de l’app</label><div class="accs" id="acc">${[['','Neutre'],...ACCS].map(([c,n])=>`<button data-a="${c}" class="${baseAcc()===c?'on':''}" style="background:${c||'conic-gradient(from 200deg,#ece7e2,#cdc4ca,#ece7e2)'}" aria-label="${n}" title="${n}"></button>`).join('')}<input type="color" id="accC" value="${baseAcc()||'#8a7f8c'}" aria-label="Autre couleur"></div><p class="hint" style="margin-top:6px">Ou touche le rond d’humeur en haut pour colorer l’app selon ton humeur.</p></div>
+ <div class="f"><label>Icône de l’app</label><div class="icos" id="icoL">${ICONS.map(([k,n,a,b,f])=>`<button data-i="${k}" class="${(st.ui.icon||'rose')===k?'on':''}" aria-label="${n}" title="${n}">${icoSvg(a,b,f)}<small>${n}</small></button>`).join('')}</div><p class="hint" style="margin-top:6px">Sur iPhone, l’icône de l’écran d’accueil se choisit au moment de l’ajout. Pour la changer, supprime Plume de l’écran d’accueil puis ajoute la à nouveau (Partager, Sur l’écran d’accueil). Tes moments restent dans ton compte, il faudra juste te reconnecter.</p></div>
  <div class="f"><label>Zoom du calendrier</label>${seg('uFs',ZOOMS,u.fs)}<p class="hint" style="margin-top:6px">Les heures et les moments s’agrandissent en vue Jour et Semaine. Raccourci rapide avec la loupe à côté de Jour, Semaine, Mois, ou Ctrl ou ⌘ + Alt + plus ou moins.</p></div>
  <div class="f"><label>Police</label>${seg('uFont',[['rounded','Arrondie'],['classic','Classique'],['serif','Élégante']],u.font)}</div>
  ${tog('uSc',u.smartCol!==false,'Couleurs assorties','Toute l’app prend une teinte douce de ta couleur, toujours lisible en clair comme en sombre.')}
@@ -1042,6 +1091,7 @@ function profile(sec){const synced=!!ref&&$('cloud').classList.contains('on'),u=
   (async()=>{try{const d=desk||(window.claude&&await window.claude.use('desktop'));if(!d||d.window)return;const s=await d.install.state();if(s==='available'||(s==='installed'&&d.install.open)){const r=sh.querySelector('#instRow');r.hidden=false;const b=sh.querySelector('#pInst');if(s==='installed')b.textContent='Ouvrir';b.onclick=()=>d.install[s==='installed'?'open':'request']().catch(()=>{})}}catch(e){}})();
   sh.querySelector('#pAv').onclick=()=>$('fileAv').click();{const o=sh.querySelector('#pOut');if(o)o.onclick=()=>window.PLUME_SIGNOUT&&window.PLUME_SIGNOUT()}
   sh.querySelector('#thm').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;st.theme=b.dataset.m;sh.querySelectorAll('#thm button').forEach(y=>y.classList.toggle('on',y===b));applyTheme();save()};
+  {const il=sh.querySelector('#icoL');if(il)il.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;st.ui.icon=b.dataset.i;save();il.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));applyIcon(st.ui.icon);toast('Icône '+b.title.toLowerCase()+' choisie')}}
   const setAcc=c=>{st.accent=c;st.mood='';sh.querySelectorAll('#acc button').forEach(y=>y.classList.toggle('on',y.dataset.a===c));applyTheme();save()};
   sh.querySelector('#acc').onclick=e=>{const b=e.target.closest('[data-a]');if(b)setAcc(b.dataset.a)};
   sh.querySelector('#accC').oninput=e=>setAcc(e.target.value);
@@ -1242,6 +1292,7 @@ async function pushSub(){if(!PUSH||!notifOK()||!('serviceWorker' in navigator))r
  if(sub&&sub.options&&sub.options.applicationServerKey){const k=new Uint8Array(sub.options.applicationServerKey);if(k.length!==key.length||k.some((x,i)=>x!==key[i])){await sub.unsubscribe();sub=null}}
  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});return sub}
 function pushItems(){const now=Date.now(),out=[];for(let i=0;i<15;i++){const dk=dkey(addD(new Date(),i));occ(dk).forEach(e=>{if(!e.rem)return;const at=pd(dk).getTime()+(e.s-e.rem)*60000;if(at>now-30000)out.push({k:(e.id+'-'+dk).slice(0,80),at,title:e.t||cat(e.c).name,body:'à '+fm(e.s)+(e.rem?' · dans '+(e.rem>=60?e.rem/60+' h':e.rem+' min'):'')})})}
+ if(st.focus){const at=st.focus.s+st.focus.d*60000;if(at>now)out.push({k:'focus',at,title:'Concentration terminée 🌳',body:(st.focus.t?st.focus.t+' · ':'')+st.focus.d+' min, bravo !'})}
  st.posts.forEach(p=>{if(!p.due||!p.time||p.done)return;const at=pd(p.due).getTime()+fromT(p.time)*60000;if(at>now-30000&&at<now+15*86400000)out.push({k:'t-'+p.id,at,title:'Tâche',body:p.txt||'à faire'})});
  return out.sort((a,b)=>a.at-b.at).slice(0,300)}
 let pushTm=null;function pushSoon(){if(!pushOn())return;clearTimeout(pushTm);pushTm=setTimeout(()=>pushSync(false),1500)}
