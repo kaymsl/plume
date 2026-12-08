@@ -253,6 +253,7 @@ async function gmailRoute(env, url) {
       body: new URLSearchParams({ code: url.searchParams.get('code'), client_id: GID(env), client_secret: env.GMAIL_SECRET, redirect_uri: REDIR, grant_type: 'authorization_code' }) });
     const t = await r.json();
     if (!t.refresh_token || !t.id_token) return page('Google n’a pas donné l’accès. Réessaie.', false);
+    if (!String(t.scope || '').includes('gmail.send')) return page('Il manque la case « Envoyer des e-mails en votre nom ». Rouvre <a href="/gmail/connect">ce lien</a> et coche la bien avant de continuer.', false);
     const em = (JSON.parse(atob(t.id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || '').toLowerCase();
     if (em !== MAILER(env)) return page('Connecte toi avec ' + MAILER(env) + ', pas avec ' + em + '.', false);
     await kvSet(env, 'gmail-rt', t.refresh_token); await kvSet(env, 'gmail-at', JSON.stringify({ t: t.access_token, exp: Date.now() + (t.expires_in - 120) * 1000 }));
