@@ -133,7 +133,7 @@ onAuthStateChanged(auth, async user => {
   catch (e) { if (e.code === 'permission-denied') { started = false; await signOut(auth); showForm();
     say('Cette adresse n’a pas encore accès à Plume. Demande à Marion de l’ajouter.', 'err'); return; } }
   bridge(user);
-  const s = document.createElement('script'); s.src = 'app.js';
+  const s = document.createElement('script'); s.src = 'app.js' + (window.PLUME_APPV ? '?v=' + window.PLUME_APPV : '');
   s.onload = () => { gate.classList.add('out'); setTimeout(() => gate.remove(), 600); };
   document.body.appendChild(s);
 });

@@ -13,6 +13,12 @@ head_body=re.sub(r'<meta name="claude:search"[^>]*>\n','',head_body)
 login=open('/home/claude/semaine/web/login.html').read()
 html=head_body+login+'<script type="module" src="boot.js"></script>\n'+tail
 html=html.replace('__PUSH_URL__',PUSH_URL)
+import hashlib
+def _v(f):
+    src='/home/claude/semaine/web/'+f
+    return hashlib.sha1(open(src,'rb').read()).hexdigest()[:8] if os.path.exists(src) else '0'
+html=html.replace('window.PLUME_PUSH={','window.PLUME_APPV="'+hashlib.sha1(code.encode()).hexdigest()[:8]+'";window.PLUME_PUSH={',1)
+html=html.replace('href="login.css"','href="login.css?v='+_v('login.css')+'"').replace('src="boot.js"','src="boot.js?v='+_v('boot.js')+'"').replace('src="app.js"','src="app.js?v='+hashlib.sha1(code.encode()).hexdigest()[:8]+'"')
 open(OUT+'/index.html','w').write(html)
 open(OUT+'/app.js','w').write(code)
 for f in ['boot.js','sw.js','manifest.webmanifest','login.css','firestore.rules','LISEZMOI.md','copier.html','firebase-config.js','.nojekyll']:
