@@ -253,11 +253,13 @@ function tightMap(k,H){const n=END-START,busy=new Array(n).fill(false),ks=Array.
  const mark=(a,b)=>{for(let h=Math.floor(a/60);h<Math.ceil(b/60);h++)if(h>=START&&h<END)busy[h-START]=true};
  L.forEach(e=>mark(e.s,e.e));try{trips(L).forEach(t=>mark(t.s,t.e))}catch(x){}
  if(ks.includes(tk)){const d=new Date(),m=d.getHours()*60+d.getMinutes();mark(m,m+1)}
- const wkg=ks.length>1,big=wkg?Math.max(H,44):Math.max(H,56),small=wkg?14:20,hs=busy.map(b=>b?big:small),pre=[0];hs.forEach((x,i)=>pre.push(pre[i]+x));
+ const wkg=ks.length>1;let big=wkg?Math.max(H,44):Math.max(H,56),small=wkg?14:20;
+ if(wkg){const nb=busy.filter(Boolean).length||1,ns=n-nb;const T=Math.max(380,innerHeight-150);small=Math.max(10,Math.min(18,Math.floor(T*.32/Math.max(ns,1))));big=Math.max(40,Math.min(140,Math.floor((T-ns*small)/nb)))}
+ const hs=busy.map(b=>b?big:small),pre=[0];hs.forEach((x,i)=>pre.push(pre[i]+x));
  const y=m=>{const r=Math.max(0,Math.min(n*60,m-START*60)),h=Math.min(n-1,Math.floor(r/60));return pre[h]+(r-h*60)/60*hs[h]};
  const inv=py=>{let h=0;while(h<n-1&&pre[h+1]<=py)h++;return START*60+h*60+Math.max(0,Math.min(1,(py-pre[h])/hs[h]))*60};
  const lines=pre.slice(1,-1).map(v=>`<i class="tl" style="top:${v}px"></i>`).join('');
- return {y,inv,lines,small:h=>!busy[h-START]&&h<END}}
+ return {y,inv,lines,small:h=>h<END&&!busy[h-START]&&!(h>START&&busy[h-START-1])}}
 function cal(){if(st.view==='month')return monthCal();if(st.view==='year')return yearCal();if(MOB()&&st.view==='week'&&st.ui.wkList===true)return weekList();const ds=days(),H=hp(),tk=dkey(new Date());YMAP=(MOB()&&st.view==='day'&&st.ui.tight!==false)?tightMap(dkey(ds[0]),H):(MOB()&&st.view==='week')?tightMap(ds.map(dkey),H):null;
  const g=document.createElement('div');g.className='cg'+(st.view==='day'?' day':MOB()?' wkg':'')+(YMAP?' tight':'')+(dir>0?' in-l':dir<0?' in-r':'');dir=0;
  g.style.gridTemplateColumns=`${MOB()&&ds.length>1?30:46}px repeat(${ds.length},minmax(0,1fr))`;
@@ -511,7 +513,27 @@ function carnet(){if(!$('books'))return;noteMig();const isSun=new Date().getDay(
  {const t=$('cTx'),h=t.style.height;t.setAttribute('style',fontCss(cDraft.font));if(h)t.style.height=h;applyCol()}
  [...$('cMode').children].forEach(b=>b.classList.toggle('on',b.dataset.m===cMode));
  books()}
-function books(){const N=st.notes.slice().sort((a,b)=>b.at-a.at),G=new Map();
+/* mon mur : toutes les phrases en mosaïque, à feuilleter */
+let wvI=0,wvL=[];
+function wall(){const el=$('wall');if(!el)return;const L=(st.notes||[]).slice().sort((a,b)=>b.at-a.at);wvL=L;$('wallN').textContent=L.length?L.length+' phrase'+(L.length>1?'s':''):'';
+ if(!L.length){el.innerHTML='<p class="wempty">Tes phrases viendront se poser ici, comme un tableau d’inspiration.</p>';return}
+ const dt=n=>{const d=pd(n.day);return n.kind==='week'?'Semaine du '+d.getDate()+' '+MS[d.getMonth()]:cap(DN[wd(d)])+' '+d.getDate()+' '+MS[d.getMonth()]};
+ el.innerHTML=L.map((n,i)=>`<button class="wcard${n.col?' hc':''}" data-i="${i}" style="${n.col?'background:'+n.col+';':''}animation-delay:${Math.min(i,12)*45}ms">${n.img?`<img alt="" src="${n.img}" loading="lazy">`:''}<span class="wtx" style="${fontCss(n.font)}"></span><span class="wft">${n.emo?`<i>${n.emo}</i>`:''}<small>${dt(n)}</small></span></button>`).join('');
+ el.querySelectorAll('.wtx').forEach((x,i)=>x.textContent=L[i].t||'');
+ el.onclick=e=>{const b=e.target.closest('.wcard');if(b)wvOpen(+b.dataset.i)}}
+function wvOpen(i){wvI=i;let v=$('wv');if(!v){v=document.createElement('div');v.id='wv';v.className='wv';v.innerHTML='<div class="wvbg"></div><button class="ib wvx" aria-label="Fermer">✕</button><div class="wvstage"></div><div class="wvnav"><button class="ib wvp" aria-label="Précédente">‹</button><span class="wvc"></span><button class="ib wvn" aria-label="Suivante">›</button></div>';document.body.appendChild(v);
+  v.querySelector('.wvbg').onclick=wvClose;v.querySelector('.wvx').onclick=wvClose;v.querySelector('.wvp').onclick=()=>wvGo(-1);v.querySelector('.wvn').onclick=()=>wvGo(1);
+  let x0=null,y0=0;v.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});v.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))wvGo(dx<0?1:-1);else if(dy>90&&Math.abs(dy)>Math.abs(dx)*1.5)wvClose()},{passive:true});
+  addEventListener('keydown',e=>{if(!$('wv')||!$('wv').classList.contains('on'))return;if(e.key==='ArrowRight')wvGo(1);else if(e.key==='ArrowLeft')wvGo(-1);else if(e.key==='Escape')wvClose()})}
+ document.documentElement.classList.add('wv-lock');v.classList.add('on');wvShow(0)}
+function wvShow(d){const v=$('wv'),n=wvL[wvI];if(!v||!n)return;const st0=v.querySelector('.wvstage');const dd=pd(n.day);
+ const c=document.createElement('article');c.className='wvcard'+(n.col?' hc':'')+(d>0?' from-r':d<0?' from-l':' pop');if(n.col)c.style.background=n.col;
+ c.innerHTML=`${n.img?`<img alt="" src="${n.img}">`:''}<p style="${fontCss(n.font)}"></p><footer>${n.emo?`<i>${n.emo}</i>`:''}<small>${n.kind==='week'?'Phrase de la semaine du '+dd.getDate()+' '+MN[dd.getMonth()]:cap(DN[wd(dd)])+' '+dd.getDate()+' '+MN[dd.getMonth()]+' '+dd.getFullYear()}</small></footer>`;c.querySelector('p').textContent=n.t||'';
+ const old=st0.querySelector('.wvcard');if(old){old.classList.add(d>0?'to-l':d<0?'to-r':'fade');setTimeout(()=>old.remove(),320)}st0.appendChild(c);
+ v.querySelector('.wvc').textContent=(wvI+1)+' / '+wvL.length;v.querySelector('.wvp').disabled=wvI<=0;v.querySelector('.wvn').disabled=wvI>=wvL.length-1}
+function wvGo(d){const j=wvI+d;if(j<0||j>=wvL.length)return;wvI=j;wvShow(d)}
+function wvClose(){const v=$('wv');if(!v)return;v.classList.remove('on');document.documentElement.classList.remove('wv-lock')}
+function books(){try{setTimeout(wall,0)}catch(e){}const N=st.notes.slice().sort((a,b)=>b.at-a.at),G=new Map();
  for(const n of N){const d=pd(n.day),k=cMode==='w'?dkey(mon(d)):n.day.slice(0,7);if(!G.has(k))G.set(k,[]);G.get(k).push(n)}
  const thisK=cMode==='w'?dkey(mon(new Date())):dkey(new Date()).slice(0,7);if(!G.has(thisK))G.set(thisK,[]);
  const keys=[...G.keys()].sort().reverse();

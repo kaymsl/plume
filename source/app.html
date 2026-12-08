@@ -543,7 +543,7 @@ html.vt-zoom::view-transition-old(root){animation:vtout .22s ease both}html.vt-z
  .cg.wkg .ev{font-size:0.6rem!important;padding:0.1333rem 0.2rem!important;border-radius:0.4rem!important;line-height:1.15}
  .cg.wkg .ev small,.cg.wkg .ev .meta,.cg.wkg .ev svg,.cg.wkg .ev em{display:none!important}
  .cg.wkg .ev .flags{display:none!important}.cg.wkg .ev span{font-size:0.5333rem;white-space:normal}
- .cg.wkg .ev b,.cg.wkg .ev strong{padding-right:0!important;white-space:normal!important;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:normal;overflow-wrap:anywhere;hyphens:auto;font-size:0.6667rem!important;line-height:1.15}
+ .cg.wkg .ev b,.cg.wkg .ev strong{padding-right:0!important;white-space:normal!important;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:normal;overflow-wrap:break-word;hyphens:manual;font-size:0.6333rem!important;letter-spacing:-0.01em;line-height:1.15}
  .cg.wkg{min-width:0!important}.cg.wkg .dh{padding:0.2rem 0!important;min-width:0}.cg.wkg .dh *{font-size:0.7333rem}.cg.wkg .dh b,.cg.wkg .dh strong{font-size:0.9333rem}
  .cg.wkg .dh em{display:none!important}.cg.wkg .dh b{width:1.8rem;height:1.8rem;line-height:1.8rem;font-size:0.9333rem!important}
  .cg.wkg .hours div{font-size:0.6rem}.cg.wkg .night span{display:none}.cg.wkg .trip{display:none}
@@ -555,6 +555,30 @@ html.vt-zoom::view-transition-old(root){animation:vtout .22s ease both}html.vt-z
 .nb.hc,.nb.hc small{color:#2b2232}.nb.hc small{opacity:.7}
 @media (max-width:560px){.ctools{flex-wrap:nowrap!important;gap:0.2rem}.cfonts{gap:0}.cfonts button{width:1.9333rem;font-size:0.9333rem;overflow:hidden}.ctools .ib{width:2.2667rem;flex:none}.ctools #cAdd{padding:0.5333rem 0.8rem;flex:none}}
 @media (max-width:560px){.cin textarea#cTx{height:4.6667rem!important;min-height:4.6667rem;overflow-y:auto;overscroll-behavior:contain;scroll-padding:0}}
+.wall{columns:3 11rem;column-gap:0.6667rem}
+@media (max-width:560px){.wall{columns:2;column-gap:0.5333rem}}
+.wcard{display:block;width:100%;break-inside:avoid;margin:0 0 0.6667rem;border:0;text-align:left;font:inherit;color:var(--ink);background:var(--soft);border-radius:1.2rem;padding:0;overflow:hidden;cursor:var(--hand);box-shadow:0 0.4rem 1.2rem -0.8rem #0003;animation:wIn .5s cubic-bezier(.2,.8,.2,1) both;transition:transform .2s}
+.wcard:active{transform:scale(.97)}.wcard.hc{color:#2b2232}
+.wcard img{display:block;width:100%;height:auto}
+.wcard .wtx{display:block;padding:0.8rem 0.8667rem 0.2667rem;font-size:1rem;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+.wcard .wft{display:flex;align-items:center;gap:0.4rem;padding:0.2667rem 0.8667rem 0.7333rem}.wcard .wft i{font-style:normal;font-size:1.1rem}.wcard .wft small{font-size:0.7333rem;font-weight:700;opacity:.6}
+@keyframes wIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.wempty{color:var(--mut);text-align:center;padding:1.2rem 0.4rem;margin:0}.walln{color:var(--mut);font-size:0.8667rem;font-weight:700}
+.wv{position:fixed;inset:0;z-index:9000;display:grid;grid-template-rows:auto 1fr auto;pointer-events:none;opacity:0;transition:opacity .25s}
+.wv.on{pointer-events:auto;opacity:1}.wvbg{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.wvx{position:relative;justify-self:end;margin:max(env(safe-area-inset-top),0.8rem) 0.8rem 0;z-index:2}
+.wvstage{position:relative;display:grid;place-items:center;padding:0.8rem 1.2rem;overflow:hidden}
+.wvcard{grid-area:1/1;width:min(26rem,100%);max-height:100%;overflow:auto;background:var(--card);color:var(--ink);border-radius:1.6rem;box-shadow:0 1.6rem 3rem -1.2rem #0005;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .32s}
+.wvcard.hc{color:#2b2232}.wvcard img{display:block;width:100%;height:auto;max-height:50vh;object-fit:cover}
+.wvcard p{margin:0;padding:1.2rem 1.3333rem 0.4rem;font-size:1.3333rem;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.wvcard footer{display:flex;align-items:center;gap:0.5333rem;padding:0.4rem 1.3333rem 1.2rem}.wvcard footer i{font-style:normal;font-size:1.4rem}.wvcard footer small{font-weight:700;opacity:.65}
+.wvcard.from-r{animation:wvR .34s cubic-bezier(.2,.8,.2,1)}.wvcard.from-l{animation:wvL .34s cubic-bezier(.2,.8,.2,1)}.wvcard.pop{animation:wvP .34s cubic-bezier(.2,.8,.2,1)}
+.wvcard.to-l{transform:translateX(-110%) rotate(-4deg);opacity:0}.wvcard.to-r{transform:translateX(110%) rotate(4deg);opacity:0}.wvcard.fade{opacity:0}
+@keyframes wvR{from{transform:translateX(110%) rotate(4deg);opacity:0}}@keyframes wvL{from{transform:translateX(-110%) rotate(-4deg);opacity:0}}@keyframes wvP{from{transform:scale(.9);opacity:0}}
+.wvnav{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:1.2rem;padding:0 0 max(env(safe-area-inset-bottom),1rem)}.wvnav .ib:disabled{opacity:.3}.wvc{font-weight:800;color:var(--mut);min-width:4rem;text-align:center}
+html.wv-lock,html.wv-lock body{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.wcard,.wvcard{animation:none!important;transition:none!important}}
+@media (max-width:560px){.cg.tight .hours div.sm{visibility:hidden}.cg.wkg .hours div{font-size:0.6667rem;font-weight:800}}
 .catrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:0.5333rem;align-items:center;margin-bottom:0.5333rem}
 .sw{display:flex;align-items:center;gap:0.4rem;font-size:0.8667rem;font-weight:700;color:var(--mut);white-space:nowrap}
 .elinks{display:grid;gap:0.4rem;margin-bottom:0.5333rem}
@@ -701,6 +725,7 @@ body.calm *{animation:none!important;transition:none!important}
     <div class="cprev" id="cPrev" hidden><img alt=""><button class="ib" id="cPicX" aria-label="Retirer la photo">✕</button></div>
     <div class="cemos" id="cEmos" hidden></div></div>
    <div class="books" id="books"></div></section>
+  <section class="card wallc" id="wallC"><h2>Mon mur <span class="sp"></span><small class="walln" id="wallN"></small></h2><div class="wall" id="wall"></div></section>
   <div hidden><div class="photos" id="photos"></div></div>
   <section class="card" hidden><h2>Mes liens et vidéos <span class="sp"></span><button class="btn" id="addL" style="min-height:34px;padding:6px 12px">Ajouter</button></h2><div class="links" id="links"></div></section>
  </div>
@@ -969,11 +994,13 @@ function tightMap(k,H){const n=END-START,busy=new Array(n).fill(false),ks=Array.
  const mark=(a,b)=>{for(let h=Math.floor(a/60);h<Math.ceil(b/60);h++)if(h>=START&&h<END)busy[h-START]=true};
  L.forEach(e=>mark(e.s,e.e));try{trips(L).forEach(t=>mark(t.s,t.e))}catch(x){}
  if(ks.includes(tk)){const d=new Date(),m=d.getHours()*60+d.getMinutes();mark(m,m+1)}
- const wkg=ks.length>1,big=wkg?Math.max(H,44):Math.max(H,56),small=wkg?14:20,hs=busy.map(b=>b?big:small),pre=[0];hs.forEach((x,i)=>pre.push(pre[i]+x));
+ const wkg=ks.length>1;let big=wkg?Math.max(H,44):Math.max(H,56),small=wkg?14:20;
+ if(wkg){const nb=busy.filter(Boolean).length||1,ns=n-nb;const T=Math.max(380,innerHeight-150);small=Math.max(10,Math.min(18,Math.floor(T*.32/Math.max(ns,1))));big=Math.max(40,Math.min(140,Math.floor((T-ns*small)/nb)))}
+ const hs=busy.map(b=>b?big:small),pre=[0];hs.forEach((x,i)=>pre.push(pre[i]+x));
  const y=m=>{const r=Math.max(0,Math.min(n*60,m-START*60)),h=Math.min(n-1,Math.floor(r/60));return pre[h]+(r-h*60)/60*hs[h]};
  const inv=py=>{let h=0;while(h<n-1&&pre[h+1]<=py)h++;return START*60+h*60+Math.max(0,Math.min(1,(py-pre[h])/hs[h]))*60};
  const lines=pre.slice(1,-1).map(v=>`<i class="tl" style="top:${v}px"></i>`).join('');
- return {y,inv,lines,small:h=>!busy[h-START]&&h<END}}
+ return {y,inv,lines,small:h=>h<END&&!busy[h-START]&&!(h>START&&busy[h-START-1])}}
 function cal(){if(st.view==='month')return monthCal();if(st.view==='year')return yearCal();if(MOB()&&st.view==='week'&&st.ui.wkList===true)return weekList();const ds=days(),H=hp(),tk=dkey(new Date());YMAP=(MOB()&&st.view==='day'&&st.ui.tight!==false)?tightMap(dkey(ds[0]),H):(MOB()&&st.view==='week')?tightMap(ds.map(dkey),H):null;
  const g=document.createElement('div');g.className='cg'+(st.view==='day'?' day':MOB()?' wkg':'')+(YMAP?' tight':'')+(dir>0?' in-l':dir<0?' in-r':'');dir=0;
  g.style.gridTemplateColumns=`${MOB()&&ds.length>1?30:46}px repeat(${ds.length},minmax(0,1fr))`;
@@ -1227,7 +1254,27 @@ function carnet(){if(!$('books'))return;noteMig();const isSun=new Date().getDay(
  {const t=$('cTx'),h=t.style.height;t.setAttribute('style',fontCss(cDraft.font));if(h)t.style.height=h;applyCol()}
  [...$('cMode').children].forEach(b=>b.classList.toggle('on',b.dataset.m===cMode));
  books()}
-function books(){const N=st.notes.slice().sort((a,b)=>b.at-a.at),G=new Map();
+/* mon mur : toutes les phrases en mosaïque, à feuilleter */
+let wvI=0,wvL=[];
+function wall(){const el=$('wall');if(!el)return;const L=(st.notes||[]).slice().sort((a,b)=>b.at-a.at);wvL=L;$('wallN').textContent=L.length?L.length+' phrase'+(L.length>1?'s':''):'';
+ if(!L.length){el.innerHTML='<p class="wempty">Tes phrases viendront se poser ici, comme un tableau d’inspiration.</p>';return}
+ const dt=n=>{const d=pd(n.day);return n.kind==='week'?'Semaine du '+d.getDate()+' '+MS[d.getMonth()]:cap(DN[wd(d)])+' '+d.getDate()+' '+MS[d.getMonth()]};
+ el.innerHTML=L.map((n,i)=>`<button class="wcard${n.col?' hc':''}" data-i="${i}" style="${n.col?'background:'+n.col+';':''}animation-delay:${Math.min(i,12)*45}ms">${n.img?`<img alt="" src="${n.img}" loading="lazy">`:''}<span class="wtx" style="${fontCss(n.font)}"></span><span class="wft">${n.emo?`<i>${n.emo}</i>`:''}<small>${dt(n)}</small></span></button>`).join('');
+ el.querySelectorAll('.wtx').forEach((x,i)=>x.textContent=L[i].t||'');
+ el.onclick=e=>{const b=e.target.closest('.wcard');if(b)wvOpen(+b.dataset.i)}}
+function wvOpen(i){wvI=i;let v=$('wv');if(!v){v=document.createElement('div');v.id='wv';v.className='wv';v.innerHTML='<div class="wvbg"></div><button class="ib wvx" aria-label="Fermer">✕</button><div class="wvstage"></div><div class="wvnav"><button class="ib wvp" aria-label="Précédente">‹</button><span class="wvc"></span><button class="ib wvn" aria-label="Suivante">›</button></div>';document.body.appendChild(v);
+  v.querySelector('.wvbg').onclick=wvClose;v.querySelector('.wvx').onclick=wvClose;v.querySelector('.wvp').onclick=()=>wvGo(-1);v.querySelector('.wvn').onclick=()=>wvGo(1);
+  let x0=null,y0=0;v.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});v.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))wvGo(dx<0?1:-1);else if(dy>90&&Math.abs(dy)>Math.abs(dx)*1.5)wvClose()},{passive:true});
+  addEventListener('keydown',e=>{if(!$('wv')||!$('wv').classList.contains('on'))return;if(e.key==='ArrowRight')wvGo(1);else if(e.key==='ArrowLeft')wvGo(-1);else if(e.key==='Escape')wvClose()})}
+ document.documentElement.classList.add('wv-lock');v.classList.add('on');wvShow(0)}
+function wvShow(d){const v=$('wv'),n=wvL[wvI];if(!v||!n)return;const st0=v.querySelector('.wvstage');const dd=pd(n.day);
+ const c=document.createElement('article');c.className='wvcard'+(n.col?' hc':'')+(d>0?' from-r':d<0?' from-l':' pop');if(n.col)c.style.background=n.col;
+ c.innerHTML=`${n.img?`<img alt="" src="${n.img}">`:''}<p style="${fontCss(n.font)}"></p><footer>${n.emo?`<i>${n.emo}</i>`:''}<small>${n.kind==='week'?'Phrase de la semaine du '+dd.getDate()+' '+MN[dd.getMonth()]:cap(DN[wd(dd)])+' '+dd.getDate()+' '+MN[dd.getMonth()]+' '+dd.getFullYear()}</small></footer>`;c.querySelector('p').textContent=n.t||'';
+ const old=st0.querySelector('.wvcard');if(old){old.classList.add(d>0?'to-l':d<0?'to-r':'fade');setTimeout(()=>old.remove(),320)}st0.appendChild(c);
+ v.querySelector('.wvc').textContent=(wvI+1)+' / '+wvL.length;v.querySelector('.wvp').disabled=wvI<=0;v.querySelector('.wvn').disabled=wvI>=wvL.length-1}
+function wvGo(d){const j=wvI+d;if(j<0||j>=wvL.length)return;wvI=j;wvShow(d)}
+function wvClose(){const v=$('wv');if(!v)return;v.classList.remove('on');document.documentElement.classList.remove('wv-lock')}
+function books(){try{setTimeout(wall,0)}catch(e){}const N=st.notes.slice().sort((a,b)=>b.at-a.at),G=new Map();
  for(const n of N){const d=pd(n.day),k=cMode==='w'?dkey(mon(d)):n.day.slice(0,7);if(!G.has(k))G.set(k,[]);G.get(k).push(n)}
  const thisK=cMode==='w'?dkey(mon(new Date())):dkey(new Date()).slice(0,7);if(!G.has(thisK))G.set(thisK,[]);
  const keys=[...G.keys()].sort().reverse();
