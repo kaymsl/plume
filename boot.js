@@ -3,7 +3,7 @@ import { FIREBASE_CONFIG, ADMIN_EMAILS } from './firebase-config.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
   sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signOut,
-  signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+  signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, getDocFromCache, setDoc,
   onSnapshot, collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
@@ -32,42 +32,57 @@ $('gGoogle').onclick = async () => {
   try { await signInWithPopup(auth, p); }
   catch (e) {
     if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/cancelled-popup-request'].includes(e.code)) {
-      try { await signInWithRedirect(auth, p); } catch (x) { say('Connexion Google impossible ici. Essaie le lien par mail.', 'err'); }
-    } else if (e.code !== 'auth/popup-closed-by-user') say('Connexion Google impossible ici. Essaie le lien par mail.', 'err');
+      try { await signInWithRedirect(auth, p); } catch (x) { say('Connexion Google impossible ici. Essaie avec ton adresse mail.', 'err'); }
+    } else if (e.code !== 'auth/popup-closed-by-user') say('Connexion Google impossible ici. Essaie avec ton adresse mail.', 'err');
   }
 };
-$('gMailF').onsubmit = async e => {
-  e.preventDefault(); const mail = $('gMail').value.trim(); if (!mail) return;
-  if (pendingLink) { try { await signInWithEmailLink(auth, mail, location.href); cleanUrl(); } catch (x) { say('Ce lien a expiré ou n’est pas valable. Demande‑en un nouveau.', 'err'); pendingLink = false; } return; }
-  try {
-    await sendSignInLinkToEmail(auth, mail, { url: location.origin + location.pathname, handleCodeInApp: true });
-    localStorage.setItem('plumeMail', mail);
-    say('C’est envoyé. Ouvre le mail de Plume et touche le lien, sur cet appareil.', 'ok');
-  } catch (x) { say('Envoi impossible pour le moment. Vérifie l’adresse et ta connexion.', 'err'); }
-};
-// ---------- mot de passe ----------
-let pwCreate = false;
-$('gSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; [...$('gSeg').children].forEach(x => x.classList.toggle('on', x === b));
-  const pw = b.dataset.m === 'pw'; $('gPwF').hidden = !pw; $('gMailF').hidden = pw;
-  say(pw ? (pwCreate ? 'Choisis un mot de passe d’au moins 6 caractères.' : 'Connecte toi avec ton adresse mail et ton mot de passe.') : 'Tu reçois un lien par mail, tu le touches, et tu es connectée. Pas de mot de passe.'); };
-$('gEye').onclick = () => { const i = $('gPw'), v = i.type === 'password'; i.type = v ? 'text' : 'password'; $('gEye').textContent = v ? 'Cacher' : 'Voir'; };
-$('gPwMode').onclick = () => { pwCreate = !pwCreate; $('gPwGo').textContent = pwCreate ? 'Créer mon compte' : 'Me connecter'; $('gPwMode').textContent = pwCreate ? 'J’ai déjà un compte' : 'Créer mon compte';
-  $('gPw').autocomplete = pwCreate ? 'new-password' : 'current-password'; say(pwCreate ? 'Choisis un mot de passe d’au moins 6 caractères.' : 'Connecte toi avec ton adresse mail et ton mot de passe.'); };
-const PWERR = { 'auth/invalid-credential': 'Adresse ou mot de passe incorrect.', 'auth/wrong-password': 'Mot de passe incorrect.', 'auth/user-not-found': 'Aucun compte avec cette adresse. Touche « Créer mon compte ».',
-  'auth/email-already-in-use': 'Un compte existe déjà avec cette adresse. Connecte toi, ou utilise « Mot de passe oublié ».', 'auth/weak-password': 'Mot de passe trop court, 6 caractères minimum.',
-  'auth/invalid-email': 'Cette adresse mail n’est pas valable.', 'auth/too-many-requests': 'Trop d’essais. Patiente quelques minutes.', 'auth/operation-not-allowed': 'La connexion par mot de passe n’est pas encore activée.', 'auth/network-request-failed': 'Pas de réseau pour le moment.' };
-$('gPwF').onsubmit = async e => { e.preventDefault(); const mail = $('gPwMail').value.trim(), pw = $('gPw').value; if (!mail || !pw) return;
-  try { if (pwCreate) await createUserWithEmailAndPassword(auth, mail, pw); else await signInWithEmailAndPassword(auth, mail, pw); }
-  catch (x) { say(PWERR[x.code] || 'Connexion impossible pour le moment.', 'err'); } };
-$('gForgot').onclick = async () => { const mail = $('gPwMail').value.trim(); if (!mail) { say('Écris ton adresse mail, puis touche « Mot de passe oublié ».', 'err'); $('gPwMail').focus(); return; }
-  try { await sendPasswordResetEmail(auth, mail); say('C’est envoyé. Ouvre le mail de Plume pour choisir un nouveau mot de passe.', 'ok'); } catch (x) { say(PWERR[x.code] || 'Envoi impossible pour le moment.', 'err'); } };
+// ---------- code à 8 chiffres par mail ----------
+const API = (window.PLUME_PUSH && window.PLUME_PUSH.url || '').replace(/\/$/, '');
+let mode = 'login', curMail = '', resendT = null;
+if (!API) { $('gSend').textContent = 'Recevoir mon lien'; }
+const HINT = API ? { login: 'Tu reçois un code à 8 chiffres par mail. Pas de mot de passe à retenir.', new: 'Écris ton adresse mail. Tu reçois un code à 8 chiffres pour créer ton compte.' } : { login: 'Tu reçois un lien de connexion par mail. Pas de mot de passe à retenir.', new: 'Écris ton adresse mail. Tu reçois un lien pour créer ton compte.' };
+$('gMsg').textContent = HINT.login;
+$('gSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m;
+  [...$('gSeg').children].forEach(x => x.classList.toggle('on', x === b)); $('gVerify').textContent = mode === 'new' ? 'Créer mon compte' : 'Me connecter';
+  if (!$('gStep2').hidden) return; say(HINT[mode]); };
+const step = n => { $('gStep1').hidden = n !== 1; $('gStep2').hidden = n !== 2; if (n === 2) setTimeout(() => $('gCode').focus(), 50); else $('gMail').focus(); };
+const cool = sec => { const b = $('gResend'); clearInterval(resendT); let t = sec; b.disabled = true; b.textContent = `Renvoyer dans ${t} s`;
+  resendT = setInterval(() => { t--; if (t <= 0) { clearInterval(resendT); b.disabled = false; b.textContent = 'Renvoyer le code'; } else b.textContent = `Renvoyer dans ${t} s`; }, 1000); };
+async function call(path, body) { const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); let d = {}; try { d = await r.json(); } catch (e) {} return { ok: r.ok, d }; }
+async function sendCode() {
+  const mail = $('gMail').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { say('Écris une adresse mail valable.', 'err'); $('gMail').focus(); return; }
+  if (pendingLink) { try { await signInWithEmailLink(auth, mail, location.href); cleanUrl(); } catch (x) { say('Ce lien a expiré ou n’est pas valable. Demande un code.', 'err'); pendingLink = false; } return; }
+  if (!API) { // en attendant le service de codes : lien de connexion par mail (Firebase, gratuit)
+    $('gSend').disabled = true;
+    try { await sendSignInLinkToEmail(auth, mail, { url: location.origin + location.pathname, handleCodeInApp: true }); localStorage.setItem('plumeMail', mail);
+      say('C’est envoyé. Ouvre le mail de Plume et touche le lien, sur cet appareil.', 'ok'); }
+    catch (x) { say('Envoi impossible pour le moment. Vérifie l’adresse et ta connexion.', 'err'); }
+    $('gSend').disabled = false; return; }
+  $('gSend').disabled = true; say('Envoi du code…');
+  try { const { ok, d } = await call('/otp/send', { email: mail, mode });
+    if (ok) { curMail = mail; $('gTo').innerHTML = 'Envoyé à <b></b>. Regarde aussi dans les indésirables.'; $('gTo').querySelector('b').textContent = mail; $('gCode').value = ''; step(2); cool(60); say('Le code est valable 10 minutes.', 'ok'); }
+    else { if (d.error === 'nouser') { $('gSeg').children[1].click(); } if (d.wait && curMail === mail) { step(2); cool(d.wait); } say(d.msg || 'Envoi impossible pour le moment.', 'err'); }
+  } catch (x) { say('Pas de réseau pour le moment. Réessaie dans un instant.', 'err'); }
+  $('gSend').disabled = false;
+}
+$('gStep1').onsubmit = e => { e.preventDefault(); sendCode(); };
+$('gCode').oninput = () => { const v = $('gCode').value.replace(/\D/g, '').slice(0, 8); $('gCode').value = v.length > 4 ? v.slice(0, 4) + ' ' + v.slice(4) : v; if (v.length === 8) $('gStep2').requestSubmit(); };
+$('gStep2').onsubmit = async e => { e.preventDefault(); const code = $('gCode').value.replace(/\D/g, ''); if (code.length !== 8) { say('Le code a 8 chiffres.', 'err'); return; }
+  $('gVerify').disabled = true; say('Vérification…');
+  try { const { ok, d } = await call('/otp/verify', { email: curMail, code });
+    if (ok && d.token) { await signInWithCustomToken(auth, d.token); say('C’est bon, bienvenue.', 'ok'); }
+    else { say(d.msg || 'Ce code ne fonctionne pas.', 'err'); $('gCode').select(); }
+  } catch (x) { say('Connexion impossible pour le moment. Réessaie.', 'err'); }
+  $('gVerify').disabled = false; };
+$('gBack').onclick = () => { step(1); say(HINT[mode]); };
+$('gResend').onclick = () => { $('gMail').value = curMail; sendCode(); };
 const cleanUrl = () => history.replaceState(null, '', location.origin + location.pathname);
 let pendingLink = false;
 getRedirectResult(auth).catch(() => {});
 if (isSignInWithEmailLink(auth, location.href)) {
   const mail = localStorage.getItem('plumeMail');
   if (mail) signInWithEmailLink(auth, mail, location.href).then(cleanUrl).catch(() => { showForm(); say('Ce lien a expiré ou n’est pas valable. Demande‑en un nouveau.', 'err'); });
-  else { pendingLink = true; showForm(); $('gSeg').children[1].click(); say('Confirme ton adresse mail pour terminer la connexion.', ''); }
+  else { pendingLink = true; showForm(); say('Confirme ton adresse mail pour terminer la connexion.', ''); }
 }
 
 window.PLUME_SIGNOUT = async () => { try { await signOut(auth); } finally { location.reload(); } };

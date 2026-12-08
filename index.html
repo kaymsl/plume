@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark" id="cs">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Plume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script>window.PLUME_PUSH={url:"",key:"BLbPxsBQstLhWZQXE5mTanR82dKwOpmfoaFZrD7uOtYb7jJXWRLuZXuwfo1iJM9HgPxqOeZtPL5EFK82xdjC9FA"};</script>
+<script>window.PLUME_PUSH={url:""};</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbf4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141016" media="(prefers-color-scheme: dark)">
@@ -143,7 +143,7 @@ input[type=text],input[type=url],textarea,[contenteditable]{cursor:text}
 .col.fer{background-color:color-mix(in srgb,var(--acc) 5%,transparent)}
 .dh .pin{display:block;height:0.4rem}.dh .pin i{display:inline-block;width:0.4rem;height:0.4rem;border-radius:50%;background:#f3b33d;margin:0 1px}
 .hours{position:relative}
-.hours div{position:absolute;right:0.5333rem;font-size:0.8rem;font-weight:700;color:var(--hr);transform:translateY(-8px)}
+.hours div{position:absolute;right:0.5333rem;font-size:0.8rem;font-weight:700;color:var(--hr);transform:translateY(-50%);line-height:1}.hours div:first-child{transform:none}
 .col{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--hp) - 1px),var(--line) calc(var(--hp) - 1px) var(--hp));touch-action:none;cursor:crosshair}
 .col.today{background-color:var(--today)}
 .ev{position:absolute;border-radius:0.8rem;padding:0.4rem 0.5333rem;overflow:hidden;cursor:grab;touch-action:none;font-size:0.8333rem;line-height:1.25;box-shadow:0 1px 0 #ffffffb0 inset,0 0.5333rem 1.0667rem -12px #3a2a4a90;animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
@@ -478,6 +478,36 @@ main.card{container-type:inline-size;container-name:cal}
 .pal .tb.more{opacity:.55}.pal .tb.more:hover{opacity:1}.pal .tb.more svg{width:18px;height:18px}
 .wipe{text-align:center}.wipe .wico{width:3.7333rem;height:3.7333rem;border-radius:50%;display:grid;place-items:center;margin:0.2667rem auto 0.8rem;background:#c2324f14;color:#c2324f}.wipe .wico svg{width:28px;height:28px}.wipe .hint{margin:0.4rem auto 0;max-width:24rem}.wipe .acts{justify-content:center}
 @media (pointer:coarse){input[type=text],input[type=email],input[type=search],input:not([type]),textarea{font-size:max(16px,1em)!important}}
+html,body{overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
+@media (pointer:coarse){body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}}
+@media (max-width:560px){
+ .top{gap:0.5333rem}.top .moodb{min-width:2.2667rem;height:2.2667rem}.top .moodb i{width:1.4667rem;height:1.4667rem}
+ .top .hello h1{font-size:1.3333rem;line-height:1.15;white-space:normal}
+ .top .hello p{font-size:0.8333rem;white-space:nowrap}
+ .top .clock{padding:0.4rem 0.6667rem;font-size:0.9333rem}
+ .toast{bottom:auto;top:max(0.8rem,env(safe-area-inset-top));transform:translate(-50%,-9.3333rem);max-width:calc(100vw - 1.6rem);text-align:center;display:flex;align-items:center;justify-content:center;gap:0.5rem}
+ .toast.show{transform:translate(-50%,0)}
+ .sheet h2,.sheet .sh-t{text-align:center}
+ .empty,.emp,.hint.c{text-align:center}
+}
+ .toolsb{display:none}
+@media (max-width:560px){
+ .toolsb{display:grid;flex:none}.qrow{flex-wrap:nowrap}.qrow .qa{flex:1 1 auto}.qrow .pal{display:none}
+ body.tools-open .qrow{flex-wrap:wrap}body.tools-open .qrow .pal{display:flex;flex-basis:100%;order:3}body.tools-open .toolsb{background:var(--acc);color:var(--onacc,#fff)}
+ .cg.day .dh{display:none}.cg.day>div:first-child{display:none}
+ .dstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0.3333rem;margin:0 0 0.8rem}
+ .ds{border:0;background:var(--soft);border-radius:1rem;padding:0.5333rem 0 0.4rem;display:flex;flex-direction:column;align-items:center;gap:0.1333rem;font:inherit;color:var(--ink)}
+ .ds small{font-size:0.7333rem;font-weight:800;color:var(--mut);text-transform:capitalize}.ds b{font-size:1.1333rem;font-weight:800}.ds span{display:flex;gap:2px;height:6px}.ds span i{width:6px;height:6px;border-radius:50%}
+ .ds.td b{color:var(--acc)}.ds.on{background:var(--acc);color:var(--onacc,#fff)}.ds.on small{color:inherit;opacity:.85}.ds.on span i{box-shadow:0 0 0 1.5px var(--acc),0 0 0 2.5px #fff}
+ .wl{display:flex;flex-direction:column;gap:0.6667rem}
+ .wd{background:var(--soft);border-radius:1.2rem;padding:0.6667rem}.wd.td{box-shadow:0 0 0 2px var(--acc) inset}
+ .wdh{border:0;background:none;font:inherit;color:var(--ink);width:100%;display:flex;align-items:baseline;gap:0.5333rem;padding:0.2667rem 0.4rem 0.5333rem;text-align:left}
+ .wdh b{font-size:1.0667rem;font-weight:800}.wd.td .wdh b{color:var(--acc)}.wdh em{font-style:normal;font-size:0.7333rem;font-weight:800;color:var(--acc)}.wdh span{margin-left:auto;font-size:0.8rem;font-weight:700;color:var(--mut)}
+ .wev{border:0;background:var(--card);border-radius:0.9333rem;width:100%;display:flex;align-items:center;gap:0.6667rem;padding:0.6667rem 0.8rem;font:inherit;color:var(--ink);text-align:left;margin-top:0.4rem}
+ .wev i{width:0.5333rem;align-self:stretch;border-radius:99px;flex:none;min-height:2.2667rem}
+ .wev span{display:flex;flex-direction:column;gap:0.1333rem;min-width:0}.wev b{font-size:1rem;font-weight:800;line-height:1.25}.wev small{font-size:0.8667rem;font-weight:600;color:var(--mut);line-height:1.3}
+ .wnone{margin:0;padding:0.4rem 0.4rem 0.2667rem;font-size:0.8667rem;font-weight:600;color:var(--mut)}
+}
 .catrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:0.5333rem;align-items:center;margin-bottom:0.5333rem}
 .sw{display:flex;align-items:center;gap:0.4rem;font-size:0.8667rem;font-weight:700;color:var(--mut);white-space:nowrap}
 .elinks{display:grid;gap:0.4rem;margin-bottom:0.5333rem}
@@ -490,7 +520,7 @@ main.card{container-type:inline-size;container-name:cal}
 .setw[data-sec]:not([data-sec=""]) .smenu{display:none}@keyframes secin{from{opacity:0;transform:translateX(0.9333rem)}}
 .smenu{display:grid;gap:0.4rem}.smenu button{display:flex;align-items:center;gap:0.8rem;border:0;background:var(--soft);border-radius:1.0667rem;padding:0.8rem 0.9333rem;text-align:left;font:inherit;color:var(--ink);transition:background .2s,transform .12s}.smenu button:hover{background:var(--hov)}.smenu button:active{transform:scale(.985)}
 .smenu .mi{width:2.5333rem;height:2.5333rem;border-radius:0.8rem;display:grid;place-items:center;background:var(--card);color:var(--acc);flex:none;box-shadow:0 1px 0.2rem #0000000f}
-.smenu .mt{flex:1;min-width:0}.smenu .mt b{display:block;font-weight:800;font-size:1rem}.smenu .mt small{display:block;color:var(--mut);font-weight:600;font-size:0.8333rem;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.smenu .mc{color:var(--mut);font-size:1.4667rem;line-height:1}
+.smenu .mt{flex:1;min-width:0}.smenu .mt b{display:block;font-weight:800;font-size:1rem}.smenu .mt small{display:block;color:var(--mut);font-weight:600;font-size:0.8333rem;margin-top:1px;line-height:1.35}.smenu .mc{color:var(--mut);font-size:1.4667rem;line-height:1}
 .sfoot{position:sticky;bottom:-22px;background:var(--sheet);padding:0.8rem 0 0.2667rem;margin-bottom:-4px}
 .idrow{display:flex;align-items:center;gap:0.6667rem;flex-wrap:wrap}.idrow label.btn{cursor:var(--hand)}#idPrev{width:3.6rem;height:3.6rem;object-fit:cover;border-radius:0.8rem;box-shadow:0 0 0 1px var(--line)}
 .sec2{font-size:0.8rem;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:1.0667rem 0 0.5333rem}
@@ -562,6 +592,7 @@ body.widget .wid{display:block;margin:0.6667rem auto;max-width:25.3333rem;backgr
 @keyframes appin{from{opacity:0;transform:translateY(1.2rem) scale(.99)}}
 body.calm *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+ @media (max-width:560px){body .toast{bottom:auto;top:max(0.8rem,env(safe-area-inset-top));transform:translate(-50%,-12rem);height:auto}body .toast.show{transform:translate(-50%,0)}}
 </style>
 </head>
 <body data-tab="agenda">
@@ -597,7 +628,8 @@ body.calm *{animation:none!important;transition:none!important}
     <button class="btn ic zoomb" id="zoomB" aria-label="Zoom du calendrier" data-z="0"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/><path class="zp" d="M8 10.5h5"/><path class="zp2" d="M10.5 8v5"/></svg><i class="zd"><b></b><b></b><b></b></i></button>
     <button class="btn ic" id="fit" aria-label="Ajuster à l’écran"></button></div>
    </div>
-   <div class="qrow"><div class="qa"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="text" id="qa" autocomplete="off" placeholder="Ajouter vite, ex. Musée jeudi 10h 18h" aria-label="Saisie rapide"><kbd>⌘K</kbd><button class="qgo" id="qgo" type="button">Ajouter</button><div class="qp" id="qp"></div></div>
+   <div class="qrow"><div class="qa"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="text" id="qa" autocomplete="off" placeholder="Ajouter vite, ex. Musée jeudi 10h 18h" data-phs="Ajouter, ex. Sport jeudi 18h" aria-label="Saisie rapide"><kbd>⌘K</kbd><button class="qgo" id="qgo" type="button">Ajouter</button><div class="qp" id="qp"></div></div>
+   <button class="btn ic toolsb" id="toolsB" aria-label="Outils" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
    <div class="pal" id="pal"></div></div>
    <div class="cal" id="cal"></div>
   </main>
@@ -641,11 +673,20 @@ body.calm *{animation:none!important;transition:none!important}
   <div id="gForm" hidden>
    <button class="gbtn ggoogle" id="gGoogle"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuer avec Google</button>
    <div class="gor"><span>ou</span></div>
-   <div class="gseg" id="gSeg"><button type="button" data-m="pw" class="on">Mot de passe</button><button type="button" data-m="link">Lien par mail</button></div>
-   <form id="gPwF" class="gmail"><input type="email" id="gPwMail" required autocomplete="email" placeholder="Ton adresse mail"><div class="gpw"><input type="password" id="gPw" required minlength="6" autocomplete="current-password" placeholder="Ton mot de passe"><button type="button" class="geye" id="gEye" aria-label="Afficher le mot de passe">Voir</button></div><button class="gbtn gpri" type="submit" id="gPwGo">Me connecter</button>
-    <div class="glinks"><button type="button" id="gPwMode">Créer mon compte</button><button type="button" id="gForgot">Mot de passe oublié</button></div></form>
-   <form id="gMailF" class="gmail" hidden><input type="email" id="gMail" required autocomplete="email" placeholder="Ton adresse mail"><button class="gbtn gpri" type="submit">Recevoir mon lien</button></form>
-   <p class="ghint" id="gMsg">Connecte toi avec ton adresse mail et ton mot de passe.</p>
+   <div class="gseg" id="gSeg" role="tablist"><button type="button" data-m="login" class="on" role="tab">Se connecter</button><button type="button" data-m="new" role="tab">Créer un compte</button></div>
+   <form id="gStep1" class="gstep" novalidate>
+    <label class="glab" for="gMail">Adresse mail</label>
+    <input type="email" id="gMail" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="prenom@exemple.fr">
+    <button class="gbtn gpri" type="submit" id="gSend">Recevoir mon code</button>
+   </form>
+   <form id="gStep2" class="gstep" hidden novalidate>
+    <label class="glab" for="gCode">Code de vérification</label>
+    <p class="gto" id="gTo"></p>
+    <div class="gcode" id="gCodeBox"><input id="gCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="9" aria-label="Code à 8 chiffres" placeholder="0000 0000"></div>
+    <button class="gbtn gpri" type="submit" id="gVerify">Me connecter</button>
+    <div class="glinks"><button type="button" id="gBack">Changer d’adresse</button><button type="button" id="gResend">Renvoyer le code</button></div>
+   </form>
+   <p class="ghint" id="gMsg">Tu reçois un code à 8 chiffres par mail. Pas de mot de passe à retenir.</p>
   </div>
   <p class="gfoot">Tes données restent privées et se sauvegardent toutes seules.</p>
  </div>

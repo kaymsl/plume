@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ton code Plume</title><meta name="robots" content="noindex"><link rel="icon" href="icons/icon-192.png">
+<style>
+html,body{margin:0;height:100%;overscroll-behavior:none;touch-action:pan-x pan-y}
+body{display:grid;place-items:center;padding:20px;box-sizing:border-box;background:radial-gradient(120% 80% at 10% 0%,#ffe3ec 0,transparent 60%),radial-gradient(100% 80% at 100% 100%,#e8e2ff 0,transparent 60%),#fbf4f6;font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#2b2232}
+.c{width:min(360px,100%);background:#fff;border-radius:28px;padding:30px 24px 24px;text-align:center;box-shadow:0 0 0 1px #0000000a,0 30px 80px -30px #6b4b6a66}
+img{width:64px;height:64px;border-radius:18px}h1{font-size:26px;margin:12px 0 4px}p{color:#857a88;font-weight:600;font-size:14.5px;line-height:1.45;margin:6px 0}
+.code{margin:20px 0 16px;background:#f4eef0;border-radius:18px;padding:16px 10px;font:800 32px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;user-select:all;-webkit-user-select:all}
+button{width:100%;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:800;font-size:16px;background:#e2557a;color:#fff;cursor:pointer;transition:transform .12s}button:active{transform:scale(.97)}
+.ok{color:#3f9a6b!important}
+@media (prefers-color-scheme:dark){body{background:radial-gradient(120% 80% at 10% 0%,#3a2133 0,transparent 60%),radial-gradient(100% 80% at 100% 100%,#2a2346 0,transparent 60%),#141016;color:#f3eef5}.c{background:#1e1922}.code{background:#2a2430}}
+</style></head>
+<body><main class="c"><img src="icons/icon-192.png" alt=""><h1>Ton code Plume</h1><p>Copie le, puis colle le dans Plume.</p>
+<div class="code" id="c">———— ————</div><button id="b">Copier le code</button><p id="m">Il est valable 10 minutes.</p></main>
+<script>
+const v=(new URLSearchParams(location.search).get('c')||'').replace(/\D/g,'').slice(0,8);
+history.replaceState(null,'',location.pathname);
+if(v.length===8)document.getElementById('c').textContent=v.slice(0,4)+' '+v.slice(4);else{document.getElementById('b').hidden=true;document.getElementById('m').textContent='Ce lien ne contient pas de code. Regarde le code écrit dans le mail.'}
+document.getElementById('b').onclick=async()=>{try{await navigator.clipboard.writeText(v)}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('c'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}
+ const m=document.getElementById('m');m.textContent='Copié. Retourne dans Plume et colle le code.';m.className='ok';document.getElementById('b').textContent='Copié ✓'};
+</script></body></html>

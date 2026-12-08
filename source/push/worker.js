@@ -1,8 +1,11 @@
 // Plume, service de rappels (Cloudflare Worker, plan gratuit).
 // Reçoit la liste des prochains rappels de chaque appareil, puis, chaque minute,
 // envoie une notification Web Push (RFC 8291 + VAPID RFC 8292) à l'heure prévue.
-// Secrets attendus : VAPID_JWK (clé privée JSON), VAPID_PUB (clé publique base64url).
-// Liaison D1 attendue : DB.
+// Connexion par code à 8 chiffres reçu par mail : /otp/send puis /otp/verify, qui renvoie
+// un jeton Firebase pour se connecter au compte existant (ou en créer un).
+// Liaison D1 attendue : DB. Secrets (collés par Marion dans Cloudflare) :
+//   SA = clé JSON du compte de service Firebase, BREVO_KEY = clé API Brevo, SENDER = adresse d'envoi validée dans Brevo.
+// Les clés de notification (VAPID) et le sel des codes sont créés par le Worker lui même et gardés dans D1.
 
 const ORIGINS = ['https://plume-note.web.app', 'https://plume-note.firebaseapp.com', 'https://kaymsl.github.io'];
 const MAX_ITEMS = 300, LATE_MS = 30 * 60 * 1000;
@@ -32,13 +35,26 @@ export async function encrypt(payload, p256dh, authSecret) {
   return cat(head, asPub, ct);
 }
 
-let vapidKey = null;
+let vapid = null;
+async function getVapid(env) {
+  if (vapid) return vapid;
+  let row = await env.DB.prepare("SELECT v FROM kv WHERE k = 'vapid'").first();
+  if (!row) {
+    const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const v = JSON.stringify({ jwk: await crypto.subtle.exportKey('jwk', k.privateKey), pub: b64u(await crypto.subtle.exportKey('raw', k.publicKey)) });
+    await env.DB.prepare("INSERT OR IGNORE INTO kv (k, v) VALUES ('vapid', ?)").bind(v).run();
+    row = await env.DB.prepare("SELECT v FROM kv WHERE k = 'vapid'").first();
+  }
+  const o = JSON.parse(row.v);
+  vapid = { pub: o.pub, key: await crypto.subtle.importKey('jwk', o.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']) };
+  return vapid;
+}
 async function vapidAuth(env, endpoint) {
-  vapidKey = vapidKey || await crypto.subtle.importKey('jwk', JSON.parse(env.VAPID_JWK), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const V = await getVapid(env), vapidKey = V.key;
   const aud = new URL(endpoint).origin, exp = Math.floor(Date.now() / 1000) + 12 * 3600;
   const unsigned = b64u(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))) + '.' + b64u(enc.encode(JSON.stringify({ aud, exp, sub: 'https://plume-note.web.app' })));
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, vapidKey, enc.encode(unsigned));
-  return `vapid t=${unsigned}.${b64u(sig)}, k=${env.VAPID_PUB}`;
+  return `vapid t=${unsigned}.${b64u(sig)}, k=${V.pub}`;
 }
 
 async function sendPush(env, sub, msg) {
@@ -53,7 +69,9 @@ async function schema(env) {
   await env.DB.batch([
     env.DB.prepare('CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, secret TEXT NOT NULL, sub TEXT NOT NULL, updated INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS items (dev TEXT NOT NULL, k TEXT NOT NULL, at INTEGER NOT NULL, title TEXT, body TEXT, PRIMARY KEY (dev, k))'),
-    env.DB.prepare('CREATE INDEX IF NOT EXISTS items_at ON items (at)')]);
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS items_at ON items (at)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS otp (email TEXT PRIMARY KEY, h TEXT, exp INTEGER, tries INTEGER, sent INTEGER, hour INTEGER, nhour INTEGER)')]);
 }
 
 const cors = o => ({ 'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0], 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' });
@@ -65,9 +83,10 @@ export default {
     const o = req.headers.get('Origin') || '';
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(o) });
     const url = new URL(req.url);
-    if (req.method === 'GET' && url.pathname === '/') return json(o, { ok: true, service: 'plume-push', key: env.VAPID_PUB });
+    if (req.method === 'GET' && url.pathname === '/') { await schema(env); return json(o, { ok: true, service: 'plume', key: (await getVapid(env)).pub }); }
     if (req.method !== 'POST' || !ORIGINS.includes(o)) return json(o, { error: 'forbidden' }, 403);
     let d; try { d = await req.json(); } catch (e) { return json(o, { error: 'bad json' }, 400); }
+    if (url.pathname === '/otp/send' || url.pathname === '/otp/verify') { await schema(env); return otp(env, o, url.pathname, d); }
     if (!okId(d.id) || !okId(d.secret)) return json(o, { error: 'bad id' }, 400);
     await schema(env);
     const row = await env.DB.prepare('SELECT secret FROM devices WHERE id = ?').bind(d.id).first();
@@ -114,3 +133,95 @@ export default {
     if (done.length) await env.DB.batch(done);
   }
 };
+
+
+// ---------- connexion par code ----------
+const MAILRE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
+const sha = async t => b64u(await crypto.subtle.digest('SHA-256', enc.encode(t)));
+async function pepper(env) {
+  let r = await env.DB.prepare("SELECT v FROM kv WHERE k = 'pepper'").first();
+  if (!r) { await env.DB.prepare("INSERT OR IGNORE INTO kv (k, v) VALUES ('pepper', ?)").bind(b64u(crypto.getRandomValues(new Uint8Array(32)))).run(); r = await env.DB.prepare("SELECT v FROM kv WHERE k = 'pepper'").first(); }
+  return r.v;
+}
+function code8() { const a = new Uint32Array(1); let n; do { crypto.getRandomValues(a); n = a[0]; } while (n >= 4200000000); return String(n % 100000000).padStart(8, '0'); }
+const same = (a, b) => { if (a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; };
+
+async function otp(env, o, path, d) {
+  const email = String(d.email || '').trim().toLowerCase();
+  if (!MAILRE.test(email)) return json(o, { error: 'mail', msg: 'Cette adresse mail n’est pas valable.' }, 400);
+  const now = Date.now(), P = await pepper(env);
+  const row = await env.DB.prepare('SELECT * FROM otp WHERE email = ?').bind(email).first();
+  if (path === '/otp/send') {
+    if (row && now - row.sent < 60000) return json(o, { error: 'wait', msg: 'Un code vient de partir. Patiente une minute avant d’en demander un autre.', wait: Math.ceil((60000 - (now - row.sent)) / 1000) }, 429);
+    const hour = Math.floor(now / 3600000), nhour = row && row.hour === hour ? row.nhour + 1 : 1;
+    if (nhour > 5) return json(o, { error: 'many', msg: 'Trop de codes demandés. Réessaie dans une heure.' }, 429);
+    const day = Math.floor(now / 86400000), cnt = await env.DB.prepare("SELECT v FROM kv WHERE k = 'mails-' || ?").bind(day).first();
+    if (cnt && +cnt.v >= 280) return json(o, { error: 'quota', msg: 'Trop de codes envoyés aujourd’hui. Utilise Google ou réessaie demain.' }, 429);
+    if (d.mode === 'login' && !(await fbLookup(env, email))) return json(o, { error: 'nouser', msg: 'Aucun compte avec cette adresse. Touche « Créer un compte ».' }, 404);
+    const c = code8();
+    const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': env.BREVO_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ sender: { name: 'Plume', email: env.SENDER }, to: [{ email }], subject: `${c} est ton code Plume`, htmlContent: mailHtml(c), textContent: `Ton code Plume : ${c}\nIl est valable 10 minutes. Si tu n’as rien demandé, ignore ce mail.` }) });
+    if (!r.ok) return json(o, { error: 'send', msg: 'Le mail n’a pas pu partir. Réessaie dans un instant.' }, 502);
+    await env.DB.batch([env.DB.prepare('INSERT OR REPLACE INTO otp (email, h, exp, tries, sent, hour, nhour) VALUES (?, ?, ?, 0, ?, ?, ?)').bind(email, await sha(P + email + c), now + 600000, now, hour, nhour),
+      env.DB.prepare("INSERT INTO kv (k, v) VALUES ('mails-' || ?, '1') ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1").bind(day)]);
+    return json(o, { ok: true });
+  }
+  const c = String(d.code || '').replace(/\D/g, '');
+  if (!row || !row.h || row.exp < now) return json(o, { error: 'expired', msg: 'Ce code a expiré. Demande un nouveau code.' }, 400);
+  if (row.tries >= 5) return json(o, { error: 'locked', msg: 'Trop d’essais. Demande un nouveau code.' }, 429);
+  if (c.length !== 8 || !same(await sha(P + email + c), row.h)) {
+    await env.DB.prepare('UPDATE otp SET tries = tries + 1 WHERE email = ?').bind(email).run();
+    return json(o, { error: 'code', msg: `Ce code ne correspond pas. Il te reste ${4 - row.tries} essai${4 - row.tries > 1 ? 's' : ''}.` }, 400);
+  }
+  await env.DB.prepare('UPDATE otp SET h = NULL WHERE email = ?').bind(email).run();
+  let uid = await fbLookup(env, email);
+  if (!uid) uid = await fbCreate(env, email);
+  return json(o, { ok: true, token: await customToken(env, uid) });
+}
+
+// ---------- Firebase, avec le compte de service ----------
+let gTok = null;
+const pem = p => Uint8Array.from(atob(p.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')), c => c.charCodeAt(0));
+let saKey = null;
+async function rs256(env, claims) {
+  const sa = JSON.parse(env.SA);
+  saKey = saKey || await crypto.subtle.importKey('pkcs8', pem(sa.private_key), { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const u = b64u(enc.encode(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))) + '.' + b64u(enc.encode(JSON.stringify(claims)));
+  return u + '.' + b64u(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', saKey, enc.encode(u)));
+}
+async function gToken(env) {
+  if (gTok && gTok.exp > Date.now() + 60000) return gTok.t;
+  const sa = JSON.parse(env.SA), iat = Math.floor(Date.now() / 1000);
+  const jwt = await rs256(env, { iss: sa.client_email, scope: 'https://www.googleapis.com/auth/identitytoolkit https://www.googleapis.com/auth/cloud-platform', aud: 'https://oauth2.googleapis.com/token', iat, exp: iat + 3600 });
+  const r = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + jwt })).json();
+  gTok = { t: r.access_token, exp: Date.now() + (r.expires_in || 3600) * 1000 };
+  return gTok.t;
+}
+async function idt(env, path, body) {
+  const sa = JSON.parse(env.SA);
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${sa.project_id}/${path}`, { method: 'POST', headers: { Authorization: 'Bearer ' + await gToken(env), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return r.json();
+}
+async function fbLookup(env, email) { const r = await idt(env, 'accounts:lookup', { email: [email] }); return r.users && r.users[0] ? r.users[0].localId : null; }
+async function fbCreate(env, email) { const r = await idt(env, 'accounts', { email, emailVerified: true }); return r.localId; }
+async function customToken(env, uid) {
+  const sa = JSON.parse(env.SA), iat = Math.floor(Date.now() / 1000);
+  return rs256(env, { iss: sa.client_email, sub: sa.client_email, aud: 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit', iat, exp: iat + 3600, uid });
+}
+
+// ---------- le mail ----------
+function mailHtml(c) {
+  const sp = c.slice(0, 4) + ' ' + c.slice(4);
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"></head>
+<body style="margin:0;background:#fbf4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#2b2232">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf4f6;padding:32px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:420px;background:#ffffff;border-radius:28px;box-shadow:0 20px 60px -30px rgba(107,75,106,.4)">
+<tr><td align="center" style="padding:32px 28px 8px"><img src="https://plume-note.web.app/icons/icon-192.png" width="64" height="64" alt="Plume" style="display:block;border-radius:18px"></td></tr>
+<tr><td align="center" style="padding:8px 28px 0;font-size:26px;font-weight:800;letter-spacing:-.02em">Plume</td></tr>
+<tr><td align="center" style="padding:6px 28px 0;font-size:15px;color:#857a88;font-weight:600">Voici ton code pour te connecter</td></tr>
+<tr><td align="center" style="padding:22px 28px 6px"><div style="display:inline-block;background:#f4eef0;border-radius:18px;padding:16px 22px;font-size:34px;font-weight:800;letter-spacing:6px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#2b2232">${sp}</div></td></tr>
+<tr><td align="center" style="padding:14px 28px 0"><a href="https://plume-note.web.app/copier.html?c=${c}" style="display:inline-block;background:#e2557a;color:#ffffff;text-decoration:none;font-weight:800;font-size:15px;border-radius:14px;padding:12px 26px">Copier le code</a></td></tr>
+<tr><td align="center" style="padding:18px 32px 0;font-size:13.5px;line-height:1.5;color:#857a88">Il est valable 10 minutes. Colle le dans Plume et c’est tout.<br>Si tu n’as rien demandé, ignore simplement ce mail.</td></tr>
+<tr><td align="center" style="padding:24px 28px 28px;font-size:12px;color:#b3a9b5">Plume, ton agenda doux</td></tr>
+</table></td></tr></table></body></html>`;
+}

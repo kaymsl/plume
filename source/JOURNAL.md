@@ -26,6 +26,9 @@ Ce dossier garde la source complète de Plume, pour reprendre le travail dans un
 * Prévenir des quotas et du coût à chaque mise à jour. Ne jamais passer au plan payant Blaze sans son accord.
 * Textes de l'app fluides, clairs, sans tirets ni deux points qui font « IA ».
 * Chiffres scientifiques uniquement avec une source fiable citée.
+* Uniquement des services gratuits, sans carte bancaire.
+* Demander l’accord de Marion avant chaque publication (GitHub, Firebase, artefacts).
+* Montrer un graphique des quotas à chaque mise à jour.
 
 ## Historique
 * Agenda pastel, sommeil en cadran (7 h minimum, coucher idéal 22 h à 23 h), objectifs en liste ou en série, carnets de la semaine et du mois, boîte à idées, raccourcis clavier, mode hors ligne.
@@ -50,3 +53,5 @@ Ce dossier garde la source complète de Plume, pour reprendre le travail dans un
   * iPhone. Notifications via le service worker (seule voie sur iPhone), demande d’autorisation au bon moment avec l’étape écran d’accueil si besoin, toucher une notification rouvre Plume, rappels rattrapés jusqu’à 30 min au retour dans l’app, son débloqué au premier toucher, pas de zoom automatique sur les champs.
   * Connexion par mot de passe pour celles qui n’ont pas Google (créer un compte, se connecter, mot de passe oublié), à côté du lien par mail.
   * Rappels même app fermée préparés (Worker Cloudflare gratuit + Web Push). Code dans source/push, à mettre en ligne sur le compte Cloudflare de Marion.
+  * 8 déc. Écran figé comme une app (pas de zoom ni de glissement de page). Calendrier mobile repensé : bandeau des 7 jours en vue Jour, semaine en liste de cartes, heures plus hautes, outils repliés derrière un bouton, glisser pour changer de jour. Toasts en haut sur mobile, textes des réglages entiers.
+  * Nouvel écran de connexion : Google, puis Se connecter ou Créer un compte avec adresse mail et code de vérification à 8 chiffres. Tant que le service de codes n’est pas en ligne, le même écran envoie un lien par mail. Service de codes et mail aux couleurs de Plume prêts dans source/push (Cloudflare + Brevo gratuits).
