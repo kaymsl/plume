@@ -231,16 +231,17 @@ function mailHtml(c) {
 
 /* Envoi des mails : Gmail (API, compte Plume App) en priorité, Brevo en secours */
 const MAILER = env => (env.GMAIL_USER || 'plume.note.app@gmail.com').toLowerCase();
+const GID = env => env.GMAIL_ID || '346374335847-vcccmcvkfffsenuat5io8s1t1f5ml4le.apps.googleusercontent.com';
 const REDIR = 'https://plume.marion-massolin.workers.dev/gmail/callback';
 const kvGet = async (env, k) => { const r = await env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind(k).first(); return r ? r.v : null; };
 const kvSet = (env, k, v) => env.DB.prepare('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)').bind(k, v).run();
-async function gmailReady(env) { return !!(env.GMAIL_ID && env.GMAIL_SECRET && await kvGet(env, 'gmail-rt')); }
+async function gmailReady(env) { return !!(env.GMAIL_SECRET && await kvGet(env, 'gmail-rt')); }
 const page = (t, ok) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plume</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f4f2;font:17px system-ui;color:#2b2333;text-align:center"><div style="background:#fff;border-radius:24px;padding:32px 28px;max-width:340px;box-shadow:0 10px 30px #0001"><div style="font-size:42px">${ok ? '🪶' : '⚠️'}</div><p style="line-height:1.5">${t}</p></div>`, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 async function gmailRoute(env, url) {
-  if (!env.GMAIL_ID || !env.GMAIL_SECRET) return page('Ajoute d’abord GMAIL_ID et GMAIL_SECRET dans les variables du Worker.', false);
+  if (!env.GMAIL_SECRET) return page('Ajoute d’abord GMAIL_SECRET dans les variables du Worker.', false);
   if (url.pathname === '/gmail/connect') {
     const st = crypto.randomUUID(); await kvSet(env, 'gmail-state', st + '|' + Date.now());
-    const q = new URLSearchParams({ client_id: env.GMAIL_ID, redirect_uri: REDIR, response_type: 'code', access_type: 'offline', prompt: 'consent', login_hint: MAILER(env),
+    const q = new URLSearchParams({ client_id: GID(env), redirect_uri: REDIR, response_type: 'code', access_type: 'offline', prompt: 'consent', login_hint: MAILER(env),
       scope: 'openid email https://www.googleapis.com/auth/gmail.send', state: st });
     return Response.redirect('https://accounts.google.com/o/oauth2/v2/auth?' + q, 302);
   }
@@ -249,7 +250,7 @@ async function gmailRoute(env, url) {
     if (!url.searchParams.get('code') || url.searchParams.get('state') !== saved[0] || Date.now() - +saved[1] > 600000) return page('Lien expiré. Rouvre la page de connexion Gmail.', false);
     await kvSet(env, 'gmail-state', 'x');
     const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ code: url.searchParams.get('code'), client_id: env.GMAIL_ID, client_secret: env.GMAIL_SECRET, redirect_uri: REDIR, grant_type: 'authorization_code' }) });
+      body: new URLSearchParams({ code: url.searchParams.get('code'), client_id: GID(env), client_secret: env.GMAIL_SECRET, redirect_uri: REDIR, grant_type: 'authorization_code' }) });
     const t = await r.json();
     if (!t.refresh_token || !t.id_token) return page('Google n’a pas donné l’accès. Réessaie.', false);
     const em = (JSON.parse(atob(t.id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || '').toLowerCase();
@@ -262,7 +263,7 @@ async function gmailRoute(env, url) {
 async function gmailToken(env) {
   const c = JSON.parse(await kvGet(env, 'gmail-at') || '{}'); if (c.t && c.exp > Date.now()) return c.t;
   const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ client_id: env.GMAIL_ID, client_secret: env.GMAIL_SECRET, refresh_token: await kvGet(env, 'gmail-rt'), grant_type: 'refresh_token' }) });
+    body: new URLSearchParams({ client_id: GID(env), client_secret: env.GMAIL_SECRET, refresh_token: await kvGet(env, 'gmail-rt'), grant_type: 'refresh_token' }) });
   const t = await r.json(); if (!t.access_token) throw new Error('gmail token ' + (t.error || r.status));
   await kvSet(env, 'gmail-at', JSON.stringify({ t: t.access_token, exp: Date.now() + (t.expires_in - 120) * 1000 })); return t.access_token;
 }
