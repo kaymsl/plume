@@ -494,7 +494,9 @@ setTimeout(()=>{histUI();syncDot(ref?(navigator.onLine?'ok':'warn'):(navigator.o
 /* ===== carnet : phrases du jour, phrase de la semaine, carnets à feuilleter ===== */
 const FONTS=[['soft','Douce',"inherit"],['hand','Manuscrite',"'Caveat',cursive"],['serif','Élégante',"'Iowan Old Style','Palatino Linotype',Georgia,serif"],['mono','Machine',"ui-monospace,'SF Mono',Menlo,monospace"],['bold','Affirmée',"inherit"]];
 const EMOS=['🙂','😊','🥰','😌','🤩','😎','🥳','💪','✨','🌸','☀️','🌙','🌧️','😴','😮‍💨','😔','😢','😤','🤯','🤔','🙏','❤️','📸','☕'];
-let cDraft={k:'day',emo:'',font:'soft',img:''},cMode='w';
+let cDraft={k:'day',emo:'',font:'soft',img:'',col:''},cMode='w';
+const NCOLS=['','#f9c9cf','#ffd9b8','#fff0a8','#c8efd8','#cfe6ff','#e2d6ff','#f6d0ea'];
+function applyCol(){const t=$('cTx'),b=$('cColB');if(!t||!b)return;const c=cDraft.col||'';t.style.background=c||'';t.style.color=c?'#2b2232':'';b.style.setProperty('--cc',c||'transparent');b.classList.toggle('set',!!c)}
 function noteMig(){if(st.notes)return;st.notes=[];for(const[k,v]of Object.entries(st.journal||{}))if((v||'').trim())st.notes.push({id:uid(),kind:'week',day:k,at:pd(k).getTime(),t:v.trim(),emo:'',font:'soft',img:''})}
 const fontCss=f=>{const x=FONTS.find(y=>y[0]===f)||FONTS[0];return `font-family:${x[2]};${f==='bold'?'font-weight:900;':''}${f==='hand'?'font-size:1.35em;line-height:1.15;':''}`};
 function carnet(){if(!$('books'))return;noteMig();const isSun=new Date().getDay()===0,hasW=st.notes.some(n=>n.kind==='week'&&n.day===dkey(mon(new Date())));
@@ -502,7 +504,7 @@ function carnet(){if(!$('books'))return;noteMig();const isSun=new Date().getDay(
  $('cTx').placeholder=cDraft.k==='week'?(hasW?'Ta phrase de la semaine est déjà là, tu peux en ajouter une autre…':'Ma phrase de la semaine…'):'Ma phrase du jour…';
  $('cEmo').textContent=cDraft.emo||'🙂';$('cEmo').classList.toggle('set',!!cDraft.emo);
  $('cFont').innerHTML=FONTS.map(([k,n])=>`<button data-f="${k}" class="${cDraft.font===k?'on':''}" style="${fontCss(k)}" title="${n}">Aa</button>`).join('');
- $('cTx').setAttribute('style',fontCss(cDraft.font));
+ {const t=$('cTx'),h=t.style.height;t.setAttribute('style',fontCss(cDraft.font));if(h)t.style.height=h;applyCol()}
  [...$('cMode').children].forEach(b=>b.classList.toggle('on',b.dataset.m===cMode));
  books()}
 function books(){const N=st.notes.slice().sort((a,b)=>b.at-a.at),G=new Map();
@@ -510,7 +512,7 @@ function books(){const N=st.notes.slice().sort((a,b)=>b.at-a.at),G=new Map();
  const thisK=cMode==='w'?dkey(mon(new Date())):dkey(new Date()).slice(0,7);if(!G.has(thisK))G.set(thisK,[]);
  const keys=[...G.keys()].sort().reverse();
  const title=k=>{if(cMode==='m'){const[y,m]=k.split('-');return cap(MN[+m-1])+(+y!==new Date().getFullYear()?' '+y:'')}const d=pd(k),e=addD(d,6);return 'Semaine du '+d.getDate()+(d.getMonth()!==e.getMonth()?' '+MS[d.getMonth()]:'')+' au '+e.getDate()+' '+MS[e.getMonth()]};
- const one=n=>`<article class="nt${n.kind==='week'?' wk':''}" data-n="${n.id}"><div class="nm">${n.emo?`<span class="ne">${n.emo}</span>`:'<span class="nd"></span>'}</div><div class="nb"><small>${n.kind==='week'?'Phrase de la semaine':cap(DN[wd(pd(n.day))])+' '+pd(n.day).getDate()+(cMode==='m'?'':'')}</small><p style="${fontCss(n.font)}"></p>${n.img?`<img alt="" src="${n.img}" loading="lazy">`:''}</div><button class="ib nx" data-x="${n.id}" aria-label="Supprimer cette phrase">✕</button></article>`;
+ const one=n=>`<article class="nt${n.kind==='week'?' wk':''}" data-n="${n.id}"><div class="nm">${n.emo?`<span class="ne">${n.emo}</span>`:'<span class="nd"></span>'}</div><div class="nb${n.col?' hc':''}"${n.col?` style="background:${n.col}"`:''}><small>${n.kind==='week'?'Phrase de la semaine':cap(DN[wd(pd(n.day))])+' '+pd(n.day).getDate()+(cMode==='m'?'':'')}</small><p style="${fontCss(n.font)}"></p>${n.img?`<img alt="" src="${n.img}" loading="lazy">`:''}</div><button class="ib nx" data-x="${n.id}" aria-label="Supprimer cette phrase">✕</button></article>`;
  $('books').innerHTML=`<div class="btrack" id="btrack">${keys.map(k=>{const L=G.get(k),W=L.filter(n=>n.kind==='week'),D=L.filter(n=>n.kind!=='week');
   return `<div class="book" data-k="${k}"><div class="bring"></div><header><b>${title(k)}</b><small>${L.length?L.length+' phrase'+(L.length>1?'s':''):'Page blanche'}</small></header>${W.map(one).join('')}${D.map(one).join('')||(W.length?'':'<p class="bempty">Écris ta première phrase, elle viendra se ranger ici.</p>')}</div>`}).join('')}</div>${keys.length>1?`<div class="bnav"><button class="ib" data-d="-1" aria-label="Carnet plus récent">‹</button><span id="bpos">1 / ${keys.length}</span><button class="ib" data-d="1" aria-label="Carnet plus ancien">›</button></div>`:''}`;
  const all=N;$('books').querySelectorAll('.nt').forEach(a=>{const n=all.find(x=>x.id===a.dataset.n);a.querySelector('p').textContent=n.t});
@@ -518,16 +520,21 @@ function books(){const N=st.notes.slice().sort((a,b)=>b.at-a.at),G=new Map();
 (function(){const $$=$;
  $$('cType').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;cDraft.k=b.dataset.k;carnet()};
  $$('cMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;cMode=b.dataset.m;carnet()};
- $$('cFont').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;cDraft.font=b.dataset.f;const y=scrollY,f=document.activeElement===$$('cTx');carnet();scrollTo(0,y);if(f||!MOB())$$('cTx').focus({preventScroll:true});requestAnimationFrame(()=>scrollTo(0,y))};
+ $$('cFont').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;cDraft.font=b.dataset.f;const y=scrollY,t=$$('cTx');$$('cFont').querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));const h=t.style.height;t.setAttribute('style',fontCss(cDraft.font));if(h)t.style.height=h;applyCol();scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y))};
+ $$('cFont').addEventListener('pointerdown',e=>{if(e.target.closest('[data-f]')&&document.activeElement===$$('cTx'))e.preventDefault()});
+ $$('cColB').addEventListener('pointerdown',e=>{if(document.activeElement===$$('cTx'))e.preventDefault()});
+ $$('cCols').addEventListener('pointerdown',e=>{if(document.activeElement===$$('cTx'))e.preventDefault()});
+ $$('cColB').onclick=()=>{const p=$$('cCols');p.hidden=!p.hidden;if(!p.hidden){p.innerHTML=NCOLS.map(c=>`<button data-c="${c}" class="${(cDraft.col||'')===c?'on':''}${c?'':' none'}" style="${c?'background:'+c:''}" aria-label="${c?'Couleur':'Sans couleur'}"></button>`).join('')}};
+ $$('cCols').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cDraft.col=b.dataset.c;$$('cCols').hidden=true;applyCol()};
  $$('cEmo').onclick=()=>{const p=$$('cEmos');p.hidden=!p.hidden;if(!p.hidden)p.innerHTML=(cDraft.emo?'<button data-e="" class="none">Aucun</button>':'')+EMOS.map(x=>`<button data-e="${x}">${x}</button>`).join('')};
  $$('cEmos').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;cDraft.emo=b.dataset.e;$$('cEmos').hidden=true;carnet();$$('cTx').focus()};
- $$('cTx').addEventListener('input',e=>{const t=e.target,y=window.scrollY,h=t.offsetHeight;t.style.minHeight=h+'px';t.style.height='auto';const n=Math.min(160,t.scrollHeight);t.style.minHeight='';t.style.height=Math.max(n,0)+'px';if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)});
+ $$('cTx').addEventListener('input',e=>{if(MOB())return;const t=e.target,y=window.scrollY,h=t.offsetHeight;t.style.minHeight=h+'px';t.style.height='auto';const n=Math.min(160,t.scrollHeight);t.style.minHeight='';t.style.height=Math.max(n,0)+'px';if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)});
  $$('cTx').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$$('cAdd').click()}});
  $$('cPic').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{cDraft.img=await shrink(f,720);const pv=$$('cPrev');pv.querySelector('img').src=cDraft.img;pv.hidden=false}catch(x){toast('Image illisible')}e.target.value=''};
  $$('cPicX').onclick=()=>{cDraft.img='';$$('cPrev').hidden=true};
  $$('cAdd').onclick=()=>{const t=$$('cTx').value.trim();if(!t&&!cDraft.img){$$('cTx').focus();return}snap();noteMig();const now=new Date();
-  st.notes.push({id:uid(),kind:cDraft.k,day:cDraft.k==='week'?dkey(mon(now)):dkey(now),at:Date.now(),t,emo:cDraft.emo,font:cDraft.font,img:cDraft.img});
-  save();$$('cTx').value='';$$('cTx').style.height='';cDraft.img='';cDraft.emo='';$$('cPrev').hidden=true;$$('cEmos').hidden=true;carnet();try{chime('bulle')}catch(e){}
+  st.notes.push({id:uid(),kind:cDraft.k,day:cDraft.k==='week'?dkey(mon(now)):dkey(now),at:Date.now(),t,emo:cDraft.emo,font:cDraft.font,img:cDraft.img,col:cDraft.col||''});
+  save();$$('cTx').value='';$$('cTx').style.height='';cDraft.img='';cDraft.emo='';cDraft.col='';$$('cCols').hidden=true;$$('cPrev').hidden=true;$$('cEmos').hidden=true;carnet();try{chime('bulle')}catch(e){}
   const tr=$$('btrack');tr&&tr.scrollTo({left:0,behavior:'smooth'});const a=document.querySelector('.book .nt');a&&a.classList.add('flash');toast(cDraft.k==='week'?'Phrase de la semaine rangée dans ton carnet':'Rangée dans ton carnet','',true)};
  $$('books').onclick=e=>{const x=e.target.closest('[data-x]');if(x){if(!x.classList.contains('sure')){x.classList.add('sure');x.textContent='Supprimer ?';setTimeout(()=>{x.classList.remove('sure');x.textContent='✕'},2600);return}snap();st.notes=st.notes.filter(n=>n.id!==x.dataset.x);save();books();toast('Phrase supprimée','',true);return}
   const d=e.target.closest('[data-d]');if(d){const tr=$$('btrack');tr.scrollBy({left:tr.clientWidth*+d.dataset.d,behavior:'smooth'});return}
