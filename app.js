@@ -249,17 +249,16 @@ function weekList(){const ws=wkStart(anchor),tk=dkey(new Date()),g=document.crea
  g.innerHTML=h;$('cal').replaceChildren(g)}
 /* journée resserrée sur téléphone : heures vides fines, heures occupées grandes */
 let YMAP=null;const Ym=(m,H)=>YMAP?YMAP.y(m):(m-START*60)/60*H;
-function tightMap(k,H){const n=END-START,busy=new Array(n).fill(false),ks=Array.isArray(k)?k:[k],L=ks.flatMap(x=>occ(x)),tk=dkey(new Date());
- const mark=(a,b)=>{for(let h=Math.floor(a/60);h<Math.ceil(b/60);h++)if(h>=START&&h<END)busy[h-START]=true};
+function tightMap(k,H){const ks=Array.isArray(k)?k:[k],L=ks.flatMap(x=>occ(x)),tk=dkey(new Date()),wkg=ks.length>1;
+ let a0=1e9,b0=-1;const mark=(a,b)=>{a0=Math.min(a0,a);b0=Math.max(b0,b)};
  L.forEach(e=>mark(e.s,e.e));try{trips(L).forEach(t=>mark(t.s,t.e))}catch(x){}
- if(ks.includes(tk)){const d=new Date(),m=d.getHours()*60+d.getMinutes();mark(m,m+1)}
- const wkg=ks.length>1;let big=wkg?Math.max(H,44):Math.max(H,56),small=wkg?14:20;
- if(wkg){const nb=busy.filter(Boolean).length||1,ns=n-nb;const T=Math.max(380,innerHeight-150);small=Math.max(10,Math.min(18,Math.floor(T*.32/Math.max(ns,1))));big=Math.max(40,Math.min(140,Math.floor((T-ns*small)/nb)))}
- const hs=busy.map(b=>b?big:small),pre=[0];hs.forEach((x,i)=>pre.push(pre[i]+x));
- const y=m=>{const r=Math.max(0,Math.min(n*60,m-START*60)),h=Math.min(n-1,Math.floor(r/60));return pre[h]+(r-h*60)/60*hs[h]};
- const inv=py=>{let h=0;while(h<n-1&&pre[h+1]<=py)h++;return START*60+h*60+Math.max(0,Math.min(1,(py-pre[h])/hs[h]))*60};
- const lines=pre.slice(1,-1).map(v=>`<i class="tl" style="top:${v}px"></i>`).join('');
- return {y,inv,lines,small:h=>h<END&&!busy[h-START]&&!(h>START&&busy[h-START-1])}}
+ if(ks.includes(tk)){const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m>=START*60&&m<=END*60)mark(m,m+1)}
+ let a,b;if(b0<0){a=Math.max(START,8)*60;b=Math.min(END,20)*60}else{a=Math.max(START*60,Math.floor(a0/60)*60-60);b=Math.min(END*60,Math.ceil(b0/60)*60+60)}
+ const MIN=6*60;while(b-a<MIN&&(a>START*60||b<END*60)){if(a>START*60)a-=60;if(b-a<MIN&&b<END*60)b+=60}
+ const hrs=(b-a)/60,T=Math.max(360,innerHeight-(wkg?150:230)),ph=Math.max(32,Math.min(96,Math.floor(T/hrs)));
+ const y=m=>(Math.max(a,Math.min(b,m))-a)/60*ph;const inv=py=>a+Math.max(0,Math.min(b-a,py/ph*60));
+ let lines='';for(let m=a+60;m<b;m+=60)lines+=`<i class="tl" style="top:${y(m)}px"></i>`;
+ return {y,inv,lines,a,b,small:h=>h*60<a||h*60>b}}
 function cal(){if(st.view==='month')return monthCal();if(st.view==='year')return yearCal();if(MOB()&&st.view==='week'&&st.ui.wkList===true)return weekList();const ds=days(),H=hp(),tk=dkey(new Date());YMAP=(MOB()&&st.view==='day'&&st.ui.tight!==false)?tightMap(dkey(ds[0]),H):(MOB()&&st.view==='week')?tightMap(ds.map(dkey),H):null;
  const g=document.createElement('div');g.className='cg'+(st.view==='day'?' day':MOB()?' wkg':'')+(YMAP?' tight':'')+(dir>0?' in-l':dir<0?' in-r':'');dir=0;
  g.style.gridTemplateColumns=`${MOB()&&ds.length>1?30:46}px repeat(${ds.length},minmax(0,1fr))`;
@@ -272,14 +271,14 @@ function cal(){if(st.view==='month')return monthCal();if(st.view==='year')return
    if(b<END*60){const z=document.createElement('div');z.className='night bot'+(o.b!=null?' moved':'');z.style.top=Ym(b,H)+'px';z.style.height=(Ym(END*60,H)-Ym(b,H))+'px';z.innerHTML='<i class="hd" data-sk="'+k+'" data-sw="b"></i><span data-sl="'+k+'">Coucher '+fm(b)+'</span>';col.appendChild(z)}}
   trips(list).forEach(t=>{const el=document.createElement('div');el.className='trip';el.dataset.id=t.ev.id;el.dataset.k=t.k;el.dataset.od=k;el.style.top=Ym(t.s,H)+1+'px';el.style.height=Math.max(10,Ym(t.e,H)-Ym(t.s,H)-2)+'px';el.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${t.k==='a'?'<path d="M5 12h14M13 6l6 6-6 6"/>':'<path d="M19 12H5M11 6l-6 6 6 6"/>'}</svg><span>${fd(t.e-t.s)}</span>${st.ui.tripTime?`<em>·${t.k==='a'?fm(t.s):fm(t.e)}</em>`:''}`;el.title=(t.k==='a'?'Départ à '+fm(t.s):'Rentrée vers '+fm(t.e))+', '+fd(t.e-t.s)+'. Touche pour régler.';col.appendChild(el)});
   lanes(list).forEach(([e,i,n])=>col.appendChild(evEl(e,i,n)));
-  if(k===tk){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m>=START*60){const nl=document.createElement('div');nl.className='now';nl.style.top=Ym(m,H)+'px';col.appendChild(nl)}}})}
+  if(k===tk){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m>=START*60&&(!YMAP||(m>=YMAP.a&&m<=YMAP.b))){const nl=document.createElement('div');nl.className='now';nl.style.top=Ym(m,H)+'px';col.appendChild(nl)}}})}
 function lanes(list){const out=[];let grp=[],end=-1;
  const flush=()=>{const cols=[];grp.forEach(e=>{let i=cols.findIndex(x=>x<=e.s);if(i<0){i=cols.length;cols.push(0)}cols[i]=e.e;e._l=i});grp.forEach(e=>out.push([e,e._l,cols.length]));grp=[]};
  list.forEach(e=>{if(e.s>=end&&grp.length)flush();grp.push(e);end=Math.max(end,e.e)});if(grp.length)flush();return out}
 const I={bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/></svg>',rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"/></svg>',link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',check:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"><path d="m5 12 5 5 9-10"/></svg>'};
 function evEl(e,i=0,n=1){const c=cat(e.c),H=hp(),el=document.createElement('div');el.className='ev'+(SEL.some(x=>x.id===e.id&&x.od===e.od)?' picked':'');el.dataset.id=e.id;el.dataset.od=e.od;
- el.style.top=Ym(e.s,H)+1+'px';const hh=Math.max(10,Ym(e.e,H)-Ym(e.s,H)-2);el.style.height=hh+'px';el.style.setProperty('--h',hh+'px');el.style.left=`calc(${i/n*100}% + 3px)`;el.style.width=`calc(${100/n}% - 6px)`;el.style.background=bg(c);
- const hgt=(e.e-e.s)/60*H;if(hgt<34)el.classList.add('xs');
+ el.style.top=Ym(e.s,H)+1+'px';const hh=Math.max(YMAP?26:10,Ym(e.e,H)-Ym(e.s,H)-2);el.style.height=hh+'px';el.style.setProperty('--h',hh+'px');el.style.left=`calc(${i/n*100}% + 3px)`;el.style.width=`calc(${100/n}% - 6px)`;el.style.background=bg(c);
+ const hgt=Ym(e.e,H)-Ym(e.s,H);if(hgt<34)el.classList.add('xs');
  el.innerHTML=`<div class="rz t"></div><div class="flags">${(e.links||[]).length?I.link:''}${e.rem?I.bell:''}${isRec(e)?I.rep:''}</div><b>${esc(e.t||c.name)}</b><span>${fm(e.s)} à ${fm(e.e)}</span>${e.n?`<em>${esc(e.n)}</em>`:''}<div class="rz b"></div>`;return el}
 function side(){const now=new Date(),nm=now.getHours()*60+now.getMinutes();let nx=null;
  for(let i=0;i<14&&!nx;i++){const d=addD(now,i),l=occ(dkey(d)).filter(e=>i>0||e.e>nm);if(l.length)nx={e:l[0],d,i}}

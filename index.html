@@ -7,7 +7,7 @@
 <title>Plume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script>window.PLUME_APPV="0135b34f";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
+<script>window.PLUME_APPV="fe1476dc";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbf4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141016" media="(prefers-color-scheme: dark)">
@@ -526,7 +526,7 @@ html,body{overscroll-behavior:none}html{background:var(--bg);overflow-x:clip;ove
  .qrow .qa{display:none}body.qa-open .qrow{flex-wrap:wrap}body.qa-open .qrow .qa{display:flex;flex-basis:100%;order:3}
 }
 .col .tl{position:absolute;left:0;right:0;height:1px;background:var(--line);pointer-events:none}
-.cg.day.tight .col{background:none}.hours div.sm{opacity:.55;font-size:0.6667rem}
+.cg.tight .col{background:none}.hours div.sm{opacity:.55;font-size:0.6667rem}
 @media (max-width:560px){
  .top .clock{display:none}.top>.sp{display:none}.top .hello h1{font-size:1.2667rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"prev wk next" "vc vc vc";align-items:center;gap:0.5333rem}
@@ -552,7 +552,7 @@ html.vt-zoom::view-transition-old(root){animation:vtout .22s ease both}html.vt-z
  .cg.wkg .ev{font-size:0.6rem!important;padding:0.1333rem 0.2rem!important;border-radius:0.4rem!important;line-height:1.15}
  .cg.wkg .ev small,.cg.wkg .ev .meta,.cg.wkg .ev svg,.cg.wkg .ev em{display:none!important}
  .cg.wkg .ev .flags{display:none!important}.cg.wkg .ev span{font-size:0.5333rem;white-space:normal}
- .cg.wkg .ev b,.cg.wkg .ev strong{padding-right:0!important;white-space:normal!important;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:normal;overflow-wrap:break-word;hyphens:manual;font-size:0.6333rem!important;letter-spacing:-0.01em;line-height:1.15}
+ .cg.wkg .ev b,.cg.wkg .ev strong{padding-right:0!important;white-space:normal!important;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:normal;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;font-size:0.6333rem!important;letter-spacing:-0.01em;line-height:1.15}
  .cg.wkg{min-width:0!important}.cg.wkg .dh{padding:0.2rem 0!important;min-width:0}.cg.wkg .dh *{font-size:0.7333rem}.cg.wkg .dh b,.cg.wkg .dh strong{font-size:0.9333rem}
  .cg.wkg .dh em{display:none!important}.cg.wkg .dh b{width:1.8rem;height:1.8rem;line-height:1.8rem;font-size:0.9333rem!important}
  .cg.wkg .hours div{font-size:0.6rem}.cg.wkg .night span{display:none}.cg.wkg .trip{display:none}
@@ -589,6 +589,7 @@ html.wv-lock,html.wv-lock body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.wcard,.wvcard{animation:none!important;transition:none!important}}
 @media (max-width:560px){.cg.tight .hours div.sm{visibility:hidden}.cg.wkg .hours div{font-size:0.6667rem;font-weight:800}}
 @media (max-width:560px){.toast{white-space:nowrap;width:max-content;max-width:calc(100vw - 1.6rem);padding:0.5333rem 0.5333rem 0.5333rem 1.0667rem;font-size:0.9333rem;border-radius:999px;gap:0.4rem;min-height:2.6667rem}.toast .tt{overflow:hidden;text-overflow:ellipsis;min-width:0}.toast:not(:has(.tu)){padding-right:1.0667rem}.toast .tu{margin-left:0.2rem;flex:none;border-radius:999px;padding:0.3333rem 0.8rem}}
+@media (max-width:560px){.cg.wkg .ev.xs{display:block!important;padding-top:0.1333rem!important}.cg.wkg .ev.xs span{display:none}}
 .catrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:0.5333rem;align-items:center;margin-bottom:0.5333rem}
 .sw{display:flex;align-items:center;gap:0.4rem;font-size:0.8667rem;font-weight:700;color:var(--mut);white-space:nowrap}
 .elinks{display:grid;gap:0.4rem;margin-bottom:0.5333rem}
