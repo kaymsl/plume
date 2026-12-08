@@ -763,7 +763,7 @@ const PASTELS=(()=>{const o=[];PAL_T.forEach(([l,sa])=>PAL_H.forEach(([h])=>o.pu
 let SYNC='local';function syncDot(s){SYNC=s;const d=$('sdot');if(!d)return;d.className='sdot '+s;const T={ok:'Tout est sauvegardé',saving:'Sauvegarde en cours',warn:navigator.onLine?'Souci de sauvegarde en ligne, tes données restent sur cet appareil':'Hors ligne, tout est gardé sur cet appareil et sera envoyé au retour du réseau',local:'Sauvegardé sur cet appareil'};$('clock').title=T[s]||'';$('clock').setAttribute('aria-label',T[s]||'')}
 addEventListener('offline',()=>syncDot('warn'));addEventListener('online',()=>{if(ref){syncDot('saving');push()}else syncDot('local')});
 let ref=null,pushT=null,lastRemote='',writing=false,again=false,localAt=+(localStorage.getItem(KEY+'-at')||0);
-function save(){typeof badge==='function'&&badge();typeof tray==='function'&&setTimeout(tray,50);localAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(KEY+'-at',localAt)}catch(e){toast('Mémoire pleine, retire une photo')}if(ref){syncDot(navigator.onLine?'saving':'warn');clearTimeout(pushT);pushT=setTimeout(push,700)}histUI()}
+function save(){typeof badge==='function'&&badge();typeof pushSoon==='function'&&pushSoon();typeof tray==='function'&&setTimeout(tray,50);localAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st));localStorage.setItem(KEY+'-at',localAt)}catch(e){toast('Mémoire pleine, retire une photo')}if(ref){syncDot(navigator.onLine?'saving':'warn');clearTimeout(pushT);pushT=setTimeout(push,700)}histUI()}
 let gotRemote=false,held=false;
 async function push(){if(!ref)return;if(BOOT_EMPTY&&!gotRemote){held=true;return}if(writing){again=true;return}writing=true;
  try{if(!navigator.onLine)throw{code:'offline'};const json=JSON.stringify(st);lastRemote=json;await ref.set({json,at:localAt||Date.now()});syncDot('ok')}catch(e){syncDot('warn');if(e&&e.code==='quota_exceeded')toast('Espace en ligne plein, retire des photos');else if(e&&e.code==='invalid_argument'){ref=null;$('cloud').classList.remove('on');toast('Sauvegarde en ligne impossible, il y a trop de photos. Retire en une ou deux.')}}
@@ -1541,7 +1541,7 @@ function profile(sec){const synced=!!ref&&$('cloud').classList.contains('on'),u=
  <section id="S-r" class="sset">
  <div class="f"><label>Son</label><div class="snd" id="snd">${Object.entries(SOUNDS).map(([k,v])=>`<button data-s="${k}" class="${st.sound===k?'on':''}">${v}</button>`).join('')}</div></div>
  <div class="two"><div class="f"><label for="sV">Volume</label><input type="range" id="sV" min="0.1" max="1" step="0.1" value="${st.vol??.6}" style="accent-color:var(--acc)"></div><div class="f"><label for="sR">Rappel par défaut</label><select id="sR">${[[0,'Aucun'],[10,'10 min avant'],[30,'30 min avant'],[60,'1 h avant']].map(([v,l])=>`<option value="${v}"${(st.defRem||0)==v?' selected':''}>${l}</option>`).join('')}</select></div></div>
- <div class="row"><span><b>Alertes sur l’écran</b><br><span class="hint" id="nSt">${notifState()}</span></span><button class="btn" id="nOn">Autoriser</button></div></section>
+ <div class="row"><span><b>Alertes sur l’écran</b><br><span class="hint" id="nSt">${notifState()}</span></span><button class="btn" id="nOn">${notifOK()?(PUSH?'Tester':'Activées'):'Autoriser'}</button></div></section>
  <section id="S-d" class="sset">
  <div class="row"><span><b>Calendrier Apple</b><br><span class="hint">Tes moments à venir et leurs rappels, dans un fichier à ouvrir.</span></span><button class="btn acc" id="pIcs">Exporter</button></div>
  <div class="row"><span><b>Sauvegarde</b><br><span class="hint">Tout ton agenda dans un fichier, pour le garder ou le remettre.</span></span><span style="display:flex;gap:6px"><button class="btn" id="bkS">Sauvegarder</button><button class="btn" id="bkR">Remettre</button></span></div>
@@ -1579,7 +1579,7 @@ function profile(sec){const synced=!!ref&&$('cloud').classList.contains('on'),u=
   const x=sh.querySelector('#pAvX');if(x)x.onclick=()=>{st.avatar='';save();header();profile('p')};
   sh.querySelector('#snd').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;st.sound=b.dataset.s;sh.querySelectorAll('#snd button').forEach(y=>y.classList.toggle('on',y===b));chime();save()};
   sh.querySelector('#sV').onchange=e=>{st.vol=+e.target.value;chime();save()};
-  sh.querySelector('#nOn').onclick=()=>askNotif(true);
+  sh.querySelector('#nOn').onclick=async()=>{if(notifOK()&&PUSH){$('nSt').textContent='Envoi d’un test…';const ok=(await pushSync(true))&&(await pushTest());$('nSt').textContent=ok?'Test envoyé. Il arrive dans quelques secondes, même si tu fermes Plume.':'Le test n’est pas parti. Vérifie le réseau et réessaie.';return}askNotif(true)};
   sh.querySelector('#pIcs').onclick=()=>exportIcs();
   sh.querySelector('#pTut').onclick=()=>{close();st.tutSpace=false;setTimeout(agendaTour,300)};
   sh.querySelector('#holT').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;st.hol[b.dataset.h]=!st.hol[b.dataset.h];b.classList.toggle('on',st.hol[b.dataset.h]);live()};
@@ -1588,7 +1588,7 @@ function profile(sec){const synced=!!ref&&$('cloud').classList.contains('on'),u=
   sh.querySelector('#bkR').onclick=()=>$('fileBk').click();
   let armed=false;sh.querySelector('#rst').onclick=e=>{const b=e.currentTarget;if(!armed){armed=true;b.textContent='Sûre ? Touche encore';setTimeout(()=>{armed=false;b.textContent='Réinitialiser'},3000);return}snap();try{localStorage.removeItem(KEY)}catch(x){}st=fresh();save();close();location.reload()};
   sh.querySelector('#sOk').onclick=()=>{close();$('sheet').classList.remove('wide')}})}
-function notifState(){if(IOS&&!STANDALONE())return 'Sur iPhone, ajoute d’abord Plume à l’écran d’accueil.';try{const p=window.Notification&&Notification.permission;return p==='granted'?'Activées. Elles arrivent quand Plume est ouverte ou en arrière plan récent.':p==='denied'?'Bloquées dans ton navigateur.':'Avec un son doux, tant que l’app est ouverte.'}catch(e){return'Avec un son doux, tant que l’app est ouverte.'}}
+function notifState(){if(IOS&&!STANDALONE())return 'Sur iPhone, ajoute d’abord Plume à l’écran d’accueil.';try{const p=window.Notification&&Notification.permission;return p==='granted'?(pushOn()?'Activées, même quand Plume est fermée.':'Activées quand Plume est ouverte.'):p==='denied'?'Bloquées dans ton navigateur.':'Avec un son doux, tant que l’app est ouverte.'}catch(e){return'Avec un son doux, tant que l’app est ouverte.'}}
 $('av').onclick=()=>profile('p');$('gear').onclick=()=>profile();
 
 
@@ -1758,10 +1758,30 @@ async function askNotif(fromUser){const set=t=>{const x=$('nSt');if(x)x.textCont
  if(desk&&desk.permissions){try{const r=await desk.permissions.request(['notifications']);set(r.notifications==='granted'?'Activées sur ton Mac.':'Refusées. Tu peux les réactiver dans les permissions de l’app.');if(r.notifications==='granted')showNote('C’est prêt','Tes rappels arriveront ici, tout en douceur.')}catch(e){}return}
  if(IOS&&!STANDALONE()){sheet(`<div class="wipe"><div class="wico" style="background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)">${I.bell}</div><h3>Une étape avant les rappels</h3><p class="hint">Sur iPhone, les notifications marchent quand Plume est sur ton écran d’accueil. Dans Safari, touche le bouton Partager, puis « Sur l’écran d’accueil ». Ouvre ensuite Plume depuis sa nouvelle icône et reviens ici.</p><div class="acts"><button class="btn pri" id="nOk">J’ai compris</button></div></div>`,sh=>sh.querySelector('#nOk').onclick=close);return}
  if(!('Notification' in window)){set('Ici, ton navigateur ne permet pas les notifications. Exporte vers Calendrier Apple pour des rappels même app fermée.');return}
- try{const r=await Notification.requestPermission();set(notifState());if(r==='granted'){st.ui.notifAsked=true;save();showNote('C’est prêt','Tes rappels s’afficheront ici, avec un son doux.')}else if(r==='denied')set(IOS?'Bloquées. Pour les réactiver, va dans Réglages, Notifications, Plume.':'Bloquées. Tu peux les réactiver dans les réglages du site.')}catch(e){set('Ici, ton navigateur ne permet pas les notifications.')}}
+ try{const r=await Notification.requestPermission();set(notifState());if(r==='granted'){st.ui.notifAsked=true;save();const ok=await pushSync(true);set(notifState());showNote('C’est prêt',ok?'Tes rappels arriveront ici, même app fermée.':'Tes rappels s’afficheront ici, avec un son doux.')}else if(r==='denied')set(IOS?'Bloquées. Pour les réactiver, va dans Réglages, Notifications, Plume.':'Bloquées. Tu peux les réactiver dans les réglages du site.')}catch(e){set('Ici, ton navigateur ne permet pas les notifications.')}}
+/* rappels même app fermée, via le petit service Plume (Cloudflare, gratuit) */
+const PUSH=window.PLUME_PUSH&&window.PLUME_PUSH.url?window.PLUME_PUSH:null;
+const pushSt=()=>{try{return JSON.parse(localStorage.getItem('plume-push')||'{}')}catch(e){return{}}};
+const pushSet=o=>{try{localStorage.setItem('plume-push',JSON.stringify({...pushSt(),...o}))}catch(e){}};
+const pushOn=()=>!!(PUSH&&pushSt().on&&notifOK());
+const rid=()=>{const a=crypto.getRandomValues(new Uint8Array(24));return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const u8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function pushSub(){if(!PUSH||!notifOK()||!('serviceWorker' in navigator))return null;const reg=await navigator.serviceWorker.ready;if(!reg.pushManager)return null;
+ let sub=await reg.pushManager.getSubscription();const key=u8(PUSH.key);
+ if(sub&&sub.options&&sub.options.applicationServerKey){const k=new Uint8Array(sub.options.applicationServerKey);if(k.length!==key.length||k.some((x,i)=>x!==key[i])){await sub.unsubscribe();sub=null}}
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});return sub}
+function pushItems(){const now=Date.now(),out=[];for(let i=0;i<15;i++){const dk=dkey(addD(new Date(),i));occ(dk).forEach(e=>{if(!e.rem)return;const at=pd(dk).getTime()+(e.s-e.rem)*60000;if(at>now-30000)out.push({k:(e.id+'-'+dk).slice(0,80),at,title:e.t||cat(e.c).name,body:'à '+fm(e.s)+(e.rem?' · dans '+(e.rem>=60?e.rem/60+' h':e.rem+' min'):'')})})}
+ st.posts.forEach(p=>{if(!p.due||!p.time||p.done)return;const at=pd(p.due).getTime()+fromT(p.time)*60000;if(at>now-30000&&at<now+15*86400000)out.push({k:'t-'+p.id,at,title:'Tâche',body:p.txt||'à faire'})});
+ return out.sort((a,b)=>a.at-b.at).slice(0,300)}
+let pushTm=null;function pushSoon(){if(!pushOn())return;clearTimeout(pushTm);pushTm=setTimeout(()=>pushSync(false),1500)}
+async function pushSync(force){try{if(!PUSH||!notifOK())return false;const sub=await pushSub();if(!sub)return false;let ps=pushSt();if(!ps.id)pushSet({id:rid(),secret:rid()}),ps=pushSt();
+ const items=pushItems(),body={id:ps.id,secret:ps.secret,sub:sub.toJSON(),items},h=JSON.stringify([body.sub.endpoint,items]);if(!force&&ps.on&&ps.h===h)return true;
+ const r=await fetch(PUSH.url.replace(/\/$/,'')+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(r.status===403){pushSet({id:rid(),secret:rid(),h:''});return pushSync(true)}
+ if(r.ok){pushSet({on:true,h});return true}}catch(e){}return false}
+async function pushTest(){const ps=pushSt();if(!ps.id)return false;try{const r=await fetch(PUSH.url.replace(/\/$/,'')+'/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:ps.id,secret:ps.secret})});return r.ok&&(await r.json()).ok}catch(e){return false}}
 function notifInvite(){if(st.ui.notifAsked||notifOK()||desk)return;try{if(!('Notification' in window)||Notification.permission==='denied')return}catch(e){return}if(IOS&&!STANDALONE())return;
  st.ui.notifAsked=true;save();sheet(`<div class="wipe"><div class="wico" style="background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)">${I.bell}</div><h3>Active tes rappels</h3><p class="hint">Plume peut te prévenir avant chaque moment, avec une notification et un son doux. Tu choisis le délai pour chaque moment, et tu peux tout couper dans Rappels et sons.</p><div class="acts"><button class="btn" id="nLater">Plus tard</button><button class="btn pri" id="nYes">Autoriser</button></div></div>`,sh=>{sh.querySelector('#nLater').onclick=close;sh.querySelector('#nYes').onclick=()=>{close();askNotif(true)}})}
-function remind(title,body){chime();try{if(desk&&desk.notification)desk.notification.show({body:title+', '+body}).catch(()=>{})}catch(e){}toast(title+' · '+body,'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/></svg>');if(!(desk&&desk.notification))showNote(title,body,title+body)}
+function remind(title,body){chime();try{if(desk&&desk.notification)desk.notification.show({body:title+', '+body}).catch(()=>{})}catch(e){}toast(title+' · '+body,'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/></svg>');if(!(desk&&desk.notification)&&!pushOn())showNote(title,body,title+body)}
 function tick(){const n=new Date(),now=n.getTime();
  [0,1].forEach(i=>{const dk=dkey(addD(n,i));occ(dk).forEach(e=>{if(!e.rem)return;const at=pd(dk).getTime()+(e.s-e.rem)*60000,key=e.id+dk;if(now>=at&&now<at+1800000&&!fired.has(key)){fire(key);remind(e.t||cat(e.c).name,'à '+fm(e.s))}})});
  st.posts.forEach(p=>{if(!p.due||!p.time||p.done)return;const at=pd(p.due).getTime()+fromT(p.time)*60000;if(now>=at&&now<at+1800000&&!fired.has(p.id)){fire(p.id);remind('Tâche',p.txt||'à faire')}});
@@ -1774,7 +1794,8 @@ render();wDraw();
  setTimeout(()=>{sp.classList.add('out');document.querySelector('.app').classList.add('enter');setTimeout(()=>sp.remove(),700)},quick?0:1650)}
 const T0=(!st.ui.motion?300:2100);
 setTimeout(()=>READY.then(()=>{if(!st.onboarded)onboarding();else if(!st.tut)agendaTour();else setTimeout(notifInvite,1200)}),T0);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof tick==='function')tick()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof tick==='function'){tick();pushSoon()}});
+READY.then(()=>setTimeout(()=>{if(PUSH&&notifOK())pushSync(false)},2500));
 /* iPhone : le son ne joue qu'après un premier toucher */
 addEventListener('pointerdown',function un(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const b=AC.createBuffer(1,1,22050),n=AC.createBufferSource();n.buffer=b;n.connect(AC.destination);n.start(0)}catch(e){}removeEventListener('pointerdown',un)},{once:true});
 }
