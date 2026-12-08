@@ -204,12 +204,12 @@ function fitH(){const r=document.documentElement;const fit=st.fit!==false;if(!MO
  const top=$('cal').getBoundingClientRect().top+scrollY,avail=innerHeight-Math.min(top,innerHeight*.55)-(innerWidth<700?20:40)-(innerWidth<700&&st.view==='day'?8:58);
  const base=Math.max(innerWidth<=560?46:innerHeight<620?22:16,Math.min(64,Math.floor(avail/(END-START+.6))));r.style.setProperty('--hp',Math.round(zf>1?Math.max(base*zf,zf>1.2?60:44):base)+'px')}
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{fitH();cal()},120)});
-function render(){if(typeof MOB==='function'){document.body.classList.toggle('mob',MOB())}if(st.cats.length&&st.cur!=='_free'&&!st.cats.some(c=>c.id===st.cur))st.cur=st.cats[0].id;if(!st.cats.length)st.cur=null;applyUI();applyTheme();header();pal();fitH();cal();side();space()}
+function render(){if(typeof MOB==='function'){document.body.classList.toggle('mob',MOB())}if(st.cats.length&&st.cur!=='_free'&&!st.cats.some(c=>c.id===st.cur))st.cur=st.cats[0].id;if(!st.cats.length)st.cur=null;const y0=scrollY;applyUI();applyTheme();header();pal();fitH();cal();side();space();if(Math.abs(scrollY-y0)>1)scrollTo(0,y0);requestAnimationFrame(()=>{if(Math.abs(scrollY-y0)>1)scrollTo(0,y0)})}
 function mobBar(){const m=MOB(),q=document.querySelector('.qrow'),f=$('fit'),z=$('zoomB'),vc=document.querySelector('.vctl');if(!q||!f||!z||!vc)return;
  if(m&&f.parentNode!==q){let sp=q.querySelector('.qsp');if(!sp){sp=document.createElement('span');sp.className='qsp'}q.prepend(f,z,sp)}else if(!m&&f.parentNode===q){vc.append(z,f)}
  if(m){const d=st.view==='day',w=st.view==='week',t=d?st.ui.tight!==false:st.ui.wkList!==true;f.classList.add('modeb');f.innerHTML=t?(d?'<span>⤒</span>Journée entière':'<span>▦</span>Vue globale'):'<span>↕</span>Défilement';f.title=t?'Passer en défilement':'Tout voir sur un écran';f.style.display=d||w?'':'none';z.style.display=d?'':'none'}else{f.classList.remove('modeb');f.style.display='';z.style.display=''}}
 /* passage fluide vers un jour (mois, année) */
-function goDay(k){const f=()=>{anchor=pd(k);st.view='day';save();render();window.scrollTo({top:Math.max(0,$('cal').getBoundingClientRect().top+scrollY-(MOB()?260:120)),behavior:'instant'})};
+function goDay(k){const f=()=>{anchor=pd(k);st.view='day';save();render()};
  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(document.startViewTransition&&!rm){document.documentElement.classList.add('vt-zoom');const t=document.startViewTransition(f);t.finished.finally(()=>document.documentElement.classList.remove('vt-zoom'))}else{f();const g=document.querySelector('#cal>*');if(g&&!rm){g.classList.add('zin')}}}
 function header(){zoomBtn();try{mobBar()}catch(e){}try{const tk=dkey(new Date());$('todayB').classList.toggle('isnow',days().some(d=>dkey(d)===tk))}catch(e){}const n=new Date(),h=n.getHours();
  $('hi').textContent=(h<5||h>=18?'Bonsoir ':'Bonjour ')+(st.name||'');
@@ -267,7 +267,8 @@ function tightMap(k,H){const ks=Array.isArray(k)?k:[k],L=ks.flatMap(x=>occ(x)),t
  const y=m=>(Math.max(a,Math.min(b,m))-a)/60*ph;const inv=py=>a+Math.max(0,Math.min(b-a,py/ph*60));
  let lines='';for(let m=a+60;m<b;m+=60)lines+=`<i class="tl" style="top:${y(m)}px"></i>`;
  return {y,inv,lines,a,b,small:h=>h*60<a||h*60>b}}
-function cal(){if(st.view==='month')return monthCal();if(st.view==='year')return yearCal();if(MOB()&&st.view==='week'&&st.ui.wkList===true)return weekList();const ds=days(),H=hp(),tk=dkey(new Date());YMAP=(MOB()&&st.view==='day'&&st.ui.tight!==false)?tightMap(dkey(ds[0]),H):(MOB()&&st.view==='week')?tightMap(ds.map(dkey),H):null;
+function cal(){const y0=scrollY,r=calDraw();if(Math.abs(scrollY-y0)>1)scrollTo(0,y0);requestAnimationFrame(()=>{if(Math.abs(scrollY-y0)>1)scrollTo(0,y0)});return r}
+function calDraw(){if(st.view==='month')return monthCal();if(st.view==='year')return yearCal();if(MOB()&&st.view==='week'&&st.ui.wkList===true)return weekList();const ds=days(),H=hp(),tk=dkey(new Date());YMAP=(MOB()&&st.view==='day'&&st.ui.tight!==false)?tightMap(dkey(ds[0]),H):(MOB()&&st.view==='week')?tightMap(ds.map(dkey),H):null;
  const g=document.createElement('div');g.className='cg'+(st.view==='day'?' day':MOB()?' wkg':'')+(YMAP?' tight':'')+(dir>0?' in-l':dir<0?' in-r':'');dir=0;
  g.style.gridTemplateColumns=`${MOB()&&ds.length>1?30:46}px repeat(${ds.length},minmax(0,1fr))`;
  let h='<div></div>'+ds.map(d=>{const k=dkey(d),pins=st.posts.filter(p=>p.due===k&&!p.done).length;const inf=dayInfo(k);return `<button class="dh${k===tk?' today':''}${inf.fer?' fer':''}" data-k="${k}" title="${esc([inf.fer,inf.key].filter(Boolean).join(' · '))}"><small>${DN[wd(d)].slice(0,3)}</small><b>${d.getDate()}</b>${inf.fer||inf.key?`<em class="hl ${inf.fer?'f':'k'}">${esc(inf.fer||inf.key)}</em>`:'<em class="hl" style="visibility:hidden">.</em>'}<span class="pin">${'<i></i>'.repeat(Math.min(pins,3))}</span></button>`}).join('');
@@ -332,7 +333,7 @@ function fPlant(p,dead,sz=150){const a=dead?'#b8a99a':'color-mix(in srgb,var(--a
 function fmMs(ms){const t=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(t/60),x=t%60;return m+':'+String(x).padStart(2,'0')}
 function fEnd(ok,why){const f=st.focus;if(!f)return;st.flog=st.flog||[];st.flog.push({at:f.s,d:f.d,ok,t:f.t||''});st.focus=null;save();clearInterval(fTick);fTick=null;
  if(ok){try{chime()}catch(e){}toast('Ta plante a poussé 🌳 '+f.d+' min de concentration')}else if(why)toast(why);focusUI();try{pushSoon()}catch(e){}}
-function focusUI(){const el=$('focus');if(!el)return;const f=st.focus,now=Date.now(),L=st.flog||[],tk=dkey(new Date()),mw=mon(new Date()).getTime();
+function focusUI(){const el=$('focusZ');if(!el)return;const f=st.focus,now=Date.now(),L=st.flog||[],tk=dkey(new Date()),mw=mon(new Date()).getTime();
  const today=L.filter(x=>dkey(new Date(x.at))===tk),okMin=a=>a.filter(x=>x.ok).reduce((s,x)=>s+x.d,0),wk=L.filter(x=>x.at>=mw);
  const hm=m=>m>=60?Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):''):m+' min';
  $('fTot').textContent=okMin(wk)?'Semaine '+hm(okMin(wk)):'';
@@ -878,7 +879,12 @@ $('filePh').onchange=async e=>{for(const f of [...e.target.files].slice(0,6)){if
 
 /* saisie rapide */
 const strip=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-function parseQuick(txt){let t=' '+strip(txt)+' ';const now=new Date();let date=null,s=null,e=null,rep=null,c=null;
+function normQ(x){return String(x||'').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/[\u2018\u2019\u2032]/g,"'").replace(/\u00a0/g,' ')
+ .replace(/(\d{1,2})\s*(am|pm)\b/gi,(m,h,a)=>((+h%12)+(a.toLowerCase()==='pm'?12:0))+'h')
+ .replace(/(\d{1,2})\s+h(?=[\s\d-]|$)/gi,'$1h').replace(/(\d{1,2}h)(\d{1,2}h)/gi,'$1-$2').replace(/(\d{1,2})\s*h\s*(\d{2})\b/gi,'$1h$2')
+ .replace(/(\d{1,2}h\d{0,2})\s*(?:\/|-|–)\s*(\d{1,2})/gi,'$1-$2').replace(/(\d{1,2}h\d{0,2})(?=\d{1,2}h)/gi,'$1-')
+ .replace(/jusqu\s*'?\s*(?:a|à)/gi,'à').replace(/\s+/g,' ')}
+function parseQuick(txt){txt=normQ(txt);let t=' '+strip(txt)+' ';const now=new Date();let date=null,s=null,e=null,rep=null,c=null;
  const cut=re=>{const m=t.match(re);if(m)t=t.replace(m[0],' ');return m};
  /* répétition */
  let m=cut(/\s(chaque semaine|toutes les semaines)\s/);if(m)rep={f:'w',i:1,days:[]};
@@ -888,7 +894,7 @@ function parseQuick(txt){let t=' '+strip(txt)+' ';const now=new Date();let date=
  if(!date){m=cut(/\s(\d{1,2})\/(\d{1,2})\s/);if(m){date=new Date(now.getFullYear(),+m[2]-1,+m[1]);if(date<addD(now,-1))date.setFullYear(date.getFullYear()+1)}}
  /* heures */
  const tm=x=>{const r=x.match(/(\d{1,2})(?:[h:](\d{2})?)?/);return(+r[1])*60+(+(r[2]||0))};
- m=cut(/\s(?:de\s)?(\d{1,2}(?:[h:]\d{0,2})?)(?:\s*(?:-|a|à|jusqu'?a|>)\s*|\s+)(\d{1,2}(?:[h:]\d{0,2})?)\s/);
+ m=cut(/\s(?:de\s|a\s|à\s)?(\d{1,2}(?:[h:]\d{0,2})?)(?:\s*(?:-|a|à|jusqu'?a|>)\s*|\s+)(\d{1,2}(?:[h:]\d{0,2})?)\s/);
  if(m&&/[h:]/.test(m[2])){s=tm(m[1]);e=tm(m[2]);if(e===0)e=1440;else if(e<=s)e=s+e}else{if(m)t=' '+m[0]+t;m=cut(/\s(?:a\s)?(\d{1,2}[h:]\d{0,2})\s/);if(m){s=tm(m[1]);e=s+60}}
  m=cut(/\s(\d+)\s*(h|min)\s/);if(m&&s!=null)e=s+(m[2]==='h'?+m[1]*60:+m[1]);
  /* date */
