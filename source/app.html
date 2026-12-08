@@ -499,6 +499,16 @@ html,body{overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:10
  .wev span{display:flex;flex-direction:column;gap:0.1333rem;min-width:0}.wev b{font-size:1rem;font-weight:800;line-height:1.25}.wev small{font-size:0.8667rem;font-weight:600;color:var(--mut);line-height:1.3}
  .wnone{margin:0;padding:0.4rem 0.4rem 0.2667rem;font-size:0.8667rem;font-weight:600;color:var(--mut)}
 }
+.crop{position:fixed;inset:0;z-index:100001;background:#140f18cc;backdrop-filter:blur(6px);display:grid;place-items:center;padding:1.3333rem;touch-action:none}
+.crbox{background:var(--sheet,#fff);border-radius:1.8667rem;padding:1.4667rem 1.2rem 1.2rem;width:min(24rem,100%);text-align:center;box-shadow:0 30px 80px -30px #0008}
+.crbox h3{margin:0 0 0.2667rem;font-size:1.2rem}.crbox p{margin:0 0 0.9333rem;color:var(--mut);font-weight:600;font-size:0.8667rem;line-height:1.4}
+.crf{position:relative;width:min(18.6667rem,70vw);aspect-ratio:1;margin:0 auto;border-radius:1.2rem;overflow:hidden;background:#000;touch-action:none;cursor:grab}
+.crf img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.crf i{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px #0007;pointer-events:none;outline:2px solid #fffa;outline-offset:-2px}
+.crbox input[type=range]{width:min(18.6667rem,70vw);margin:1.0667rem auto 0.4rem;display:block;accent-color:var(--acc)}
+.cra{display:flex;gap:0.6667rem;justify-content:center;margin-top:0.6667rem}.cra .btn{flex:1}
+.updb{position:fixed;left:50%;bottom:max(1.0667rem,env(safe-area-inset-bottom));transform:translate(-50%,8rem);z-index:9000;border:0;border-radius:1.2rem;background:var(--acc);color:var(--onacc,#fff);padding:0.8rem 1.2rem;font:inherit;display:flex;flex-direction:column;align-items:center;gap:0.1333rem;box-shadow:0 14px 40px -14px #0007;transition:transform .45s cubic-bezier(.2,1.3,.4,1);cursor:pointer}
+.updb.show{transform:translate(-50%,0)}.updb b{font-size:0.9667rem}.updb span{font-size:0.8rem;font-weight:700;opacity:.9}
 .catrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:0.5333rem;align-items:center;margin-bottom:0.5333rem}
 .sw{display:flex;align-items:center;gap:0.4rem;font-size:0.8667rem;font-weight:700;color:var(--mut);white-space:nowrap}
 .elinks{display:grid;gap:0.4rem;margin-bottom:0.5333rem}
@@ -889,7 +899,7 @@ function cal(){if(st.view==='month')return monthCal();if(st.view==='year')return
  let h='<div></div>'+ds.map(d=>{const k=dkey(d),pins=st.posts.filter(p=>p.due===k&&!p.done).length;const inf=dayInfo(k);return `<button class="dh${k===tk?' today':''}${inf.fer?' fer':''}" data-k="${k}" title="${esc([inf.fer,inf.key].filter(Boolean).join(' · '))}"><small>${DN[wd(d)].slice(0,3)}</small><b>${d.getDate()}</b>${inf.fer||inf.key?`<em class="hl ${inf.fer?'f':'k'}">${esc(inf.fer||inf.key)}</em>`:'<em class="hl" style="visibility:hidden">.</em>'}<span class="pin">${'<i></i>'.repeat(Math.min(pins,3))}</span></button>`}).join('');
  h+='<div class="hours">'+Array.from({length:END-START+1},(_,i)=>`<div style="top:${i*H}px">${(START+i)%24}h</div>`).join('')+'</div>';
  h+=ds.map(d=>`<div class="col${dkey(d)===tk?' today':''}${dayInfo(dkey(d)).fer?' fer':''}" data-k="${dkey(d)}" style="height:${(END-START)*H}px"></div>`).join('');
- g.innerHTML=h;$('cal').replaceChildren(g);if(MOB()&&st.view==='day')$('cal').insertAdjacentHTML('afterbegin',dayStrip());
+ g.innerHTML=h;$('cal').replaceChildren(g);if(MOB()&&st.view==='day'){$('cal').insertAdjacentHTML('afterbegin',dayStrip());const dk=dkey(anchor);if(window._lastDay!==dk){window._lastDay=dk;requestAnimationFrame(()=>{const t=g.querySelector('.now')||g.querySelector('.ev');if(t){const y=t.getBoundingClientRect().top+scrollY-innerHeight*0.35;if(Math.abs(y-scrollY)>40)scrollTo({top:Math.max(0,y),behavior:'smooth'})}})}}
  ds.forEach(d=>{const k=dkey(d),col=g.querySelector(`.col[data-k="${k}"]`),list=occ(k);
   if(st.ui.sleepCal!==false){const k=dkey(d),w=wakeOf(d),b=bedOf(d),o=(st.sl||{})[k]||{};if(w>START*60){const z=document.createElement('div');z.className='night'+(o.w!=null?' moved':'');z.style.top='0';z.style.height=(w-START*60)/60*H+'px';z.innerHTML='<span data-sl="'+dkey(addD(d,-1))+'">Réveil '+fm(w)+'</span><i class="hd" data-sk="'+k+'" data-sw="w"></i>';col.appendChild(z)}
    if(b<END*60){const z=document.createElement('div');z.className='night bot'+(o.b!=null?' moved':'');z.style.top=(b-START*60)/60*H+'px';z.style.height=(END*60-b)/60*H+'px';z.innerHTML='<i class="hd" data-sk="'+k+'" data-sw="b"></i><span data-sl="'+k+'">Coucher '+fm(b)+'</span>';col.appendChild(z)}}
@@ -1400,8 +1410,24 @@ $('posts').addEventListener('focusout',e=>{const t=e.target.closest('.txt');if(!
 $('posts').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.txt')){e.preventDefault();e.target.blur()}});
 
 /* photos */
+/* recadrage carré de la photo de profil, comme sur les réseaux */
+function cropSquare(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+ const ov=document.createElement('div');ov.className='crop';ov.innerHTML=`<div class="crbox"><h3>Recadre ta photo</h3><p>Glisse pour placer, pince ou utilise le curseur pour zoomer.</p><div class="crf"><img alt=""><i></i></div><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><div class="cra"><button class="btn" data-x="no">Annuler</button><button class="btn pri" data-x="ok">Valider</button></div></div>`;
+ document.body.appendChild(ov);const fr=ov.querySelector('.crf'),pic=ov.querySelector('img'),rg=ov.querySelector('input');pic.src=r.result;
+ const F=()=>fr.clientWidth,base=()=>F()/Math.min(im.width,im.height);let z=1,x=0,y=0;
+ const clamp=()=>{const sc=base()*z,w=im.width*sc,h=im.height*sc,f=F();x=Math.min(0,Math.max(f-w,x));y=Math.min(0,Math.max(f-h,y))};
+ const draw=()=>{clamp();const sc=base()*z;pic.style.width=im.width*sc+'px';pic.style.height=im.height*sc+'px';pic.style.transform=`translate(${x}px,${y}px)`};
+ const zoomTo=(nz,cx,cy)=>{const f=F();cx=cx??f/2;cy=cy??f/2;const o=base()*z,n=base()*nz;x=cx-(cx-x)*n/o;y=cy-(cy-y)*n/o;z=nz;rg.value=z;draw()};
+ requestAnimationFrame(()=>{const sc=base();x=(F()-im.width*sc)/2;y=(F()-im.height*sc)/2;draw()});
+ const P=new Map();let d0=0,z0=1;
+ fr.addEventListener('pointerdown',e=>{fr.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const[a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);z0=z}});
+ fr.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId);if(P.size===1){x+=e.clientX-p[0];y+=e.clientY-p[1];P.set(e.pointerId,[e.clientX,e.clientY]);draw()}else{P.set(e.pointerId,[e.clientX,e.clientY]);const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),rc=fr.getBoundingClientRect();zoomTo(Math.min(4,Math.max(1,z0*d/d0)),(a[0]+b[0])/2-rc.left,(a[1]+b[1])/2-rc.top)}});
+ const up=e=>P.delete(e.pointerId);fr.addEventListener('pointerup',up);fr.addEventListener('pointercancel',up);
+ fr.addEventListener('wheel',e=>{e.preventDefault();const rc=fr.getBoundingClientRect();zoomTo(Math.min(4,Math.max(1,z*(e.deltaY<0?1.08:1/1.08))),e.clientX-rc.left,e.clientY-rc.top)},{passive:false});
+ rg.oninput=()=>zoomTo(+rg.value);
+ ov.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='ok'){const sc=base()*z,c=document.createElement('canvas');c.width=c.height=320;c.getContext('2d').drawImage(im,-x/sc,-y/sc,F()/sc,F()/sc,0,0,320,320);ov.remove();res(c.toDataURL('image/jpeg',.86))}else{ov.remove();res(null)}}};im.src=r.result};r.readAsDataURL(file)})}
 function shrink(file,max){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
-$('fileAv').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{st.avatar=await shrink(f,240);save();header();if(window.onbRedraw)onbRedraw();else if($('dlg').classList.contains('open'))profile()}catch(x){toast('Image illisible')}e.target.value=''};
+$('fileAv').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const cr=await cropSquare(f);e.target.value='';if(!cr)return;st.avatar=cr;save();header();if(window.onbRedraw)onbRedraw();else if($('dlg').classList.contains('open'))profile()}catch(x){toast('Image illisible')}e.target.value=''};
 $('photos').addEventListener('click',e=>{if(e.target.closest('#addPh'))return $('filePh').click();const f=e.target.closest('figure');if(!f)return;const p=st.photos.find(x=>x.id===f.dataset.ph);
  sheet(`<div class="lb"><img alt="" src="${p.src}"></div><div class="acts"><button class="btn danger l" id="phDel">Supprimer</button><button class="btn pri" id="phOk">Fermer</button></div>`,sh=>{sh.querySelector('#phOk').onclick=close;sh.querySelector('#phDel').onclick=()=>{st.photos=st.photos.filter(x=>x!==p);save();close();space()}})});
 $('filePh').onchange=async e=>{for(const f of [...e.target.files].slice(0,6)){if(st.photos.length>=12){toast('12 photos au maximum');break}try{st.photos.push({id:uid(),src:await shrink(f,560)})}catch(x){}}save();space();e.target.value=''};
@@ -1843,7 +1869,10 @@ render();wDraw();
  setTimeout(()=>{sp.classList.add('out');document.querySelector('.app').classList.add('enter');setTimeout(()=>sp.remove(),700)},quick?0:1650)}
 const T0=(!st.ui.motion?300:2100);
 setTimeout(()=>READY.then(()=>{if(!st.onboarded)onboarding();else if(!st.tut)agendaTour();else setTimeout(notifInvite,1200)}),T0);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof tick==='function'){tick();pushSoon()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof tick==='function'){tick();pushSoon();checkUpd()}});
+/* nouvelle version en ligne : petit bandeau pour recharger */
+let updShown=false;async function checkUpd(){if(!window.PLUME_APPV||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.PLUME_APPV){updShown=true;const b=document.createElement('button');b.className='updb';b.innerHTML='<b>Nouvelle version de Plume</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
+setTimeout(checkUpd,8000);setInterval(checkUpd,10*60000);
 READY.then(()=>setTimeout(()=>{if(PUSH&&notifOK())pushSync(false)},2500));
 /* iPhone : le son ne joue qu'après un premier toucher */
 addEventListener('pointerdown',function un(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const b=AC.createBuffer(1,1,22050),n=AC.createBufferSource();n.buffer=b;n.connect(AC.destination);n.start(0)}catch(e){}removeEventListener('pointerdown',un)},{once:true});

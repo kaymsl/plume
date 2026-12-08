@@ -231,7 +231,7 @@ function cal(){if(st.view==='month')return monthCal();if(st.view==='year')return
  let h='<div></div>'+ds.map(d=>{const k=dkey(d),pins=st.posts.filter(p=>p.due===k&&!p.done).length;const inf=dayInfo(k);return `<button class="dh${k===tk?' today':''}${inf.fer?' fer':''}" data-k="${k}" title="${esc([inf.fer,inf.key].filter(Boolean).join(' · '))}"><small>${DN[wd(d)].slice(0,3)}</small><b>${d.getDate()}</b>${inf.fer||inf.key?`<em class="hl ${inf.fer?'f':'k'}">${esc(inf.fer||inf.key)}</em>`:'<em class="hl" style="visibility:hidden">.</em>'}<span class="pin">${'<i></i>'.repeat(Math.min(pins,3))}</span></button>`}).join('');
  h+='<div class="hours">'+Array.from({length:END-START+1},(_,i)=>`<div style="top:${i*H}px">${(START+i)%24}h</div>`).join('')+'</div>';
  h+=ds.map(d=>`<div class="col${dkey(d)===tk?' today':''}${dayInfo(dkey(d)).fer?' fer':''}" data-k="${dkey(d)}" style="height:${(END-START)*H}px"></div>`).join('');
- g.innerHTML=h;$('cal').replaceChildren(g);if(MOB()&&st.view==='day')$('cal').insertAdjacentHTML('afterbegin',dayStrip());
+ g.innerHTML=h;$('cal').replaceChildren(g);if(MOB()&&st.view==='day'){$('cal').insertAdjacentHTML('afterbegin',dayStrip());const dk=dkey(anchor);if(window._lastDay!==dk){window._lastDay=dk;requestAnimationFrame(()=>{const t=g.querySelector('.now')||g.querySelector('.ev');if(t){const y=t.getBoundingClientRect().top+scrollY-innerHeight*0.35;if(Math.abs(y-scrollY)>40)scrollTo({top:Math.max(0,y),behavior:'smooth'})}})}}
  ds.forEach(d=>{const k=dkey(d),col=g.querySelector(`.col[data-k="${k}"]`),list=occ(k);
   if(st.ui.sleepCal!==false){const k=dkey(d),w=wakeOf(d),b=bedOf(d),o=(st.sl||{})[k]||{};if(w>START*60){const z=document.createElement('div');z.className='night'+(o.w!=null?' moved':'');z.style.top='0';z.style.height=(w-START*60)/60*H+'px';z.innerHTML='<span data-sl="'+dkey(addD(d,-1))+'">Réveil '+fm(w)+'</span><i class="hd" data-sk="'+k+'" data-sw="w"></i>';col.appendChild(z)}
    if(b<END*60){const z=document.createElement('div');z.className='night bot'+(o.b!=null?' moved':'');z.style.top=(b-START*60)/60*H+'px';z.style.height=(END*60-b)/60*H+'px';z.innerHTML='<i class="hd" data-sk="'+k+'" data-sw="b"></i><span data-sl="'+k+'">Coucher '+fm(b)+'</span>';col.appendChild(z)}}
@@ -742,8 +742,24 @@ $('posts').addEventListener('focusout',e=>{const t=e.target.closest('.txt');if(!
 $('posts').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.txt')){e.preventDefault();e.target.blur()}});
 
 /* photos */
+/* recadrage carré de la photo de profil, comme sur les réseaux */
+function cropSquare(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+ const ov=document.createElement('div');ov.className='crop';ov.innerHTML=`<div class="crbox"><h3>Recadre ta photo</h3><p>Glisse pour placer, pince ou utilise le curseur pour zoomer.</p><div class="crf"><img alt=""><i></i></div><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><div class="cra"><button class="btn" data-x="no">Annuler</button><button class="btn pri" data-x="ok">Valider</button></div></div>`;
+ document.body.appendChild(ov);const fr=ov.querySelector('.crf'),pic=ov.querySelector('img'),rg=ov.querySelector('input');pic.src=r.result;
+ const F=()=>fr.clientWidth,base=()=>F()/Math.min(im.width,im.height);let z=1,x=0,y=0;
+ const clamp=()=>{const sc=base()*z,w=im.width*sc,h=im.height*sc,f=F();x=Math.min(0,Math.max(f-w,x));y=Math.min(0,Math.max(f-h,y))};
+ const draw=()=>{clamp();const sc=base()*z;pic.style.width=im.width*sc+'px';pic.style.height=im.height*sc+'px';pic.style.transform=`translate(${x}px,${y}px)`};
+ const zoomTo=(nz,cx,cy)=>{const f=F();cx=cx??f/2;cy=cy??f/2;const o=base()*z,n=base()*nz;x=cx-(cx-x)*n/o;y=cy-(cy-y)*n/o;z=nz;rg.value=z;draw()};
+ requestAnimationFrame(()=>{const sc=base();x=(F()-im.width*sc)/2;y=(F()-im.height*sc)/2;draw()});
+ const P=new Map();let d0=0,z0=1;
+ fr.addEventListener('pointerdown',e=>{fr.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const[a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);z0=z}});
+ fr.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId);if(P.size===1){x+=e.clientX-p[0];y+=e.clientY-p[1];P.set(e.pointerId,[e.clientX,e.clientY]);draw()}else{P.set(e.pointerId,[e.clientX,e.clientY]);const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),rc=fr.getBoundingClientRect();zoomTo(Math.min(4,Math.max(1,z0*d/d0)),(a[0]+b[0])/2-rc.left,(a[1]+b[1])/2-rc.top)}});
+ const up=e=>P.delete(e.pointerId);fr.addEventListener('pointerup',up);fr.addEventListener('pointercancel',up);
+ fr.addEventListener('wheel',e=>{e.preventDefault();const rc=fr.getBoundingClientRect();zoomTo(Math.min(4,Math.max(1,z*(e.deltaY<0?1.08:1/1.08))),e.clientX-rc.left,e.clientY-rc.top)},{passive:false});
+ rg.oninput=()=>zoomTo(+rg.value);
+ ov.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='ok'){const sc=base()*z,c=document.createElement('canvas');c.width=c.height=320;c.getContext('2d').drawImage(im,-x/sc,-y/sc,F()/sc,F()/sc,0,0,320,320);ov.remove();res(c.toDataURL('image/jpeg',.86))}else{ov.remove();res(null)}}};im.src=r.result};r.readAsDataURL(file)})}
 function shrink(file,max){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
-$('fileAv').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{st.avatar=await shrink(f,240);save();header();if(window.onbRedraw)onbRedraw();else if($('dlg').classList.contains('open'))profile()}catch(x){toast('Image illisible')}e.target.value=''};
+$('fileAv').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const cr=await cropSquare(f);e.target.value='';if(!cr)return;st.avatar=cr;save();header();if(window.onbRedraw)onbRedraw();else if($('dlg').classList.contains('open'))profile()}catch(x){toast('Image illisible')}e.target.value=''};
 $('photos').addEventListener('click',e=>{if(e.target.closest('#addPh'))return $('filePh').click();const f=e.target.closest('figure');if(!f)return;const p=st.photos.find(x=>x.id===f.dataset.ph);
  sheet(`<div class="lb"><img alt="" src="${p.src}"></div><div class="acts"><button class="btn danger l" id="phDel">Supprimer</button><button class="btn pri" id="phOk">Fermer</button></div>`,sh=>{sh.querySelector('#phOk').onclick=close;sh.querySelector('#phDel').onclick=()=>{st.photos=st.photos.filter(x=>x!==p);save();close();space()}})});
 $('filePh').onchange=async e=>{for(const f of [...e.target.files].slice(0,6)){if(st.photos.length>=12){toast('12 photos au maximum');break}try{st.photos.push({id:uid(),src:await shrink(f,560)})}catch(x){}}save();space();e.target.value=''};
@@ -1185,7 +1201,10 @@ render();wDraw();
  setTimeout(()=>{sp.classList.add('out');document.querySelector('.app').classList.add('enter');setTimeout(()=>sp.remove(),700)},quick?0:1650)}
 const T0=(!st.ui.motion?300:2100);
 setTimeout(()=>READY.then(()=>{if(!st.onboarded)onboarding();else if(!st.tut)agendaTour();else setTimeout(notifInvite,1200)}),T0);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof tick==='function'){tick();pushSoon()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof tick==='function'){tick();pushSoon();checkUpd()}});
+/* nouvelle version en ligne : petit bandeau pour recharger */
+let updShown=false;async function checkUpd(){if(!window.PLUME_APPV||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.PLUME_APPV){updShown=true;const b=document.createElement('button');b.className='updb';b.innerHTML='<b>Nouvelle version de Plume</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
+setTimeout(checkUpd,8000);setInterval(checkUpd,10*60000);
 READY.then(()=>setTimeout(()=>{if(PUSH&&notifOK())pushSync(false)},2500));
 /* iPhone : le son ne joue qu'après un premier toucher */
 addEventListener('pointerdown',function un(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const b=AC.createBuffer(1,1,22050),n=AC.createBufferSource();n.buffer=b;n.connect(AC.destination);n.start(0)}catch(e){}removeEventListener('pointerdown',un)},{once:true});

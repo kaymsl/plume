@@ -20,6 +20,7 @@ def _v(f):
 html=html.replace('window.PLUME_PUSH={','window.PLUME_APPV="'+hashlib.sha1(code.encode()).hexdigest()[:8]+'";window.PLUME_PUSH={',1)
 html=html.replace('href="login.css"','href="login.css?v='+_v('login.css')+'"').replace('src="boot.js"','src="boot.js?v='+_v('boot.js')+'"').replace('src="app.js"','src="app.js?v='+hashlib.sha1(code.encode()).hexdigest()[:8]+'"')
 open(OUT+'/index.html','w').write(html)
+open(OUT+'/version.json','w').write(json.dumps({'v':hashlib.sha1(code.encode()).hexdigest()[:8]}))
 open(OUT+'/app.js','w').write(code)
 for f in ['boot.js','sw.js','manifest.webmanifest','login.css','firestore.rules','LISEZMOI.md','copier.html','firebase-config.js','.nojekyll']:
     src='/home/claude/semaine/web/'+f
