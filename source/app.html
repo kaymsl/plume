@@ -798,7 +798,7 @@ const mapUrl=a=>{const q=encodeURIComponent(a);return /Mac|iPhone|iPad|iPod/.tes
 const ZOOMS=[[1,'Standard'],[1.15,'Grand'],[1.3,'Très grand']];
 function zoomBtn(){const b=$('zoomB');if(!b)return;const i=ZOOMS.findIndex(z=>z[0]===st.ui.fs);b.dataset.z=i;b.hidden=st.view==='month'||st.view==='year';b.title='Zoom du calendrier '+(ZOOMS[i]||ZOOMS[0])[1].toLowerCase()+', touche pour changer (Ctrl ou ⌘ + Alt + plus ou moins)'}
 function setZoom(d,abs){const i=Math.max(0,ZOOMS.findIndex(z=>z[0]===st.ui.fs));const j=abs!=null?abs:Math.max(0,Math.min(ZOOMS.length-1,i+d));st.ui.fs=ZOOMS[j][0];save();render();toast('Calendrier en zoom '+ZOOMS[j][1].toLowerCase())}
-const MOODS=[['','Neutre','🤍',''],['calme','Sereine','🌿','#5f9e86'],['joie','Joyeuse','☀️','#e0a43a'],['tendre','Tendre','🌸','#e07a9c'],['energie','Pleine d’énergie','⚡','#ee7b4f'],['reve','Rêveuse','🌙','#8a7ad8'],['focus','Concentrée','🎯','#4a86d0'],['fatigue','Fatiguée','☁️','#8f98a6'],['melancolie','Mélancolique','🌧️','#6b7fa8'],['fiere','Fière','✨','#b05fb0'],['amour','Amoureuse','💗','#d9506e'],['zen','Apaisée','🍵','#8aa05a']];
+const MOODS=[['','Neutre','🤍',''],['calme','Sereine','🌿','#5f9e86'],['joie','Joyeuse','☀️','#e0a43a'],['tendre','Tendre','🌸','#e07a9c'],['energie','Pleine d’énergie','⚡','#ee7b4f'],['reve','Rêveuse','🌙','#8a7ad8'],['focus','Concentrée','🎯','#4a86d0'],['fatigue','Fatiguée','🌙','#2f4275'],['melancolie','Mélancolique','🌧️','#9fb6d8'],['fiere','Fière','✨','#b05fb0'],['amour','Amoureuse','💗','#d9506e'],['zen','Apaisée','🍵','#8aa05a']];
 const moodOf=()=>MOODS.find(m=>m[0]===st.mood&&m[0]);
 const baseAcc=()=>{const m=moodOf();return m?m[3]:(st.accent||'')};
 const ACCS=[['#e2557a','Framboise'],['#ff7eb6','Rose'],['#7b6cf6','Lilas'],['#4fae8b','Sauge'],['#f08a4b','Pêche'],['#4a9be8','Ciel'],['#2b2232','Encre']];
@@ -810,7 +810,11 @@ function rgbHsl([r,g,b]){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min
 function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return'#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
 const lum=hex=>{const c=hexRgb(hex).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const AMB={fatigue:{'--acc':'#a9bcff','--onacc':'#0e1530','--bg':'#0e1530','--card':'#16204a','--soft':'#1d2958','--line':'#25336a','--hov':'#2a3a76','--seg':'#1d2958','--segon':'#2f4080','--sheet':'#16204a','--top':'#0e1530cc','--today':'#1a2554','--dash':'#33448a','--nextbg':'linear-gradient(135deg,#1c2a66,#2a2560)','--nextink':'#cdd7ff','--ink':'#eef1ff','--mut':'#97a3d1','--glass':'#ffffff12'},
+ melancolie:{'--acc':'#5f7ba6','--onacc':'#ffffff','--bg':'#edf2f9','--card':'#fafcff','--soft':'#e3eaf4','--line':'#d4deec','--hov':'#dbe4f1','--seg':'#e0e8f3','--segon':'#ffffff','--sheet':'#fafcff','--top':'#edf2f9cc','--today':'#f3f7fc','--dash':'#c2d0e4','--nextbg':'linear-gradient(135deg,#dde7f5,#e5e5f4)','--nextink':'#4a5d7e','--ink':'#2c3546','--mut':'#7684a0','--glass':'#ffffff80'}};
 function smartTheme(dark){const r=document.documentElement,base=baseAcc();
+ ['--ink','--mut'].forEach(k=>r.style.removeProperty(k));
+ if(AMB[st.mood]){const A=AMB[st.mood];for(const k in A)r.style.setProperty(k,A[k]);moodBtn();return}
  if(!base){/* neutre : doux, chaud, calé sur clair ou sombre */
   const N=dark?{'--acc':'#ddd5cf','--onacc':'#1a181c','--bg':'#141316','--card':'#1c1b1e','--soft':'#252327','--line':'#2c2a2e','--hov':'#302e33','--seg':'#252327','--segon':'#37343a','--sheet':'#1c1b1e','--top':'#141316cc','--today':'#232126','--dash':'#3a373d','--nextbg':'linear-gradient(135deg,#2b282b,#25252c)','--nextink':'#cdc6cb'}
    :{'--acc':'#5b5361','--onacc':'#ffffff','--bg':'#f7f5f3','--card':'#ffffff','--soft':'#f1eeeb','--line':'#e9e4df','--hov':'#ebe6e2','--seg':'#eeeae6','--segon':'#ffffff','--sheet':'#ffffff','--top':'#f7f5f3cc','--today':'#fbfaf8','--dash':'#ddd6d0','--nextbg':'linear-gradient(135deg,#f0ece8,#eae8ee)','--nextink':'#5c5560'};
@@ -835,7 +839,7 @@ function moodDlg(){
   sh.querySelector('#mdL').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;st.mood=b.dataset.m;if(!st.mood)st.accent='';save();const m=moodOf();toast(m?'Humeur '+m[1].toLowerCase()+' '+m[2]:'Retour au neutre');sh.querySelectorAll('#mdL button').forEach(y=>y.classList.toggle('on',y===b));applyTheme()};
   sh.querySelector('#mdOk').onclick=()=>{render();close()}})}
 function applyTheme(){const r=document.documentElement,t=st.theme||'auto',vt=r.getAttribute('data-theme');
- const dark=t==='dark'||(t==='auto'&&(vt?vt==='dark':mq.matches));r.dataset.mode=dark?'dark':'light';
+ let dark=t==='dark'||(t==='auto'&&(vt?vt==='dark':mq.matches));if(st.mood==='fatigue')dark=true;else if(st.mood==='melancolie')dark=false;r.dataset.mode=dark?'dark':'light';
  smartTheme(dark);$('cs').content=dark?'dark':'light'}
 $('moodB').onclick=()=>moodDlg();
 $('qaB').onclick=()=>{const o=document.body.classList.toggle('qa-open');$('qaB').setAttribute('aria-expanded',o);if(o)setTimeout(()=>$('qa').focus(),30);else $('qa').blur()};
