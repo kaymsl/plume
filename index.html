@@ -7,7 +7,7 @@
 <title>Plume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script>window.PLUME_APPV="b8b24692";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
+<script>window.PLUME_APPV="656b8a08";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbf4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141016" media="(prefers-color-scheme: dark)">
@@ -498,7 +498,7 @@ html{overflow-x:clip;overscroll-behavior-x:none;-webkit-text-size-adjust:100%;te
  .dstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0.3333rem;margin:0 0 0.8rem}
  .ds{border:0;background:var(--soft);border-radius:1rem;padding:0.5333rem 0 0.4rem;display:flex;flex-direction:column;align-items:center;gap:0.1333rem;font:inherit;color:var(--ink)}
  .ds small{font-size:0.7333rem;font-weight:800;color:var(--mut);text-transform:capitalize}.ds b{font-size:1.1333rem;font-weight:800}.ds span{display:flex;gap:2px;height:6px}.ds span i{width:6px;height:6px;border-radius:50%}
- .ds.td b{color:var(--acc)}.ds.on{background:var(--acc);color:var(--onacc,#fff)}.ds.on small{color:inherit;opacity:.85}.ds.on span i{box-shadow:0 0 0 1.5px var(--acc),0 0 0 2.5px #fff}
+ .ds.td b{color:var(--acc)}.ds.on{background:var(--acc);color:var(--onacc,#fff)}.ds.on small{color:inherit;opacity:.85}.ds.on.td b{color:inherit}.ds.td:not(.on){box-shadow:inset 0 0 0 2px var(--acc)}.ds.on span i{box-shadow:0 0 0 1.5px var(--acc),0 0 0 2.5px #fff}
  .wl{display:flex;flex-direction:column;gap:0.6667rem}
  .wd{background:var(--soft);border-radius:1.2rem;padding:0.6667rem}.wd.td{box-shadow:0 0 0 2px var(--acc) inset}
  .wdh{border:0;background:none;font:inherit;color:var(--ink);width:100%;display:flex;align-items:baseline;gap:0.5333rem;padding:0.2667rem 0.4rem 0.5333rem;text-align:left}
@@ -519,6 +519,23 @@ html{overflow-x:clip;overscroll-behavior-x:none;-webkit-text-size-adjust:100%;te
 .updb{position:fixed;left:50%;bottom:max(1.0667rem,env(safe-area-inset-bottom));transform:translate(-50%,8rem);z-index:9000;border:0;border-radius:1.2rem;background:var(--acc);color:var(--onacc,#fff);padding:0.8rem 1.2rem;font:inherit;display:flex;flex-direction:column;align-items:center;gap:0.1333rem;box-shadow:0 14px 40px -14px #0007;transition:transform .45s cubic-bezier(.2,1.3,.4,1);cursor:pointer}
 .updb.show{transform:translate(-50%,0)}.updb b{font-size:0.9667rem}.updb span{font-size:0.8rem;font-weight:700;opacity:.9}
 @media (pointer:coarse){body:not(.drawing) .col,body:not(.drawing) .ev{touch-action:pan-y}}
+ .qab{display:none}
+@media (max-width:560px){
+ .qab{display:inline-flex;align-items:center;justify-content:center;gap:0.5333rem;flex:1;min-height:2.9333rem;border-radius:1.0667rem;font-weight:800;background:var(--soft);color:var(--ink)}.qab span{font-size:1.1333rem}
+ body.qa-open .qab{background:var(--acc);color:var(--onacc,#fff)}
+ .qrow .qa{display:none}body.qa-open .qrow{flex-wrap:wrap}body.qa-open .qrow .qa{display:flex;flex-basis:100%;order:3}
+}
+.col .tl{position:absolute;left:0;right:0;height:1px;background:var(--line);pointer-events:none}
+.cg.day.tight .col{background:none}.hours div.sm{opacity:.55;font-size:0.6667rem}
+@media (max-width:560px){
+ .top .clock{display:none}.top>.sp{display:none}.top .hello h1{font-size:1.2667rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"prev wk next" "vc vc vc";align-items:center;gap:0.5333rem}
+ .bar #prev{grid-area:prev}.bar #next{grid-area:next}.bar .wk{grid-area:wk;order:0;width:auto;text-align:center;margin:0;font-size:1.2rem}
+ .bar .vctl{grid-area:vc;margin:0;width:100%}.bar .vctl #view{flex:1;display:flex}.bar .vctl #view button{flex:1;padding:0.4667rem 0.2rem}
+ .bar #fit{display:none}.bar .sp{display:none}
+ .bar #todayB{position:absolute;opacity:0;pointer-events:none}
+ .bar #todayB:not(.isnow){position:static;opacity:1;pointer-events:auto;grid-area:auto;grid-column:1/-1;order:9;min-height:2.2667rem;padding:0.3333rem 0.8rem;font-size:0.8667rem;justify-self:center}
+}
 .catrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:0.5333rem;align-items:center;margin-bottom:0.5333rem}
 .sw{display:flex;align-items:center;gap:0.4rem;font-size:0.8667rem;font-weight:700;color:var(--mut);white-space:nowrap}
 .elinks{display:grid;gap:0.4rem;margin-bottom:0.5333rem}
@@ -640,6 +657,7 @@ body.calm *{animation:none!important;transition:none!important}
     <button class="btn ic" id="fit" aria-label="Ajuster à l’écran"></button></div>
    </div>
    <div class="qrow"><div class="qa"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="text" id="qa" autocomplete="off" placeholder="Ajouter vite, ex. Musée jeudi 10h 18h" data-phs="Ajouter, ex. Sport jeudi 18h" aria-label="Saisie rapide"><kbd>⌘K</kbd><button class="qgo" id="qgo" type="button">Ajouter</button><div class="qp" id="qp"></div></div>
+   <button class="btn qab" id="qaB" aria-expanded="false"><span>✨</span>Ajouter vite</button>
    <button class="btn ic toolsb" id="toolsB" aria-label="Outils" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
    <div class="pal" id="pal"></div></div>
    <div class="cal" id="cal"></div>
