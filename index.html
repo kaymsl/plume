@@ -7,7 +7,7 @@
 <title>Plume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script>window.PLUME_APPV="2a36f8d7";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
+<script>window.PLUME_APPV="f7642358";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbf4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141016" media="(prefers-color-scheme: dark)">
@@ -605,6 +605,17 @@ html.wv-lock,html.wv-lock body{overflow:hidden}
 .fforest{margin-top:1rem;padding-top:0.8rem;border-top:1px solid var(--line);text-align:center}.fforest small{color:var(--mut);font-weight:700}.fforest div{display:flex;flex-wrap:wrap;justify-content:center;gap:0.1333rem;margin-top:0.4rem}
 .icos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0.4rem}@media (max-width:560px){.icos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .icos button{border:0;background:var(--soft);border-radius:1rem;padding:0.5333rem 0.2rem 0.4rem;display:grid;justify-items:center;gap:0.2667rem;font:inherit;color:var(--ink)}.icos button small{font-size:0.7333rem;font-weight:700}.icos button svg{border-radius:0.8rem;box-shadow:0 0.2rem 0.6rem -0.2rem #0003}.icos button.on{box-shadow:inset 0 0 0 2px var(--acc)}
+.ev.eph{background:repeating-linear-gradient(135deg,#f4eef9 0 8px,#ece4f4 8px 16px)!important;border:1.5px dashed #b7a6cc!important;color:#3a3045}
+[data-mode=dark] .ev.eph{background:repeating-linear-gradient(135deg,#2c2636 0 8px,#332c3e 8px 16px)!important;color:#efe9f7}
+.swn.free i{background:repeating-linear-gradient(135deg,#f4eef9 0 4px,#e6dcf0 4px 8px);box-shadow:0 0 0 1.5px #b7a6cc inset;border:0}
+.pal .tb.idle{background:var(--soft);color:var(--mut);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--acc) 45%,transparent)}
+@media (max-width:560px){
+ .pal{flex-wrap:wrap!important;width:100%!important;max-width:100%!important;overflow:visible!important}
+ .pal .cols-w{flex-basis:100%;max-width:100%!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0;padding:0.2667rem 0.1333rem 0.1333rem;gap:0.1333rem;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+ .pal .cols-w::-webkit-scrollbar{display:none}.pal .cols-w.hide{display:none}.pal .cols-w .sep{display:none}
+ .pal .swn{scroll-snap-align:start;padding:0.2667rem 0.3333rem;min-width:3.6rem}.pal .swn span{max-width:4.4rem;font-size:0.6667rem}
+ body.pen-idle .cal .col{cursor:default}
+}
 .catrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:0.5333rem;align-items:center;margin-bottom:0.5333rem}
 .sw{display:flex;align-items:center;gap:0.4rem;font-size:0.8667rem;font-weight:700;color:var(--mut);white-space:nowrap}
 .elinks{display:grid;gap:0.4rem;margin-bottom:0.5333rem}
