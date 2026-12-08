@@ -4,6 +4,7 @@
 // Connexion par code à 8 chiffres reçu par mail : /otp/send puis /otp/verify, qui renvoie
 // un jeton Firebase pour se connecter au compte existant (ou en créer un).
 // Liaison D1 attendue : DB. Secrets (collés par Marion dans Cloudflare) :
+//   GMAIL_USER = plume.note.app@gmail.com (texte) et GMAIL_PASS = mot de passe d'application Gmail (secret) : les codes partent de Gmail.
 //   SA = clé JSON du compte de service Firebase, BREVO_KEY = clé API Brevo, SENDER = adresse d'envoi validée dans Brevo.
 // Les clés de notification (VAPID) et le sel des codes sont créés par le Worker lui même et gardés dans D1.
 
@@ -17,6 +18,8 @@ const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length
 const hmac = async (key, data) => new Uint8Array(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), data));
 
 // Chiffrement aes128gcm du message pour un abonnement (RFC 8291).
+import { connect } from 'cloudflare:sockets';
+
 export async function encrypt(payload, p256dh, authSecret) {
   const ua = unb64u(p256dh), auth = unb64u(authSecret);
   const as = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
@@ -83,7 +86,7 @@ export default {
     const o = req.headers.get('Origin') || '';
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(o) });
     const url = new URL(req.url);
-    if (req.method === 'GET' && url.pathname === '/') { await schema(env); return json(o, { ok: true, service: 'plume', key: (await getVapid(env)).pub, otp: !!(env.SA && env.BREVO_KEY && env.SENDER) }); }
+    if (req.method === 'GET' && url.pathname === '/') { await schema(env); return json(o, { ok: true, service: 'plume', key: (await getVapid(env)).pub, otp: !!(env.SA && ((env.GMAIL_USER && env.GMAIL_PASS) || (env.BREVO_KEY && env.SENDER))), mail: env.GMAIL_USER && env.GMAIL_PASS ? 'gmail' : 'brevo' }); }
     if (req.method !== 'POST' || !ORIGINS.includes(o)) return json(o, { error: 'forbidden' }, 403);
     let d; try { d = await req.json(); } catch (e) { return json(o, { error: 'bad json' }, 400); }
     if (url.pathname === '/otp/send' || url.pathname === '/otp/verify') { await schema(env); return otp(env, o, url.pathname, d); }
@@ -159,9 +162,8 @@ async function otp(env, o, path, d) {
     if (cnt && +cnt.v >= 280) return json(o, { error: 'quota', msg: 'Trop de codes envoyés aujourd’hui. Utilise Google ou réessaie demain.' }, 429);
     if (d.mode === 'login' && !(await fbLookup(env, email))) return json(o, { error: 'nouser', msg: 'Aucun compte avec cette adresse. Touche « Créer un compte ».' }, 404);
     const c = code8();
-    const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': env.BREVO_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ sender: { name: 'Plume', email: env.SENDER }, to: [{ email }], subject: `${c} est ton code Plume`, htmlContent: mailHtml(c), textContent: `Ton code Plume : ${c}\nIl est valable 10 minutes. Si tu n’as rien demandé, ignore ce mail.` }) });
-    if (!r.ok) return json(o, { error: 'send', msg: 'Le mail n’a pas pu partir. Réessaie dans un instant.' }, 502);
+    const sent = await sendMail(env, email, `${c} est ton code Plume`, mailHtml(c), `Ton code Plume : ${c}\nIl est valable 10 minutes. Si tu n’as rien demandé, ignore ce mail.`);
+    if (!sent) return json(o, { error: 'send', msg: 'Le mail n’a pas pu partir. Réessaie dans un instant.' }, 502);
     await env.DB.batch([env.DB.prepare('INSERT OR REPLACE INTO otp (email, h, exp, tries, sent, hour, nhour) VALUES (?, ?, ?, 0, ?, ?, ?)').bind(email, await sha(P + email + c), now + 600000, now, hour, nhour),
       env.DB.prepare("INSERT INTO kv (k, v) VALUES ('mails-' || ?, '1') ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1").bind(day)]);
     return json(o, { ok: true });
@@ -224,4 +226,41 @@ function mailHtml(c) {
 <tr><td align="center" style="padding:18px 32px 0;font-size:13.5px;line-height:1.5;color:#857a88">Il est valable 10 minutes. Colle le dans Plume et c’est tout.<br>Si tu n’as rien demandé, ignore simplement ce mail.</td></tr>
 <tr><td align="center" style="padding:24px 28px 28px;font-size:12px;color:#b3a9b5">Plume, ton agenda doux</td></tr>
 </table></td></tr></table></body></html>`;
+}
+
+/* Envoi des mails : Gmail (mot de passe d'application, SMTP 465) en priorité, Brevo en secours */
+async function sendMail(env, to, subject, html, text) {
+  if (env.GMAIL_USER && env.GMAIL_PASS) { try { await gmailSmtp(env, to, subject, html, text); return true; } catch (e) { console.log('gmail', e && e.message); } }
+  if (env.BREVO_KEY && env.SENDER) {
+    const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': env.BREVO_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ sender: { name: 'Plume', email: env.SENDER }, to: [{ email: to }], subject, htmlContent: html, textContent: text }) });
+    return r.ok;
+  }
+  return false;
+}
+const b64u = s => { const b = new TextEncoder().encode(s); let t = ''; for (const x of b) t += String.fromCharCode(x); return btoa(t); };
+const wrap76 = s => s.replace(/.{1,76}/g, m => m + '\r\n');
+async function gmailSmtp(env, to, subject, html, text) {
+  const sock = connect({ hostname: 'smtp.gmail.com', port: 465 }, { secureTransport: 'on', allowHalfOpen: false });
+  const w = sock.writable.getWriter(), rd = sock.readable.getReader(), dec = new TextDecoder(), enc = new TextEncoder();
+  let buf = '';
+  const reply = async () => {
+    for (;;) {
+      const lines = buf.split('\r\n');
+      for (let i = 0; i < lines.length - 1; i++) if (/^\d{3} /.test(lines[i])) { buf = lines.slice(i + 1).join('\r\n'); return lines[i]; }
+      const { value, done } = await rd.read(); if (done) throw new Error('smtp closed'); buf += dec.decode(value, { stream: true });
+    }
+  };
+  const cmd = async (line, ok) => { if (line != null) await w.write(enc.encode(line + '\r\n')); const r = await reply(); if (!r.startsWith(ok)) throw new Error('smtp ' + r); return r; };
+  const user = env.GMAIL_USER, pass = String(env.GMAIL_PASS).replace(/\s/g, ''), bnd = 'plume' + Date.now().toString(36);
+  try {
+    await cmd(null, '220'); await cmd('EHLO plume.workers.dev', '250');
+    await cmd('AUTH LOGIN', '334'); await cmd(btoa(user), '334'); await cmd(btoa(pass), '235');
+    await cmd(`MAIL FROM:<${user}>`, '250'); await cmd(`RCPT TO:<${to}>`, '250'); await cmd('DATA', '354');
+    const msg = [`From: =?UTF-8?B?${b64u('Plume')}?= <${user}>`, `To: <${to}>`, `Subject: =?UTF-8?B?${b64u(subject)}?=`, `Date: ${new Date().toUTCString()}`,
+      `Message-ID: <${crypto.randomUUID()}@plume-note.web.app>`, 'MIME-Version: 1.0', `Content-Type: multipart/alternative; boundary="${bnd}"`, '',
+      `--${bnd}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64u(text)),
+      `--${bnd}`, 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64u(html)), `--${bnd}--`, '.'].join('\r\n');
+    await cmd(msg, '250'); try { await cmd('QUIT', '221'); } catch (e) {}
+  } finally { try { await sock.close(); } catch (e) {} }
 }
