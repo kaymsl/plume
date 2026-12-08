@@ -4,7 +4,8 @@
 // Connexion par code à 8 chiffres reçu par mail : /otp/send puis /otp/verify, qui renvoie
 // un jeton Firebase pour se connecter au compte existant (ou en créer un).
 // Liaison D1 attendue : DB. Secrets (collés par Marion dans Cloudflare) :
-//   GMAIL_USER = plume.note.app@gmail.com (texte) et GMAIL_PASS = mot de passe d'application Gmail (secret) : les codes partent de Gmail.
+//   GMAIL_ID (texte) et GMAIL_SECRET (secret) = client OAuth du projet Google « Plume Mail ». Ouvrir /gmail/connect une fois
+//   avec plume.note.app@gmail.com : le Worker garde l'accès dans D1 et les codes partent de Gmail (Brevo en secours).
 //   SA = clé JSON du compte de service Firebase, BREVO_KEY = clé API Brevo, SENDER = adresse d'envoi validée dans Brevo.
 // Les clés de notification (VAPID) et le sel des codes sont créés par le Worker lui même et gardés dans D1.
 
@@ -18,8 +19,6 @@ const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length
 const hmac = async (key, data) => new Uint8Array(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), data));
 
 // Chiffrement aes128gcm du message pour un abonnement (RFC 8291).
-import { connect } from 'cloudflare:sockets';
-
 export async function encrypt(payload, p256dh, authSecret) {
   const ua = unb64u(p256dh), auth = unb64u(authSecret);
   const as = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
@@ -86,7 +85,8 @@ export default {
     const o = req.headers.get('Origin') || '';
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(o) });
     const url = new URL(req.url);
-    if (req.method === 'GET' && url.pathname === '/') { await schema(env); return json(o, { ok: true, service: 'plume', key: (await getVapid(env)).pub, otp: !!(env.SA && ((env.GMAIL_USER && env.GMAIL_PASS) || (env.BREVO_KEY && env.SENDER))), mail: env.GMAIL_USER && env.GMAIL_PASS ? 'gmail' : 'brevo' }); }
+    if (req.method === 'GET' && url.pathname === '/') { await schema(env); return json(o, { ok: true, service: 'plume', key: (await getVapid(env)).pub, otp: !!(env.SA && (await gmailReady(env) || (env.BREVO_KEY && env.SENDER))), mail: (await gmailReady(env)) ? 'gmail' : 'brevo'}); }
+    if (req.method === 'GET' && url.pathname.startsWith('/gmail/')) { await schema(env); return gmailRoute(env, url); }
     if (req.method !== 'POST' || !ORIGINS.includes(o)) return json(o, { error: 'forbidden' }, 403);
     let d; try { d = await req.json(); } catch (e) { return json(o, { error: 'bad json' }, 400); }
     if (url.pathname === '/otp/send' || url.pathname === '/otp/verify') { await schema(env); return otp(env, o, url.pathname, d); }
@@ -228,39 +228,61 @@ function mailHtml(c) {
 </table></td></tr></table></body></html>`;
 }
 
-/* Envoi des mails : Gmail (mot de passe d'application, SMTP 465) en priorité, Brevo en secours */
+
+/* Envoi des mails : Gmail (API, compte Plume App) en priorité, Brevo en secours */
+const MAILER = env => (env.GMAIL_USER || 'plume.note.app@gmail.com').toLowerCase();
+const REDIR = 'https://plume.marion-massolin.workers.dev/gmail/callback';
+const kvGet = async (env, k) => { const r = await env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind(k).first(); return r ? r.v : null; };
+const kvSet = (env, k, v) => env.DB.prepare('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)').bind(k, v).run();
+async function gmailReady(env) { return !!(env.GMAIL_ID && env.GMAIL_SECRET && await kvGet(env, 'gmail-rt')); }
+const page = (t, ok) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plume</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f4f2;font:17px system-ui;color:#2b2333;text-align:center"><div style="background:#fff;border-radius:24px;padding:32px 28px;max-width:340px;box-shadow:0 10px 30px #0001"><div style="font-size:42px">${ok ? '🪶' : '⚠️'}</div><p style="line-height:1.5">${t}</p></div>`, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+async function gmailRoute(env, url) {
+  if (!env.GMAIL_ID || !env.GMAIL_SECRET) return page('Ajoute d’abord GMAIL_ID et GMAIL_SECRET dans les variables du Worker.', false);
+  if (url.pathname === '/gmail/connect') {
+    const st = crypto.randomUUID(); await kvSet(env, 'gmail-state', st + '|' + Date.now());
+    const q = new URLSearchParams({ client_id: env.GMAIL_ID, redirect_uri: REDIR, response_type: 'code', access_type: 'offline', prompt: 'consent', login_hint: MAILER(env),
+      scope: 'openid email https://www.googleapis.com/auth/gmail.send', state: st });
+    return Response.redirect('https://accounts.google.com/o/oauth2/v2/auth?' + q, 302);
+  }
+  if (url.pathname === '/gmail/callback') {
+    const saved = (await kvGet(env, 'gmail-state') || '').split('|');
+    if (!url.searchParams.get('code') || url.searchParams.get('state') !== saved[0] || Date.now() - +saved[1] > 600000) return page('Lien expiré. Rouvre la page de connexion Gmail.', false);
+    await kvSet(env, 'gmail-state', 'x');
+    const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ code: url.searchParams.get('code'), client_id: env.GMAIL_ID, client_secret: env.GMAIL_SECRET, redirect_uri: REDIR, grant_type: 'authorization_code' }) });
+    const t = await r.json();
+    if (!t.refresh_token || !t.id_token) return page('Google n’a pas donné l’accès. Réessaie.', false);
+    const em = (JSON.parse(atob(t.id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || '').toLowerCase();
+    if (em !== MAILER(env)) return page('Connecte toi avec ' + MAILER(env) + ', pas avec ' + em + '.', false);
+    await kvSet(env, 'gmail-rt', t.refresh_token); await kvSet(env, 'gmail-at', JSON.stringify({ t: t.access_token, exp: Date.now() + (t.expires_in - 120) * 1000 }));
+    return page('C’est bon, Plume envoie maintenant les codes depuis ' + MAILER(env) + '. Tu peux fermer cette page.', true);
+  }
+  return page('Page inconnue.', false);
+}
+async function gmailToken(env) {
+  const c = JSON.parse(await kvGet(env, 'gmail-at') || '{}'); if (c.t && c.exp > Date.now()) return c.t;
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: env.GMAIL_ID, client_secret: env.GMAIL_SECRET, refresh_token: await kvGet(env, 'gmail-rt'), grant_type: 'refresh_token' }) });
+  const t = await r.json(); if (!t.access_token) throw new Error('gmail token ' + (t.error || r.status));
+  await kvSet(env, 'gmail-at', JSON.stringify({ t: t.access_token, exp: Date.now() + (t.expires_in - 120) * 1000 })); return t.access_token;
+}
+const b64 = s => { const b = new TextEncoder().encode(s); let t = ''; for (const x of b) t += String.fromCharCode(x); return btoa(t); };
 async function sendMail(env, to, subject, html, text) {
-  if (env.GMAIL_USER && env.GMAIL_PASS) { try { await gmailSmtp(env, to, subject, html, text); return true; } catch (e) { console.log('gmail', e && e.message); } }
+  if (await gmailReady(env)) {
+    try {
+      const bnd = 'plume' + Date.now().toString(36), from = MAILER(env);
+      const mime = [`From: =?UTF-8?B?${b64('Plume')}?= <${from}>`, `To: <${to}>`, `Subject: =?UTF-8?B?${b64(subject)}?=`, 'MIME-Version: 1.0', `Content-Type: multipart/alternative; boundary="${bnd}"`, '',
+        `--${bnd}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', b64(text),
+        `--${bnd}`, 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', b64(html), `--${bnd}--`].join('\r\n');
+      const r = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', { method: 'POST', headers: { Authorization: 'Bearer ' + await gmailToken(env), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ raw: b64(mime).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') }) });
+      if (r.ok) return true; console.log('gmail send', r.status, await r.text());
+    } catch (e) { console.log('gmail', e && e.message); }
+  }
   if (env.BREVO_KEY && env.SENDER) {
     const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': env.BREVO_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ sender: { name: 'Plume', email: env.SENDER }, to: [{ email: to }], subject, htmlContent: html, textContent: text }) });
     return r.ok;
   }
   return false;
-}
-const b64u = s => { const b = new TextEncoder().encode(s); let t = ''; for (const x of b) t += String.fromCharCode(x); return btoa(t); };
-const wrap76 = s => s.replace(/.{1,76}/g, m => m + '\r\n');
-async function gmailSmtp(env, to, subject, html, text) {
-  const sock = connect({ hostname: 'smtp.gmail.com', port: 465 }, { secureTransport: 'on', allowHalfOpen: false });
-  const w = sock.writable.getWriter(), rd = sock.readable.getReader(), dec = new TextDecoder(), enc = new TextEncoder();
-  let buf = '';
-  const reply = async () => {
-    for (;;) {
-      const lines = buf.split('\r\n');
-      for (let i = 0; i < lines.length - 1; i++) if (/^\d{3} /.test(lines[i])) { buf = lines.slice(i + 1).join('\r\n'); return lines[i]; }
-      const { value, done } = await rd.read(); if (done) throw new Error('smtp closed'); buf += dec.decode(value, { stream: true });
-    }
-  };
-  const cmd = async (line, ok) => { if (line != null) await w.write(enc.encode(line + '\r\n')); const r = await reply(); if (!r.startsWith(ok)) throw new Error('smtp ' + r); return r; };
-  const user = env.GMAIL_USER, pass = String(env.GMAIL_PASS).replace(/\s/g, ''), bnd = 'plume' + Date.now().toString(36);
-  try {
-    await cmd(null, '220'); await cmd('EHLO plume.workers.dev', '250');
-    await cmd('AUTH LOGIN', '334'); await cmd(btoa(user), '334'); await cmd(btoa(pass), '235');
-    await cmd(`MAIL FROM:<${user}>`, '250'); await cmd(`RCPT TO:<${to}>`, '250'); await cmd('DATA', '354');
-    const msg = [`From: =?UTF-8?B?${b64u('Plume')}?= <${user}>`, `To: <${to}>`, `Subject: =?UTF-8?B?${b64u(subject)}?=`, `Date: ${new Date().toUTCString()}`,
-      `Message-ID: <${crypto.randomUUID()}@plume-note.web.app>`, 'MIME-Version: 1.0', `Content-Type: multipart/alternative; boundary="${bnd}"`, '',
-      `--${bnd}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64u(text)),
-      `--${bnd}`, 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', wrap76(b64u(html)), `--${bnd}--`, '.'].join('\r\n');
-    await cmd(msg, '250'); try { await cmd('QUIT', '221'); } catch (e) {}
-  } finally { try { await sock.close(); } catch (e) {} }
 }
