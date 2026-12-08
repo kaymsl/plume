@@ -80,8 +80,10 @@ const cors = o => ({ 'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : OR
 const json = (o, data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...cors(o) } });
 const okId = s => typeof s === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(s);
 
+let ctxRef = null;
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
+    ctxRef = ctx;
     const o = req.headers.get('Origin') || '';
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(o) });
     const url = new URL(req.url);
@@ -102,7 +104,11 @@ export default {
     if (url.pathname === '/test') {
       if (!row) return json(o, { error: 'unknown device' }, 404);
       const dev = await env.DB.prepare('SELECT sub FROM devices WHERE id = ?').bind(d.id).first();
-      const r = await sendPush(env, JSON.parse(dev.sub), { title: 'Plume', body: 'Les rappels arrivent bien, même app fermée.', tag: 'test' });
+      const go = async () => { const r = await sendPush(env, JSON.parse(dev.sub), { title: 'Plume 🔔', body: 'Ta notification de test est bien arrivée. Les rappels marchent même app fermée.', tag: 'test-' + Date.now() });
+        try { await env.DB.prepare('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)').bind('push-last', JSON.stringify({ at: Date.now(), status: r.status, body: (await r.text()).slice(0, 200) })).run(); } catch (e) {} return r; };
+      const delay = Math.max(0, Math.min(8, +d.delay || 0));
+      if (delay) { ctxRef && ctxRef.waitUntil((async () => { await new Promise(z => setTimeout(z, delay * 1000)); await go(); })()); return json(o, { ok: true, delayed: delay }); }
+      const r = await go();
       return json(o, { ok: r.ok, status: r.status });
     }
     if (url.pathname !== '/sync') return json(o, { error: 'not found' }, 404);
