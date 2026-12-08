@@ -37,11 +37,14 @@ $('gGoogle').onclick = async () => {
   }
 };
 // ---------- code à 8 chiffres par mail ----------
-const API = (window.PLUME_PUSH && window.PLUME_PUSH.url || '').replace(/\/$/, '');
+const API0 = (window.PLUME_PUSH && window.PLUME_PUSH.url || '').replace(/\/$/, '');
+let API = '';
 let mode = 'login', curMail = '', resendT = null;
-if (!API) { $('gSend').textContent = 'Recevoir mon lien'; }
-const HINT = API ? { login: 'Tu reçois un code à 8 chiffres par mail. Pas de mot de passe à retenir.', new: 'Écris ton adresse mail. Tu reçois un code à 8 chiffres pour créer ton compte.' } : { login: 'Tu reçois un lien de connexion par mail. Pas de mot de passe à retenir.', new: 'Écris ton adresse mail. Tu reçois un lien pour créer ton compte.' };
+$('gSend').textContent = 'Recevoir mon lien';
+const HINT = false ? { login: 'Tu reçois un code à 8 chiffres par mail. Pas de mot de passe à retenir.', new: 'Écris ton adresse mail. Tu reçois un code à 8 chiffres pour créer ton compte.' } : { login: 'Tu reçois un lien de connexion par mail. Pas de mot de passe à retenir.', new: 'Écris ton adresse mail. Tu reçois un lien pour créer ton compte.' };
 $('gMsg').textContent = HINT.login;
+const HINT_CODE = { login: 'Tu reçois un code à 8 chiffres par mail. Pas de mot de passe à retenir.', new: 'Écris ton adresse mail. Tu reçois un code à 8 chiffres pour créer ton compte.' };
+if (API0) fetch(API0).then(r => r.json()).then(d => { if (d && d.otp) { API = API0; Object.assign(HINT, HINT_CODE); $('gSend').textContent = 'Recevoir mon code'; if ($('gStep2').hidden) say(HINT[mode]); } }).catch(() => {});
 $('gSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m;
   [...$('gSeg').children].forEach(x => x.classList.toggle('on', x === b)); $('gVerify').textContent = mode === 'new' ? 'Créer mon compte' : 'Me connecter';
   if (!$('gStep2').hidden) return; say(HINT[mode]); };
