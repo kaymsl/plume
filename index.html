@@ -7,7 +7,7 @@
 <title>Plume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script>window.PLUME_APPV="767cb489";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
+<script>window.PLUME_APPV="b8b24692";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbf4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141016" media="(prefers-color-scheme: dark)">
@@ -17,7 +17,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Plume">
-<link rel="stylesheet" href="login.css?v=f7d5cf2f">
+<link rel="stylesheet" href="login.css?v=1e9b6525">
 <style>
 /* VOICE everyday, doux, calme, une app qu'on a envie d'ouvrir chaque matin
    IDEA un agenda papier pastel, post-its collés à côté de la semaine
@@ -478,7 +478,7 @@ main.card{container-type:inline-size;container-name:cal}
 .pal .tb.more{opacity:.55}.pal .tb.more:hover{opacity:1}.pal .tb.more svg{width:18px;height:18px}
 .wipe{text-align:center}.wipe .wico{width:3.7333rem;height:3.7333rem;border-radius:50%;display:grid;place-items:center;margin:0.2667rem auto 0.8rem;background:#c2324f14;color:#c2324f}.wipe .wico svg{width:28px;height:28px}.wipe .hint{margin:0.4rem auto 0;max-width:24rem}.wipe .acts{justify-content:center}
 @media (pointer:coarse){input[type=text],input[type=email],input[type=search],input:not([type]),textarea{font-size:max(16px,1em)!important}}
-html,body{overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
+html{overflow-x:clip;overscroll-behavior-x:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{touch-action:manipulation}
 @media (pointer:coarse){body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}}
 @media (max-width:560px){
  .top{gap:0.5333rem}.top .moodb{min-width:2.2667rem;height:2.2667rem}.top .moodb i{width:1.4667rem;height:1.4667rem}
@@ -518,6 +518,7 @@ html,body{overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:10
 .cra{display:flex;gap:0.6667rem;justify-content:center;margin-top:0.6667rem}.cra .btn{flex:1}
 .updb{position:fixed;left:50%;bottom:max(1.0667rem,env(safe-area-inset-bottom));transform:translate(-50%,8rem);z-index:9000;border:0;border-radius:1.2rem;background:var(--acc);color:var(--onacc,#fff);padding:0.8rem 1.2rem;font:inherit;display:flex;flex-direction:column;align-items:center;gap:0.1333rem;box-shadow:0 14px 40px -14px #0007;transition:transform .45s cubic-bezier(.2,1.3,.4,1);cursor:pointer}
 .updb.show{transform:translate(-50%,0)}.updb b{font-size:0.9667rem}.updb span{font-size:0.8rem;font-weight:700;opacity:.9}
+@media (pointer:coarse){body:not(.drawing) .col,body:not(.drawing) .ev{touch-action:pan-y}}
 .catrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:0.5333rem;align-items:center;margin-bottom:0.5333rem}
 .sw{display:flex;align-items:center;gap:0.4rem;font-size:0.8667rem;font-weight:700;color:var(--mut);white-space:nowrap}
 .elinks{display:grid;gap:0.4rem;margin-bottom:0.5333rem}

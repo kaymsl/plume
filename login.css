@@ -30,5 +30,5 @@
 .gcode input::placeholder{color:#cfc4cc;letter-spacing:.32em}
 .glinks{display:flex;justify-content:space-between;gap:10px;margin-top:2px}.glinks button{border:0;background:none;font:inherit;font-weight:800;font-size:13.5px;color:#e2557a;cursor:pointer;padding:6px 2px}.glinks button:disabled{color:#b8aeb9;cursor:default}
 .ghint{text-align:center;margin-top:16px}
-.gate{touch-action:pan-x pan-y;overscroll-behavior:none;min-height:100dvh;overflow-y:auto}
+.gate{touch-action:manipulation;min-height:100dvh;overflow-y:auto}
 @media (prefers-color-scheme:dark){.gseg{background:#2a2430}.gseg button.on{background:#3a3140;color:#f3eef5}.gstep input{background:#2a2430!important;color:#f3eef5!important}.glab{color:#b9aebd}.gto b{color:#f3eef5}.gcode input::placeholder{color:#5a5060}}
