@@ -73,8 +73,9 @@ function repText(r,date,more){const extra=(more||[]).length;if(!r||!r.f)return e
  else if(r.f==='m')t=(r.i>1?`Tous les ${r.i} mois`:'Chaque mois')+', le '+s.getDate();
  else t='Chaque année, le '+s.getDate()+' '+MN[s.getMonth()];
  if(r.until){const u=pd(r.until);t+=`, jusqu’au ${u.getDate()} ${MN[u.getMonth()]}`}else if(r.count)t+=`, ${r.count} fois`;if(extra)t+=`, et ${extra} date${extra>1?'s':''} en plus`;return t}
-let anchor=(()=>{try{const o=JSON.parse(localStorage.getItem('plume-anchor')||'null');if(o&&Date.now()-o.at<3*3600000)return new Date(o.d)}catch(e){}return new Date()})(),tool='sel',dir=0,SEL=[];
-addEventListener('pagehide',()=>{try{localStorage.setItem('plume-anchor',JSON.stringify({d:anchor.getTime(),at:Date.now()}))}catch(e){}});document.addEventListener('visibilitychange',()=>{if(document.hidden)try{localStorage.setItem('plume-anchor',JSON.stringify({d:anchor.getTime(),at:Date.now()}))}catch(e){}});
+let BOOTV='week';let anchor=(()=>{try{const o=JSON.parse(localStorage.getItem('plume-anchor')||'null');if(o&&Date.now()-o.at<3*3600000){if(o.v)BOOTV=o.v;return new Date(o.d)}}catch(e){}return new Date()})(),tool='sel',dir=0,SEL=[];
+try{if(st&&['day','week','month','year'].includes(BOOTV))st.view=BOOTV}catch(e){}
+addEventListener('pagehide',()=>{try{localStorage.setItem('plume-anchor',JSON.stringify({d:anchor.getTime(),v:st.view,at:Date.now()}))}catch(e){}});document.addEventListener('visibilitychange',()=>{if(document.hidden)try{localStorage.setItem('plume-anchor',JSON.stringify({d:anchor.getTime(),v:st.view,at:Date.now()}))}catch(e){}});
 const icPin='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
 const placeOf=e=>((e&&e.loc)||(cat(e&&e.c)||{}).place||'').trim();
 const mapUrl=a=>{const q=encodeURIComponent(a);return /Mac|iPhone|iPad|iPod/.test(navigator.userAgent)?'https://maps.apple.com/?daddr='+q:'https://www.google.com/maps/dir/?api=1&destination='+q};
@@ -161,7 +162,7 @@ async function push(){if(!ref)return;if(BOOT_EMPTY&&!gotRemote){held=true;return
  ref=d.doc('data/users/'+id+'/agenda3');BK=k=>d.doc('data/users/'+id+'/bk-'+k);let first=true;
  ref.onSnapshot(s=>{
   const fresh0=BOOT_EMPTY&&!gotRemote;
-  if(s.exists){const b=s.data();if(b&&typeof b.json==='string'&&b.json!==lastRemote&&!(s.metadata&&s.metadata.hasPendingWrites)){if(!fresh0&&(pushT&&localAt>(b.at||0)||writing||localAt>(b.at||0)+1500)){gotRemote=true;readyRes();push();return}try{const r=JSON.parse(b.json);if(r&&r.cats){st=r;lastRemote=b.json;localAt=b.at||Date.now();try{localStorage.setItem(KEY,b.json);localStorage.setItem(KEY+'-at',localAt)}catch(e){}if(st.onboarded&&window.onbRedraw){window.onbRedraw=null;close()}render()}}catch(e){}}}
+  if(s.exists){const b=s.data();if(b&&typeof b.json==='string'&&b.json!==lastRemote&&!(s.metadata&&s.metadata.hasPendingWrites)){if(!fresh0&&(pushT&&localAt>(b.at||0)||writing||localAt>(b.at||0)+1500)){gotRemote=true;readyRes();push();return}try{const r=JSON.parse(b.json);if(r&&r.cats){const v0=st.view;st=r;if(v0)st.view=v0;lastRemote=b.json;localAt=b.at||Date.now();try{localStorage.setItem(KEY,b.json);localStorage.setItem(KEY+'-at',localAt)}catch(e){}if(st.onboarded&&window.onbRedraw){window.onbRedraw=null;close()}render()}}catch(e){}}}
   if(!gotRemote&&(!s.metadata||!s.metadata.fromCache||s.exists)){gotRemote=true;readyRes();if(held){held=false;push()}}
   if(!s.exists&&gotRemote&&!(s.metadata&&s.metadata.fromCache)&&!window._plInit){window._plInit=1;push()}
   if(!(s.metadata&&s.metadata.fromCache)&&ref){$('cloud').classList.add('on');if(!pushT&&!writing&&SYNC!=='warn')syncDot('ok')}first=false},()=>{gotRemote=true;readyRes();ref=null;$('cloud').classList.remove('on');syncDot('warn')});
@@ -188,13 +189,19 @@ const wkStart=d=>st.ui.ws===0?addD(d,-d.getDay()):mon(d);
 const days=()=>(st.view==='month'||st.view==='year')?(()=>{const a=new Date(anchor.getFullYear(),anchor.getMonth(),1),n=new Date(a.getFullYear(),a.getMonth()+1,0).getDate();return Array.from({length:n},(_,i)=>addD(a,i))})():st.view==='day'?[addD(anchor,0)]:[0,1,2,3,4,5,6].map(i=>addD(wkStart(anchor),i)).filter(d=>st.ui.we||wd(d)<5);
 const isoW=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-wd(d)),f=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-f)/864e5-3+wd(f))/7)};
 const FIT_IN='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',FIT_OUT='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
-function fitH(){const r=document.documentElement;const fit=st.fit!==false;$('fit').innerHTML=fit?FIT_OUT:FIT_IN;$('fit').title=fit?'Agrandir les heures':'Voir toute la journée';
+function fitH(){const r=document.documentElement;const fit=st.fit!==false;if(!MOB()){$('fit').innerHTML=fit?FIT_OUT:FIT_IN;$('fit').title=fit?'Agrandir les heures':'Voir toute la journée'}else{try{mobBar()}catch(e){}}
  const zf=+st.ui.fs||1;if(!fit){if(zf>1)r.style.setProperty('--hp',Math.round(52*zf)+'px');else r.style.removeProperty('--hp');return}
  const top=$('cal').getBoundingClientRect().top+scrollY,avail=innerHeight-Math.min(top,innerHeight*.55)-(innerWidth<700?20:40)-(innerWidth<700&&st.view==='day'?8:58);
  const base=Math.max(innerWidth<=560?46:innerHeight<620?22:16,Math.min(64,Math.floor(avail/(END-START+.6))));r.style.setProperty('--hp',Math.round(zf>1?Math.max(base*zf,zf>1.2?60:44):base)+'px')}
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{fitH();cal()},120)});
 function render(){if(typeof MOB==='function'){document.body.classList.toggle('mob',MOB())}if(st.cats.length&&!st.cats.some(c=>c.id===st.cur))st.cur=st.cats[0].id;if(!st.cats.length)st.cur=null;applyUI();applyTheme();header();pal();fitH();cal();side();space()}
-function header(){zoomBtn();try{const tk=dkey(new Date());$('todayB').classList.toggle('isnow',days().some(d=>dkey(d)===tk))}catch(e){}const n=new Date(),h=n.getHours();
+function mobBar(){const m=MOB(),q=document.querySelector('.qrow'),f=$('fit'),z=$('zoomB'),vc=document.querySelector('.vctl');if(!q||!f||!z||!vc)return;
+ if(m&&f.parentNode!==q){let sp=q.querySelector('.qsp');if(!sp){sp=document.createElement('span');sp.className='qsp'}q.prepend(f,z,sp)}else if(!m&&f.parentNode===q){vc.append(z,f)}
+ if(m){const d=st.view==='day',w=st.view==='week',t=d?st.ui.tight!==false:st.ui.wkList!==true;f.classList.add('modeb');f.innerHTML=t?(d?'<span>⤒</span>Journée entière':'<span>▦</span>Vue globale'):'<span>↕</span>Défilement';f.title=t?'Passer en défilement':'Tout voir sur un écran';f.style.display=d||w?'':'none';z.style.display=d?'':'none'}else{f.classList.remove('modeb');f.style.display='';z.style.display=''}}
+/* passage fluide vers un jour (mois, année) */
+function goDay(k){const f=()=>{anchor=pd(k);st.view='day';save();render();window.scrollTo({top:Math.max(0,$('cal').getBoundingClientRect().top+scrollY-(MOB()?260:120)),behavior:'instant'})};
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(document.startViewTransition&&!rm){document.documentElement.classList.add('vt-zoom');const t=document.startViewTransition(f);t.finished.finally(()=>document.documentElement.classList.remove('vt-zoom'))}else{f();const g=document.querySelector('#cal>*');if(g&&!rm){g.classList.add('zin')}}}
+function header(){zoomBtn();try{mobBar()}catch(e){}try{const tk=dkey(new Date());$('todayB').classList.toggle('isnow',days().some(d=>dkey(d)===tk))}catch(e){}const n=new Date(),h=n.getHours();
  $('hi').textContent=(h<5||h>=18?'Bonsoir ':'Bonjour ')+(st.name||'');
  $('today').textContent=cap(DN[wd(n)])+' '+n.getDate()+' '+MN[n.getMonth()];
  $('av').innerHTML=st.avatar?`<img alt="" src="${st.avatar}">`:esc((st.name||'?')[0].toUpperCase());
@@ -238,18 +245,18 @@ function weekList(){const ws=wkStart(anchor),tk=dkey(new Date()),g=document.crea
  g.innerHTML=h;$('cal').replaceChildren(g)}
 /* journée resserrée sur téléphone : heures vides fines, heures occupées grandes */
 let YMAP=null;const Ym=(m,H)=>YMAP?YMAP.y(m):(m-START*60)/60*H;
-function tightMap(k,H){const n=END-START,busy=new Array(n).fill(false),L=occ(k),tk=dkey(new Date());
+function tightMap(k,H){const n=END-START,busy=new Array(n).fill(false),ks=Array.isArray(k)?k:[k],L=ks.flatMap(x=>occ(x)),tk=dkey(new Date());
  const mark=(a,b)=>{for(let h=Math.floor(a/60);h<Math.ceil(b/60);h++)if(h>=START&&h<END)busy[h-START]=true};
  L.forEach(e=>mark(e.s,e.e));try{trips(L).forEach(t=>mark(t.s,t.e))}catch(x){}
- if(k===tk){const d=new Date(),m=d.getHours()*60+d.getMinutes();mark(m,m+1)}
- const big=Math.max(H,56),small=20,hs=busy.map(b=>b?big:small),pre=[0];hs.forEach((x,i)=>pre.push(pre[i]+x));
+ if(ks.includes(tk)){const d=new Date(),m=d.getHours()*60+d.getMinutes();mark(m,m+1)}
+ const wkg=ks.length>1,big=wkg?Math.max(H,44):Math.max(H,56),small=wkg?14:20,hs=busy.map(b=>b?big:small),pre=[0];hs.forEach((x,i)=>pre.push(pre[i]+x));
  const y=m=>{const r=Math.max(0,Math.min(n*60,m-START*60)),h=Math.min(n-1,Math.floor(r/60));return pre[h]+(r-h*60)/60*hs[h]};
  const inv=py=>{let h=0;while(h<n-1&&pre[h+1]<=py)h++;return START*60+h*60+Math.max(0,Math.min(1,(py-pre[h])/hs[h]))*60};
  const lines=pre.slice(1,-1).map(v=>`<i class="tl" style="top:${v}px"></i>`).join('');
  return {y,inv,lines,small:h=>!busy[h-START]&&h<END}}
-function cal(){if(st.view==='month')return monthCal();if(st.view==='year')return yearCal();if(MOB()&&st.view==='week')return weekList();const ds=days(),H=hp(),tk=dkey(new Date());YMAP=(MOB()&&st.view==='day'&&st.ui.tight!==false)?tightMap(dkey(ds[0]),H):null;
- const g=document.createElement('div');g.className='cg'+(st.view==='day'?' day':'')+(YMAP?' tight':'')+(dir>0?' in-l':dir<0?' in-r':'');dir=0;
- g.style.gridTemplateColumns=`46px repeat(${ds.length},minmax(0,1fr))`;
+function cal(){if(st.view==='month')return monthCal();if(st.view==='year')return yearCal();if(MOB()&&st.view==='week'&&st.ui.wkList===true)return weekList();const ds=days(),H=hp(),tk=dkey(new Date());YMAP=(MOB()&&st.view==='day'&&st.ui.tight!==false)?tightMap(dkey(ds[0]),H):(MOB()&&st.view==='week')?tightMap(ds.map(dkey),H):null;
+ const g=document.createElement('div');g.className='cg'+(st.view==='day'?' day':MOB()?' wkg':'')+(YMAP?' tight':'')+(dir>0?' in-l':dir<0?' in-r':'');dir=0;
+ g.style.gridTemplateColumns=`${MOB()&&ds.length>1?30:46}px repeat(${ds.length},minmax(0,1fr))`;
  let h='<div></div>'+ds.map(d=>{const k=dkey(d),pins=st.posts.filter(p=>p.due===k&&!p.done).length;const inf=dayInfo(k);return `<button class="dh${k===tk?' today':''}${inf.fer?' fer':''}" data-k="${k}" title="${esc([inf.fer,inf.key].filter(Boolean).join(' · '))}"><small>${DN[wd(d)].slice(0,3)}</small><b>${d.getDate()}</b>${inf.fer||inf.key?`<em class="hl ${inf.fer?'f':'k'}">${esc(inf.fer||inf.key)}</em>`:'<em class="hl" style="visibility:hidden">.</em>'}<span class="pin">${'<i></i>'.repeat(Math.min(pins,3))}</span></button>`}).join('');
  h+='<div class="hours">'+Array.from({length:END-START+1},(_,i)=>`<div style="top:${Ym((START+i)*60,H)}px"${YMAP&&YMAP.small(START+i)?' class="sm"':''}>${(START+i)%24}h</div>`).join('')+'</div>';
  h+=ds.map(d=>`<div class="col${dkey(d)===tk?' today':''}${dayInfo(dkey(d)).fer?' fer':''}" data-k="${dkey(d)}" style="height:${Ym(END*60,H)}px">${YMAP?YMAP.lines:''}</div>`).join('');
@@ -511,10 +518,10 @@ function books(){const N=st.notes.slice().sort((a,b)=>b.at-a.at),G=new Map();
 (function(){const $$=$;
  $$('cType').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;cDraft.k=b.dataset.k;carnet()};
  $$('cMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;cMode=b.dataset.m;carnet()};
- $$('cFont').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;cDraft.font=b.dataset.f;carnet();$$('cTx').focus()};
+ $$('cFont').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;cDraft.font=b.dataset.f;const y=scrollY,f=document.activeElement===$$('cTx');carnet();scrollTo(0,y);if(f||!MOB())$$('cTx').focus({preventScroll:true});requestAnimationFrame(()=>scrollTo(0,y))};
  $$('cEmo').onclick=()=>{const p=$$('cEmos');p.hidden=!p.hidden;if(!p.hidden)p.innerHTML=(cDraft.emo?'<button data-e="" class="none">Aucun</button>':'')+EMOS.map(x=>`<button data-e="${x}">${x}</button>`).join('')};
  $$('cEmos').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;cDraft.emo=b.dataset.e;$$('cEmos').hidden=true;carnet();$$('cTx').focus()};
- $$('cTx').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(160,e.target.scrollHeight)+'px'});
+ $$('cTx').addEventListener('input',e=>{const t=e.target,y=window.scrollY,h=t.offsetHeight;t.style.minHeight=h+'px';t.style.height='auto';const n=Math.min(160,t.scrollHeight);t.style.minHeight='';t.style.height=Math.max(n,0)+'px';if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)});
  $$('cTx').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$$('cAdd').click()}});
  $$('cPic').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{cDraft.img=await shrink(f,720);const pv=$$('cPrev');pv.querySelector('img').src=cDraft.img;pv.hidden=false}catch(x){toast('Image illisible')}e.target.value=''};
  $$('cPicX').onclick=()=>{cDraft.img='';$$('cPrev').hidden=true};
@@ -617,9 +624,9 @@ $('cal').addEventListener('click',e=>{if(touchSel&&(st.view==='day'||st.view==='
  const sb=e.target.closest('.ds');if(sb){anchor=pd(sb.dataset.k);st.view='day';save();render();return}
  const wh=e.target.closest('.wdh');if(wh){anchor=pd(wh.dataset.k);st.view='day';save();render();return}
  const we=e.target.closest('.wev');if(we){const o=occ(we.dataset.k).find(x=>x.id===we.dataset.id);if(o)editEv(o,false);return}
- if(st.view==='year'){if(MOB()){const cm=e.target.closest('.yrm');if(cm){const m=+cm.querySelector('.yrh').dataset.m;anchor=new Date(anchor.getFullYear(),m,1);st.view='month';save();render();return}}const mh=e.target.closest('.yrh');if(mh){anchor=new Date(anchor.getFullYear(),+mh.dataset.m,1);st.view='month';save();render();return}const yd=e.target.closest('.yrd');if(yd){anchor=pd(yd.dataset.k);st.view='day';save();render()}return}
+ if(st.view==='year'){const yd0=e.target.closest('.yrd');if(yd0&&yd0.dataset.k){goDay(yd0.dataset.k);return}if(MOB()){const cm=e.target.closest('.yrm');if(cm){const m=+cm.querySelector('.yrh').dataset.m;anchor=new Date(anchor.getFullYear(),m,1);st.view='month';save();render();return}}const mh=e.target.closest('.yrh');if(mh){anchor=new Date(anchor.getFullYear(),+mh.dataset.m,1);st.view='month';save();render();return}return}
  if(st.view!=='month')return;const ev=MOB()?null:e.target.closest('.mve');if(ev){const o=occ(ev.dataset.k).find(x=>x.id===ev.dataset.id&&String(x.od||'')===ev.dataset.od)||occ(ev.dataset.k).find(x=>x.id===ev.dataset.id);if(o)editEv(o,false);return}
- const d=e.target.closest('.mvd');if(d){anchor=pd(d.dataset.k);st.view='day';save();render()}});
+ const d=e.target.closest('.mvd');if(d){goDay(d.dataset.k)}});
 $('cal').addEventListener('pointerdown',e=>{if(st.view==='month'||st.view==='year')return;if(e.button>0)return;if(e.pointerType==='touch'&&tool==='sel'&&!e.target.closest('.dh,.trip,.night .hd'))return;
  const dh=e.target.closest('.dh');if(dh){anchor=pd(dh.dataset.k);if(st.view==='week'){st.view='day';save()}render();return}
  const tr=e.target.closest('.trip');if(tr&&tool!=='erase'){e.preventDefault();tripDlg(tr.dataset.id,tr.dataset.k,tr.dataset.od);return}
@@ -712,7 +719,7 @@ function removeOcc(id,od,quiet){const b=st.ev.find(x=>x.id===id);if(!b)return;sn
 /* navigation */
 function go(n){dir=n;anchor=st.view==='year'?new Date(anchor.getFullYear()+n,0,1):st.view==='month'?new Date(anchor.getFullYear(),anchor.getMonth()+n,1):addD(anchor,n*(st.view==='day'?1:7));render()}
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
-$('fit').onclick=()=>{st.fit=st.fit===false;save();fitH();cal()};
+$('fit').onclick=()=>{if(MOB()){if(st.view==='week')st.ui.wkList=st.ui.wkList!==true;else st.ui.tight=st.ui.tight===false;save();fitH();cal();return}st.fit=st.fit===false;save();fitH();cal()};
 $('todayB').onclick=()=>{anchor=new Date();render()};
 $('jump').onchange=e=>{if(e.target.value){anchor=pd(e.target.value);render()}};
 $('view').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;st.view=b.dataset.v;save();render()};

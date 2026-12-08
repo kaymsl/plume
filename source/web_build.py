@@ -22,7 +22,7 @@ html=html.replace('href="login.css"','href="login.css?v='+_v('login.css')+'"').r
 open(OUT+'/index.html','w').write(html)
 open(OUT+'/version.json','w').write(json.dumps({'v':hashlib.sha1(code.encode()).hexdigest()[:8]}))
 open(OUT+'/app.js','w').write(code)
-for f in ['boot.js','sw.js','manifest.webmanifest','login.css','firestore.rules','LISEZMOI.md','copier.html','firebase-config.js','.nojekyll']:
+for f in ['boot.js','sw.js','manifest.webmanifest','login.css','firestore.rules','LISEZMOI.md','copier.html','confidentialite.html','firebase-config.js','.nojekyll']:
     src='/home/claude/semaine/web/'+f
     if os.path.exists(src) and not (f=='firebase-config.js' and os.path.exists(OUT+'/'+f) and 'REMPLACE' not in open(OUT+'/'+f).read()):
         shutil.copy(src,OUT+'/'+f)
