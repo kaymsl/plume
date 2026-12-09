@@ -1044,8 +1044,9 @@ function tightMap(k,H){const ks=Array.isArray(k)?k:[k],L=ks.flatMap(x=>occ(x)),t
  L.forEach(e=>mark(e.s,e.e));try{trips(L).forEach(t=>mark(t.s,t.e))}catch(x){}
  if(ks.includes(tk)){const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m>=START*60&&m<=END*60)mark(m,m+1)}
  let a,b;if(b0<0){a=Math.max(START,8)*60;b=Math.min(END,20)*60}else{a=Math.max(START*60,Math.floor(a0/60)*60-60);b=Math.min(END*60,Math.ceil(b0/60)*60+60)}
+ if(!wkg){a=START*60;b=END*60}
  const MIN=6*60;while(b-a<MIN&&(a>START*60||b<END*60)){if(a>START*60)a-=60;if(b-a<MIN&&b<END*60)b+=60}
- const hrs=(b-a)/60,T=Math.max(360,innerHeight-(wkg?150:230)),ph=Math.max(32,Math.min(96,Math.floor(T/hrs)));
+ const hrs=(b-a)/60,T=Math.max(360,innerHeight-(wkg?150:190)),ph=Math.max(wkg?32:26,Math.min(96,Math.floor(T/hrs)));
  const y=m=>(Math.max(a,Math.min(b,m))-a)/60*ph;const inv=py=>a+Math.max(0,Math.min(b-a,py/ph*60));
  let lines='';for(let m=a+60;m<b;m+=60)lines+=`<i class="tl" style="top:${y(m)}px"></i>`;
  return {y,inv,lines,a,b,small:h=>h*60<a||h*60>b}}
