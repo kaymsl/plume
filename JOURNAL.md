@@ -15,3 +15,7 @@ Description d'un moment affichée seulement au survol du (i), plus dans le bloc.
 Sommeil revenu à la vue heures habituelles avec le bouton Ajuster (image de nuit) pour changer seulement cette nuit, interrupteur agenda visible.
 
 Version {"v": "2fb1d7e4"} : Coucher à gauche, Réveil à droite dans la carte sommeil.
+
+## 9 décembre 2026 nuit, version {"v": "bc136f50"}
+Tâches, la touche Entrée passe à la ligne aussi sur PC, la note ne se ferme plus.
+Courses, l'extension ajoute dans Mes produits (plus au panier). Photos entières et sans clignotement. Prix à l'unité et total par ligne. Mes listes (ex. Courses du mois) créées par Marion avec produits et quantités, en un geste au panier. Liens magasins DM, Lidl FR, Leclerc FR avec la recherche, Woolworth et Penny vers leur prospekt (pas de recherche en ligne chez eux). Extension 1.1.
