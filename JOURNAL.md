@@ -29,3 +29,6 @@ Numéro de version visible en bas des Paramètres. Il augmente à chaque mise à
 
 ## Version 2.2, 9 déc. 2026, 22h36
 Mode magasin plein écran (cocher en touchant, reste à payer, barre, filtre magasin, écran allumé, Courses terminées). Produits du panier visibles dans Mes produits avec pastille, retoucher ajoute un. Ordre des produits stable. Extension expliquée PC et Mac.
+
+## Version 2.3, 9 déc. 2026, 22h46
+Toucher un produit le met au panier, retoucher l'enlève. Retirer du panier ne supprime jamais le produit. Suppression définitive seulement par appui long dans Mes produits.
