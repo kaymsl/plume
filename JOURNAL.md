@@ -23,3 +23,6 @@ Courses, l'extension ajoute dans Mes produits (plus au panier). Photos entières
 Version {"v": "f0aed153"} : Courses visibles d'office sur le compte de Marion. Mise en ligne automatique via GitHub Actions (Workload Identity, sans clé).
 
 Mise en ligne automatique opérationnelle (scripts/deploy.mjs, GitHub Actions, Workload Identity). Chaque push sur main publie l'app, plus besoin de Cloud Shell.
+
+## Version 2.1, 9 déc. 2026, 22h27
+Numéro de version visible en bas des Paramètres. Il augmente à chaque mise à jour publiée (source/vnum.json, source/bump.py).
