@@ -1340,7 +1340,7 @@ function dial(el,o){const C=110,R=86,T=2*Math.PI;let b=o.bed,w=o.wake;
   <g class="kn" data-k="b" tabindex="0" role="slider" aria-label="Coucher"><circle r="15"/><svg x="-10" y="-10" width="20" height="20" viewBox="0 0 24 24">${icMoon}</svg></g>
   <g class="kn" data-k="w" tabindex="0" role="slider" aria-label="Réveil"><circle r="15"/><svg x="-10" y="-10" width="20" height="20" viewBox="0 0 24 24">${icSun}</svg></g></svg>
   <div class="dc"><b></b><span>de sommeil</span><em class="dok"></em></div></div>
-  <div class="dr"><div class="dw"><small><svg viewBox="0 0 24 24">${icSun}</svg>Réveil</small><b data-o="w"></b><em class="wzt">Même heure chaque jour</em></div><div class="db"><small><svg viewBox="0 0 24 24">${icMoon}</svg>Coucher</small><b data-o="b"></b><em class="bzt"></em></div></div>`;
+  <div class="dr"><div class="db"><small><svg viewBox="0 0 24 24">${icMoon}</svg>Coucher</small><b data-o="b"></b><em class="bzt"></em></div><div class="dw"><small><svg viewBox="0 0 24 24">${icSun}</svg>Réveil</small><b data-o="w"></b><em class="wzt">Même heure chaque jour</em></div></div>`;
  const svg=el.querySelector('svg'),arc=el.querySelector('.arc'),kb=el.querySelector('[data-k=b]'),kw=el.querySelector('[data-k=w]'),m7=el.querySelector('.m7');
  const upd=()=>{const d=slDur(b,w),[x1,y1]=pt(b),[x2,y2]=pt(w);arc.setAttribute('d',`M${x1} ${y1}A${R} ${R} 0 ${d>720?1:0} 1 ${x2} ${y2}`);
   kb.setAttribute('transform',`translate(${x1} ${y1})`);kw.setAttribute('transform',`translate(${x2} ${y2})`);const[mx,my]=pt(b+MIN_SLEEP);m7.setAttribute('cx',mx);m7.setAttribute('cy',my);

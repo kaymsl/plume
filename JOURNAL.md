@@ -13,3 +13,5 @@ Extension Chrome « Plume, ajouter à mes courses » (plume-extension.zip) qui l
 Tâches qui ne se ferment plus pendant la frappe (le rafraîchissement toutes les 30 s réécrivait la liste), retour à la ligne natif sur téléphone.
 Description d'un moment affichée seulement au survol du (i), plus dans le bloc.
 Sommeil revenu à la vue heures habituelles avec le bouton Ajuster (image de nuit) pour changer seulement cette nuit, interrupteur agenda visible.
+
+Version {"v": "2fb1d7e4"} : Coucher à gauche, Réveil à droite dans la carte sommeil.
