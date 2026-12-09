@@ -19,3 +19,5 @@ Version {"v": "2fb1d7e4"} : Coucher à gauche, Réveil à droite dans la carte s
 ## 9 décembre 2026 nuit, version {"v": "bc136f50"}
 Tâches, la touche Entrée passe à la ligne aussi sur PC, la note ne se ferme plus.
 Courses, l'extension ajoute dans Mes produits (plus au panier). Photos entières et sans clignotement. Prix à l'unité et total par ligne. Mes listes (ex. Courses du mois) créées par Marion avec produits et quantités, en un geste au panier. Liens magasins DM, Lidl FR, Leclerc FR avec la recherche, Woolworth et Penny vers leur prospekt (pas de recherche en ligne chez eux). Extension 1.1.
+
+Version {"v": "f0aed153"} : Courses visibles d'office sur le compte de Marion. Mise en ligne automatique via GitHub Actions (Workload Identity, sans clé).

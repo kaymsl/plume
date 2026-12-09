@@ -1,0 +1,22 @@
+name: Mise en ligne Plume
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'app.js', 'version.json', 'sw.js', '*.html', 'icons/**', 'plume-extension.zip', 'firebase.json', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency: { group: deploy, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.PLUME_WIF }}
+          service_account: github-deploy@plume-13a4f.iam.gserviceaccount.com
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npx -y firebase-tools@latest deploy --only hosting --project plume-13a4f --non-interactive
