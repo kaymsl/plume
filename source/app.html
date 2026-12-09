@@ -621,6 +621,7 @@ body.live-on{overflow:hidden}
 .slibh{display:flex;align-items:baseline;gap:0.4rem;margin:0 0 0.6rem;font-size:0.9333rem}.slibh small{color:var(--mut);font-weight:700;font-size:0.7333rem}
 .sdm{display:flex;align-items:center;gap:0.4rem;margin:0 0 0.6rem;background:var(--glass);border-radius:999px;padding:0.2rem 0.2rem 0.2rem 0.8rem;color:var(--mut)}.sdm svg{flex:none}.sdm input{flex:1;min-width:0;border:0;background:none;padding:0.4667rem 0.2rem;font:inherit;font-size:16px;color:var(--ink);outline:none}.sdm input::-webkit-search-cancel-button{display:none}
 .setw .row>.btn{flex:none;white-space:nowrap;padding-left:1rem;padding-right:1rem}
+.tph{display:flex;flex-direction:column;align-items:stretch;gap:0.4667rem}.tpin{width:100%;box-sizing:border-box;min-width:0;border:0;border-radius:0.6667rem;background:color-mix(in srgb,var(--ink) 6%,var(--card));padding:0.4rem 0.6rem;font:inherit;font-size:16px;color:var(--ink);text-align:center}.tpin.bad{box-shadow:0 0 0 2px #d1435b}
 .appv{margin:1.0667rem 0 0.2667rem;text-align:center;font-size:0.7667rem;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .ssites{display:flex;flex-wrap:wrap;align-items:center;gap:0.3333rem;margin:0 0 0.6667rem}.ssites small{width:100%;font-size:0.7333rem;font-weight:800;color:var(--mut);margin:0 0.2667rem}
 .ssite{text-decoration:none;font-size:0.8rem;font-weight:800;padding:0.4rem 0.7333rem;border-radius:999px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--ink);box-shadow:0 0 0 1px var(--line)}.ssite i{font-style:normal;font-weight:600;color:var(--mut);font-size:0.6667rem}
@@ -1320,17 +1321,19 @@ if(matchMedia('(max-width:560px)').matches)document.querySelectorAll('[data-phs]
 const icClk='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
 const tFmt=v=>{if(!v)return '';const[h,m]=v.split(':').map(Number);return h+'h'+(m?String(m).padStart(2,'0'):'')};
 function tpSync(inp){const b=inp._dpb;if(!b)return;b.classList.toggle('empty',!inp.value);b.querySelector('span').textContent=inp.value?tFmt(inp.value):(inp.dataset.ph||'Choisir')}
-function tpOpen(inp,btn){dpClose();const opt=inp.dataset.opt==='1',stp=Math.max(5,Math.round((+inp.getAttribute('step')||300)/60));
+function tpOpen(inp,btn){dpClose();const opt=inp.dataset.opt==='1',stp=5;
  let [h,m]=(inp.value||'').split(':').map(Number);const had=!!inp.value;if(!had){const n=new Date();h=n.getHours();m=0}
  const el=document.createElement('div');el.className='dp tp';el.setAttribute('role','dialog');document.body.appendChild(el);DP={el,inp,btn};btn.classList.add('act');
  const put=close=>{inp.value=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));tpSync(inp);if(close)dpClose()};
- const mins=[];for(let x=0;x<60;x+=stp)mins.push(x);if(!mins.includes(m))m=mins.reduce((a,x)=>Math.abs(x-m)<Math.abs(a-m)?x:a,0);
- const draw=()=>{el.innerHTML=`<div class="mh"><b>${had||inp.value?tFmt(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')):'Choisis l’heure'}</b></div><div class="tcols"><div class="tcol" data-c="h"><i>Heure</i>${Array.from({length:24},(_,x)=>`<button class="md${x===h?' st':''}" data-h="${x}">${x}h</button>`).join('')}</div><div class="tcol" data-c="m"><i>Minutes</i>${mins.map(x=>`<button class="md${x===m?' st':''}" data-m="${x}">${String(x).padStart(2,'0')}</button>`).join('')}</div></div><div class="ft">${opt&&inp.value?'<button data-x>Effacer</button>':''}<button class="go" data-ok>OK</button></div>`;
-  el.querySelectorAll('.tcol').forEach(c=>{const on=c.querySelector('.st');if(on)c.scrollTop=on.offsetTop-c.clientHeight/2+on.offsetHeight/2})};
+ const mins=[];for(let x=0;x<60;x+=stp)mins.push(x);if(!(m>=0&&m<60))m=0;if(!mins.includes(m)){mins.push(m);mins.sort((a,b)=>a-b)}
+ const draw=()=>{el.innerHTML=`<div class="mh tph"><b>${had||inp.value?tFmt(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')):'Choisis l’heure'}</b><input class="tpin" type="text" inputmode="numeric" enterkeyhint="done" placeholder="Taper, ex. 18h37" aria-label="Taper une heure" autocomplete="off"></div><div class="tcols"><div class="tcol" data-c="h"><i>Heure</i>${Array.from({length:24},(_,x)=>`<button class="md${x===h?' st':''}" data-h="${x}">${x}h</button>`).join('')}</div><div class="tcol" data-c="m"><i>Minutes</i>${mins.map(x=>`<button class="md${x===m?' st':''}" data-m="${x}">${String(x).padStart(2,'0')}</button>`).join('')}</div></div><div class="ft">${opt&&inp.value?'<button data-x>Effacer</button>':''}<button class="go" data-ok>OK</button></div>`;
+  el.querySelectorAll('.tcol').forEach(c=>{const on=c.querySelector('.st');if(on)c.scrollTop=on.offsetTop-c.clientHeight/2+on.offsetHeight/2});
+  const ti=el.querySelector('.tpin'),apply=()=>{const v=ti.value.trim().toLowerCase().replace(/\s+/g,'');if(!v)return false;const mm=v.match(/^(\d{1,2})(?:[h:.,]?(\d{1,2}))?h?$/)||v.match(/^(\d{1,2})(\d{2})$/);if(!mm){ti.classList.add('bad');return false}const H=+mm[1],M=+(mm[2]||0);if(H>23||M>59){ti.classList.add('bad');return false}h=H;m=M;if(!mins.includes(m)){mins.push(m);mins.sort((a,b)=>a-b)}put(true);return true};el._apply=apply;
+  ti.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();apply()}});ti.addEventListener('input',()=>ti.classList.remove('bad'));ti.addEventListener('blur',()=>setTimeout(()=>{if(el.isConnected&&ti.isConnected&&ti.value.trim()&&DP&&DP.el===el)apply()},0))};
  el.onclick=e=>{const a=e.target.closest('[data-h]'),b=e.target.closest('[data-m]');
   if(a){h=+a.dataset.h;put(false);const sc=el.querySelector('[data-c=m]').scrollTop;draw();el.querySelector('[data-c=m]').scrollTop=sc}
   else if(b){m=+b.dataset.m;put(true)}
-  else if(e.target.closest('[data-ok]'))put(true);
+  else if(e.target.closest('[data-ok]')){const ti=el.querySelector('.tpin');if(!(ti&&ti.value.trim()&&el._apply()))put(true)}
   else if(e.target.closest('[data-x]')){inp.value='';inp.dispatchEvent(new Event('change',{bubbles:true}));tpSync(inp);dpClose()}};
  const place=()=>{const r=btn.getBoundingClientRect(),w=el.offsetWidth,hh=el.offsetHeight;let x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+8;el.classList.remove('up');if(y+hh>innerHeight-8&&r.top-hh-8>8){y=r.top-hh-8;el.classList.add('up')}el.style.left=x+'px';el.style.top=Math.max(8,y)+'px'};
  DP.place=place;draw();place()}
@@ -1555,7 +1558,7 @@ function editEv(o,isNew){
  <div class="f"><label for="eT">Titre</label><input type="text" id="eT" maxlength="50" value="${esc(o.t)}" placeholder="${esc(cat(cur).name)}"></div>
  <div class="f"><label for="eL">Lieu</label><div class="eloc"><input type="text" id="eL" maxlength="120" value="${esc(o.loc||'')}" placeholder="${esc(cat(cur).place||'Adresse, facultatif')}"><a class="btn igo" id="eGo" target="_blank" rel="noopener">${icPin}Itinéraire</a></div><a class="gmap" id="eGm" target="_blank" rel="noopener" hidden>🗺️ Voir le lieu sur Google Maps</a></div>
  <div class="f"><label for="eD">Date</label><input type="date" id="eD" value="${o.od||o.date}"></div>
- <div class="two"><div class="f"><label for="eS">Début</label><input type="time" id="eS" step="900" value="${toT(o.s)}"></div><div class="f"><label for="eE">Fin</label><input type="time" id="eE" step="900" value="${toT(o.e)}"></div></div>
+ <div class="two"><div class="f"><label for="eS">Début</label><input type="time" id="eS" step="300" value="${toT(o.s)}"></div><div class="f"><label for="eE">Fin</label><input type="time" id="eE" step="300" value="${toT(o.e)}"></div></div>
  <div class="f"><label for="eR">Rappel</label><select id="eR">${[[0,'Aucun'],[5,'5 min avant'],[10,'10 min avant'],[30,'30 min avant'],[60,'1 h avant'],[120,'2 h avant'],[1440,'La veille']].map(([v,l])=>`<option value="${v}"${(o.rem||0)==v?' selected':''}>${l}</option>`).join('')}</select></div>
  <div class="rep" id="repBox"></div>
  <div class="f"><label for="eN">Description</label><textarea id="eN" placeholder="Ce que tu veux retenir">${esc(o.n)}</textarea></div>
@@ -1599,6 +1602,7 @@ function editEv(o,isNew){
    if(more.includes(k))more=more.filter(x=>x!==k);else if(exl.includes(k))exl=exl.filter(x=>x!==k);else if(occurs({date,rep,more:[],ex:[]},k))exl.push(k);else more.push(k);repUI(sh)};
   const u=box.querySelector('#eU');if(u)u.onchange=e=>{rep.until=e.target.value;repUI(sh)};
  };
+ setTimeout(()=>{if(!$('eS')||!$('eE'))return;let pS=fromT($('eS').value);$('eS').addEventListener('change',()=>{const nS=fromT($('eS').value);let pE=fromT($('eE').value);if(pE===0)pE=1440;const d=Math.max(SNAP,pE-pS);if(nS!==pS){let nE=Math.min(nS+d,END*60);if(nE<=nS)nE=Math.min(nS+SNAP,1440);const ee=$('eE');ee.value=String(Math.floor(nE/60)%24).padStart(2,'0')+':'+String(nE%60).padStart(2,'0');if(typeof tpSync==='function')tpSync(ee)}pS=nS})},0);
  const vals=()=>{let s=fromT($('eS').value),e=fromT($('eE').value);if(e===0)e=1440;s=Math.max(START*60,Math.min(s,END*60-SNAP));e=Math.max(s+SNAP,Math.min(e,END*60));const fr=cur==='_free';return{c:fr?null:cur,col:fr?ecol:undefined,eph:fr||undefined,t:$('eT').value.trim(),date:$('eD').value||o.od,s,e,rem:+$('eR').value,rep:rep?{...rep}:null,more:[...more],ex:[...exl],n:$('eN').value.trim(),links,loc:$('eL').value.trim()}};
  const keep=()=>{const v=vals();Object.assign(o,{t:v.t,od:v.date,s:v.s,e:v.e,rem:v.rem,rep:v.rep,n:v.n,loc:v.loc})};
  draw()}

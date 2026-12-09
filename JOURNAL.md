@@ -35,3 +35,6 @@ Toucher un produit le met au panier, retoucher l'enlève. Retirer du panier ne s
 
 ## Version 2.4, 9 déc. 2026, 23h08
 Extension Plume proposée dans Paramètres, Agenda (bouton Installer). Boutons des lignes de réglages élargis.
+
+## Version 2.5, 9 déc. 2026, 23h23
+Minutes de 5 en 5 dans le choix de l'heure, saisie libre (18h37), l'heure de fin suit le début en gardant la durée.

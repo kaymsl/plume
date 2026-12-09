@@ -441,17 +441,19 @@ if(matchMedia('(max-width:560px)').matches)document.querySelectorAll('[data-phs]
 const icClk='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
 const tFmt=v=>{if(!v)return '';const[h,m]=v.split(':').map(Number);return h+'h'+(m?String(m).padStart(2,'0'):'')};
 function tpSync(inp){const b=inp._dpb;if(!b)return;b.classList.toggle('empty',!inp.value);b.querySelector('span').textContent=inp.value?tFmt(inp.value):(inp.dataset.ph||'Choisir')}
-function tpOpen(inp,btn){dpClose();const opt=inp.dataset.opt==='1',stp=Math.max(5,Math.round((+inp.getAttribute('step')||300)/60));
+function tpOpen(inp,btn){dpClose();const opt=inp.dataset.opt==='1',stp=5;
  let [h,m]=(inp.value||'').split(':').map(Number);const had=!!inp.value;if(!had){const n=new Date();h=n.getHours();m=0}
  const el=document.createElement('div');el.className='dp tp';el.setAttribute('role','dialog');document.body.appendChild(el);DP={el,inp,btn};btn.classList.add('act');
  const put=close=>{inp.value=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));tpSync(inp);if(close)dpClose()};
- const mins=[];for(let x=0;x<60;x+=stp)mins.push(x);if(!mins.includes(m))m=mins.reduce((a,x)=>Math.abs(x-m)<Math.abs(a-m)?x:a,0);
- const draw=()=>{el.innerHTML=`<div class="mh"><b>${had||inp.value?tFmt(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')):'Choisis l’heure'}</b></div><div class="tcols"><div class="tcol" data-c="h"><i>Heure</i>${Array.from({length:24},(_,x)=>`<button class="md${x===h?' st':''}" data-h="${x}">${x}h</button>`).join('')}</div><div class="tcol" data-c="m"><i>Minutes</i>${mins.map(x=>`<button class="md${x===m?' st':''}" data-m="${x}">${String(x).padStart(2,'0')}</button>`).join('')}</div></div><div class="ft">${opt&&inp.value?'<button data-x>Effacer</button>':''}<button class="go" data-ok>OK</button></div>`;
-  el.querySelectorAll('.tcol').forEach(c=>{const on=c.querySelector('.st');if(on)c.scrollTop=on.offsetTop-c.clientHeight/2+on.offsetHeight/2})};
+ const mins=[];for(let x=0;x<60;x+=stp)mins.push(x);if(!(m>=0&&m<60))m=0;if(!mins.includes(m)){mins.push(m);mins.sort((a,b)=>a-b)}
+ const draw=()=>{el.innerHTML=`<div class="mh tph"><b>${had||inp.value?tFmt(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')):'Choisis l’heure'}</b><input class="tpin" type="text" inputmode="numeric" enterkeyhint="done" placeholder="Taper, ex. 18h37" aria-label="Taper une heure" autocomplete="off"></div><div class="tcols"><div class="tcol" data-c="h"><i>Heure</i>${Array.from({length:24},(_,x)=>`<button class="md${x===h?' st':''}" data-h="${x}">${x}h</button>`).join('')}</div><div class="tcol" data-c="m"><i>Minutes</i>${mins.map(x=>`<button class="md${x===m?' st':''}" data-m="${x}">${String(x).padStart(2,'0')}</button>`).join('')}</div></div><div class="ft">${opt&&inp.value?'<button data-x>Effacer</button>':''}<button class="go" data-ok>OK</button></div>`;
+  el.querySelectorAll('.tcol').forEach(c=>{const on=c.querySelector('.st');if(on)c.scrollTop=on.offsetTop-c.clientHeight/2+on.offsetHeight/2});
+  const ti=el.querySelector('.tpin'),apply=()=>{const v=ti.value.trim().toLowerCase().replace(/\s+/g,'');if(!v)return false;const mm=v.match(/^(\d{1,2})(?:[h:.,]?(\d{1,2}))?h?$/)||v.match(/^(\d{1,2})(\d{2})$/);if(!mm){ti.classList.add('bad');return false}const H=+mm[1],M=+(mm[2]||0);if(H>23||M>59){ti.classList.add('bad');return false}h=H;m=M;if(!mins.includes(m)){mins.push(m);mins.sort((a,b)=>a-b)}put(true);return true};el._apply=apply;
+  ti.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();apply()}});ti.addEventListener('input',()=>ti.classList.remove('bad'));ti.addEventListener('blur',()=>setTimeout(()=>{if(el.isConnected&&ti.isConnected&&ti.value.trim()&&DP&&DP.el===el)apply()},0))};
  el.onclick=e=>{const a=e.target.closest('[data-h]'),b=e.target.closest('[data-m]');
   if(a){h=+a.dataset.h;put(false);const sc=el.querySelector('[data-c=m]').scrollTop;draw();el.querySelector('[data-c=m]').scrollTop=sc}
   else if(b){m=+b.dataset.m;put(true)}
-  else if(e.target.closest('[data-ok]'))put(true);
+  else if(e.target.closest('[data-ok]')){const ti=el.querySelector('.tpin');if(!(ti&&ti.value.trim()&&el._apply()))put(true)}
   else if(e.target.closest('[data-x]')){inp.value='';inp.dispatchEvent(new Event('change',{bubbles:true}));tpSync(inp);dpClose()}};
  const place=()=>{const r=btn.getBoundingClientRect(),w=el.offsetWidth,hh=el.offsetHeight;let x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+8;el.classList.remove('up');if(y+hh>innerHeight-8&&r.top-hh-8>8){y=r.top-hh-8;el.classList.add('up')}el.style.left=x+'px';el.style.top=Math.max(8,y)+'px'};
  DP.place=place;draw();place()}
@@ -676,7 +678,7 @@ function editEv(o,isNew){
  <div class="f"><label for="eT">Titre</label><input type="text" id="eT" maxlength="50" value="${esc(o.t)}" placeholder="${esc(cat(cur).name)}"></div>
  <div class="f"><label for="eL">Lieu</label><div class="eloc"><input type="text" id="eL" maxlength="120" value="${esc(o.loc||'')}" placeholder="${esc(cat(cur).place||'Adresse, facultatif')}"><a class="btn igo" id="eGo" target="_blank" rel="noopener">${icPin}Itinéraire</a></div><a class="gmap" id="eGm" target="_blank" rel="noopener" hidden>🗺️ Voir le lieu sur Google Maps</a></div>
  <div class="f"><label for="eD">Date</label><input type="date" id="eD" value="${o.od||o.date}"></div>
- <div class="two"><div class="f"><label for="eS">Début</label><input type="time" id="eS" step="900" value="${toT(o.s)}"></div><div class="f"><label for="eE">Fin</label><input type="time" id="eE" step="900" value="${toT(o.e)}"></div></div>
+ <div class="two"><div class="f"><label for="eS">Début</label><input type="time" id="eS" step="300" value="${toT(o.s)}"></div><div class="f"><label for="eE">Fin</label><input type="time" id="eE" step="300" value="${toT(o.e)}"></div></div>
  <div class="f"><label for="eR">Rappel</label><select id="eR">${[[0,'Aucun'],[5,'5 min avant'],[10,'10 min avant'],[30,'30 min avant'],[60,'1 h avant'],[120,'2 h avant'],[1440,'La veille']].map(([v,l])=>`<option value="${v}"${(o.rem||0)==v?' selected':''}>${l}</option>`).join('')}</select></div>
  <div class="rep" id="repBox"></div>
  <div class="f"><label for="eN">Description</label><textarea id="eN" placeholder="Ce que tu veux retenir">${esc(o.n)}</textarea></div>
@@ -720,6 +722,7 @@ function editEv(o,isNew){
    if(more.includes(k))more=more.filter(x=>x!==k);else if(exl.includes(k))exl=exl.filter(x=>x!==k);else if(occurs({date,rep,more:[],ex:[]},k))exl.push(k);else more.push(k);repUI(sh)};
   const u=box.querySelector('#eU');if(u)u.onchange=e=>{rep.until=e.target.value;repUI(sh)};
  };
+ setTimeout(()=>{if(!$('eS')||!$('eE'))return;let pS=fromT($('eS').value);$('eS').addEventListener('change',()=>{const nS=fromT($('eS').value);let pE=fromT($('eE').value);if(pE===0)pE=1440;const d=Math.max(SNAP,pE-pS);if(nS!==pS){let nE=Math.min(nS+d,END*60);if(nE<=nS)nE=Math.min(nS+SNAP,1440);const ee=$('eE');ee.value=String(Math.floor(nE/60)%24).padStart(2,'0')+':'+String(nE%60).padStart(2,'0');if(typeof tpSync==='function')tpSync(ee)}pS=nS})},0);
  const vals=()=>{let s=fromT($('eS').value),e=fromT($('eE').value);if(e===0)e=1440;s=Math.max(START*60,Math.min(s,END*60-SNAP));e=Math.max(s+SNAP,Math.min(e,END*60));const fr=cur==='_free';return{c:fr?null:cur,col:fr?ecol:undefined,eph:fr||undefined,t:$('eT').value.trim(),date:$('eD').value||o.od,s,e,rem:+$('eR').value,rep:rep?{...rep}:null,more:[...more],ex:[...exl],n:$('eN').value.trim(),links,loc:$('eL').value.trim()}};
  const keep=()=>{const v=vals();Object.assign(o,{t:v.t,od:v.date,s:v.s,e:v.e,rem:v.rem,rep:v.rep,n:v.n,loc:v.loc})};
  draw()}
@@ -1433,7 +1436,7 @@ function shopKey(){const S=shopSt();if(!S.key){const a=crypto.getRandomValues(ne
 function shopTotals(){const L=shopSt().items.filter(x=>x.cart);let all=0,left=0,unk=0;const by={};L.forEach(x=>{const v=(x.p||0)*(x.q||1);if(x.p==null&&!x.got)unk++;all+=v;if(!x.got){left+=v;by[x.s||'Autre']=(by[x.s||'Autre']||0)+v}});return{all,left,unk,by,n:L.filter(x=>!x.got).reduce((a,x)=>a+(x.q||1),0)}}
 let shopQ='',shopNew=null,shopRank=null;
 const shopOrd=(a,b)=>a==='DM'?-1:b==='DM'?1:a.localeCompare(b,'fr');
-const APPVER={n:'2.4',d:'9 déc. 2026, 23h08'};
+const APPVER={n:'2.5',d:'9 déc. 2026, 23h23'};
 const SIMC=new Map();
 const shopPic=x=>x.img?`<img alt="" src="${esc(x.img)}" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'noimg',textContent:'🛍️'}))">`:'<i class="noimg">🛍️</i>';
 function shopRow(x){return `<li class="sitem${x.got?' got':''}${shopNew===x.id?' snew':''}" data-i="${x.id}"><button class="sck" data-a="got" aria-label="${x.got?'Remettre dans le panier':'Marquer acheté'}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><div class="spic" data-a="edit">${shopPic(x)}</div><div class="sinfo" data-a="edit"><b>${esc(x.n)}</b><small>${x.p!=null?sEur(x.p)+' l’unité':'prix à compléter'}</small></div><div class="sctl">${x.got?'':`<div class="sqty"><button data-a="minus" aria-label="${(x.q||1)<=1?'Retirer du panier':'Un de moins'}">−</button><span>${x.q||1}</span><button data-a="plus" aria-label="Un de plus">+</button></div>`}<b class="ssum">${x.p!=null?sEur(x.p*(x.q||1)):'–'}</b></div></li>`}
