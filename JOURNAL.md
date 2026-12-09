@@ -32,3 +32,6 @@ Mode magasin plein écran (cocher en touchant, reste à payer, barre, filtre mag
 
 ## Version 2.3, 9 déc. 2026, 22h46
 Toucher un produit le met au panier, retoucher l'enlève. Retirer du panier ne supprime jamais le produit. Suppression définitive seulement par appui long dans Mes produits.
+
+## Version 2.4, 9 déc. 2026, 23h08
+Extension Plume proposée dans Paramètres, Agenda (bouton Installer). Boutons des lignes de réglages élargis.
