@@ -38,3 +38,6 @@ Extension Plume proposée dans Paramètres, Agenda (bouton Installer). Boutons d
 
 ## Version 2.5, 9 déc. 2026, 23h23
 Minutes de 5 en 5 dans le choix de l'heure, saisie libre (18h37), l'heure de fin suit le début en gardant la durée.
+
+## Version 2.7, 9 déc. 2026, 23h56
+Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux, Terminer ou Échap). Plusieurs rappels par moment (rems), rappel sur mesure, une notification par rappel.

@@ -301,7 +301,7 @@ const I={bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 function evEl(e,i=0,n=1){const c=cat(e.c),H=hp(),el=document.createElement('div');el.className='ev'+(SEL.some(x=>x.id===e.id&&x.od===e.od)?' picked':'')+(c.eph?' eph':'');el.dataset.id=e.id;el.dataset.od=e.od;
  el.style.top=Ym(e.s,H)+1+'px';const hh=Math.max(YMAP?26:10,Ym(e.e,H)-Ym(e.s,H)-2);el.style.height=hh+'px';el.style.setProperty('--h',hh+'px');el.style.left=`calc(${i/n*100}% + 3px)`;el.style.width=`calc(${100/n}% - 6px)`;el.style.background=c.eph&&e.col?e.col:bg(c);if(c.eph&&e.col){el.classList.add('ephc');el.style.setProperty('--ec',e.col)}
  const hgt=Ym(e.e,H)-Ym(e.s,H);if(hgt<34)el.classList.add('xs');
- el.innerHTML=`<div class="rz t"></div><div class="flags">${e.n?`<i class="ninfo" data-tip="${esc(e.n)}" aria-label="Description">i</i>`:''}${(e.links||[]).length?I.link:''}${e.rem?I.bell:''}${isRec(e)?I.rep:''}</div><b>${esc(e.t||c.name)}</b><span>${fm(e.s)} à ${fm(e.e)}</span><div class="rz b"></div>`;return el}
+ el.innerHTML=`<div class="rz t"></div><div class="flags">${e.n?`<i class="ninfo" data-tip="${esc(e.n)}" aria-label="Description">i</i>`:''}${(e.links||[]).length?I.link:''}${remsOf(e).length?I.bell+(remsOf(e).length>1?'<small class="rmn">'+remsOf(e).length+'</small>':''):''}${isRec(e)?I.rep:''}</div><b>${esc(e.t||c.name)}</b><span>${fm(e.s)} à ${fm(e.e)}</span><div class="rz b"></div>`;return el}
 let postsPending=false;
 function side(){const now=new Date(),nm=now.getHours()*60+now.getMinutes();let nx=null;
  for(let i=0;i<14&&!nx;i++){const d=addD(now,i),l=occ(dkey(d)).filter(e=>i>0||e.e>nm);if(l.length)nx={e:l[0],d,i}}
@@ -671,6 +671,13 @@ let tT;function toast(t,ico='',canUndo){$('toast').innerHTML='<span class="tt">'
 function linkForm(l,onOk,title){sheet(`<h3>${title}</h3><div class="f"><label for="lU">Adresse</label><input type="url" id="lU" value="${esc(l.u||'')}" placeholder="https://"></div><div class="f"><label for="lT">Nom</label><input type="text" id="lT" maxlength="50" value="${esc(l.t||'')}" placeholder="Sinon, le nom du site"></div><div class="f"><label for="lD">Description</label><textarea id="lD" placeholder="Pourquoi ce lien">${esc(l.d||'')}</textarea></div><div class="acts"><button class="btn" id="lNo">Annuler</button><button class="btn pri" id="lOk">OK</button></div>`,sh=>{
  sh.querySelector('#lNo').onclick=()=>onOk(null);sh.querySelector('#lOk').onclick=()=>{let u=$('lU').value.trim();if(!u){$('lU').focus();return}u='https://'+u.replace(/^https?:\/\//,'');onOk({id:l.id||uid(),u,t:$('lT').value.trim(),d:$('lD').value.trim()})}})}
 
+const remsOf=x=>x?(Array.isArray(x.rems)?x.rems.filter(n=>n>0):(x.rem?[x.rem]:[])):[];
+const remLab=n=>n>=1440&&n%1440===0?(n===1440?'La veille':n/1440+' jours avant'):n>=60&&n%60===0?n/60+' h avant':n>=60?Math.floor(n/60)+' h '+(n%60)+' avant':n+' min avant';
+const REMS=[5,10,15,30,60,120,180,1440];
+function remHTML(sel){const all=[...new Set([...REMS,...sel])].sort((a,b)=>a-b);return `<div class="rmc" id="eRc"><button type="button" data-r="0" class="${sel.length?'':'on'}">Aucun</button>${all.map(n=>`<button type="button" data-r="${n}" class="${sel.includes(n)?'on':''}">${remLab(n).replace(' avant','')}</button>`).join('')}<button type="button" data-r="x" class="rmx">+ Autre</button></div><div class="rmadd" id="eRa" hidden><input type="number" id="eRx" min="1" max="999" inputmode="numeric" placeholder="45"><select id="eRu"><option value="1">min</option><option value="60">h</option><option value="1440">jours</option></select><button type="button" class="btn" id="eRok">Ajouter</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('#eRc [data-r]');if(b){const c=b.parentNode;if(b.dataset.r==='0'){c.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x===b))}else if(b.dataset.r==='x'){const a=$('eRa');a.hidden=!a.hidden;if(!a.hidden)$('eRx').focus()}else{b.classList.toggle('on');const any=c.querySelector('[data-r].on:not([data-r="0"])');c.querySelector('[data-r="0"]').classList.toggle('on',!any)}return}
+ if(e.target.closest('#eRok')){const v=Math.round(+$('eRx').value*+$('eRu').value);if(!(v>0)){$('eRx').focus();return}const c=$('eRc');let ex=c.querySelector(`[data-r="${v}"]`);if(!ex){ex=document.createElement('button');ex.type='button';ex.dataset.r=v;ex.textContent=remLab(v).replace(' avant','');const nx=[...c.querySelectorAll('[data-r]')].find(x=>+x.dataset.r>v||x.dataset.r==='x');c.insertBefore(ex,nx)}ex.classList.add('on');c.querySelector('[data-r="0"]').classList.remove('on');$('eRx').value='';$('eRa').hidden=true}});
+const remsUI=()=>{const c=$('eRc');return c?[...c.querySelectorAll('[data-r].on')].map(b=>+b.dataset.r).filter(n=>n>0).sort((a,b)=>b-a):null};
 function editEv(o,isNew){
  const base=st.ev.find(x=>x.id===o.id),rec=!isNew&&isRec(base);let cur=o.c==null?'_free':o.c,ecol=o.col||(base&&base.col)||'',links=[...(o.links||[])];let rep=o.rep&&o.rep.f?JSON.parse(JSON.stringify(o.rep)):null,more=[...((base&&base.more)||[])],exl=[...((base&&base.ex)||[])],mv=null;
  const draw=()=>{sheet(`<h3>${isNew?'Nouveau moment':'Ce moment'}</h3>
@@ -679,7 +686,7 @@ function editEv(o,isNew){
  <div class="f"><label for="eL">Lieu</label><div class="eloc"><input type="text" id="eL" maxlength="120" value="${esc(o.loc||'')}" placeholder="${esc(cat(cur).place||'Adresse, facultatif')}"><a class="btn igo" id="eGo" target="_blank" rel="noopener">${icPin}Itinéraire</a></div><a class="gmap" id="eGm" target="_blank" rel="noopener" hidden>🗺️ Voir le lieu sur Google Maps</a></div>
  <div class="f"><label for="eD">Date</label><input type="date" id="eD" value="${o.od||o.date}"></div>
  <div class="two"><div class="f"><label for="eS">Début</label><input type="time" id="eS" step="300" value="${toT(o.s)}"></div><div class="f"><label for="eE">Fin</label><input type="time" id="eE" step="300" value="${toT(o.e)}"></div></div>
- <div class="f"><label for="eR">Rappel</label><select id="eR">${[[0,'Aucun'],[5,'5 min avant'],[10,'10 min avant'],[30,'30 min avant'],[60,'1 h avant'],[120,'2 h avant'],[1440,'La veille']].map(([v,l])=>`<option value="${v}"${(o.rem||0)==v?' selected':''}>${l}</option>`).join('')}</select></div>
+ <div class="f"><label>Rappels <span class="hint">touche pour en choisir plusieurs</span></label>${remHTML(remsOf(o))}</div>
  <div class="rep" id="repBox"></div>
  <div class="f"><label for="eN">Description</label><textarea id="eN" placeholder="Ce que tu veux retenir">${esc(o.n)}</textarea></div>
  <div class="f"><label>Liens et vidéos</label><div class="elinks" id="el">${links.map(l=>lkHtml(l,true)).join('')}</div><button class="btn" id="eAddL" style="justify-self:start">+ Coller un lien</button></div>
@@ -723,8 +730,8 @@ function editEv(o,isNew){
   const u=box.querySelector('#eU');if(u)u.onchange=e=>{rep.until=e.target.value;repUI(sh)};
  };
  setTimeout(()=>{if(!$('eS')||!$('eE'))return;let pS=fromT($('eS').value);$('eS').addEventListener('change',()=>{const nS=fromT($('eS').value);let pE=fromT($('eE').value);if(pE===0)pE=1440;const d=Math.max(SNAP,pE-pS);if(nS!==pS){let nE=Math.min(nS+d,END*60);if(nE<=nS)nE=Math.min(nS+SNAP,1440);const ee=$('eE');ee.value=String(Math.floor(nE/60)%24).padStart(2,'0')+':'+String(nE%60).padStart(2,'0');if(typeof tpSync==='function')tpSync(ee)}pS=nS})},0);
- const vals=()=>{let s=fromT($('eS').value),e=fromT($('eE').value);if(e===0)e=1440;s=Math.max(START*60,Math.min(s,END*60-SNAP));e=Math.max(s+SNAP,Math.min(e,END*60));const fr=cur==='_free';return{c:fr?null:cur,col:fr?ecol:undefined,eph:fr||undefined,t:$('eT').value.trim(),date:$('eD').value||o.od,s,e,rem:+$('eR').value,rep:rep?{...rep}:null,more:[...more],ex:[...exl],n:$('eN').value.trim(),links,loc:$('eL').value.trim()}};
- const keep=()=>{const v=vals();Object.assign(o,{t:v.t,od:v.date,s:v.s,e:v.e,rem:v.rem,rep:v.rep,n:v.n,loc:v.loc})};
+ const vals=()=>{let s=fromT($('eS').value),e=fromT($('eE').value);if(e===0)e=1440;s=Math.max(START*60,Math.min(s,END*60-SNAP));e=Math.max(s+SNAP,Math.min(e,END*60));const fr=cur==='_free';return{c:fr?null:cur,col:fr?ecol:undefined,eph:fr||undefined,t:$('eT').value.trim(),date:$('eD').value||o.od,s,e,rems:remsUI()||remsOf(o),rem:(remsUI()||remsOf(o))[0]||0,rep:rep?{...rep}:null,more:[...more],ex:[...exl],n:$('eN').value.trim(),links,loc:$('eL').value.trim()}};
+ const keep=()=>{const v=vals();Object.assign(o,{t:v.t,od:v.date,s:v.s,e:v.e,rem:v.rem,rems:v.rems,rep:v.rep,n:v.n,loc:v.loc})};
  draw()}
 
 /* glisser : créer, déplacer, étirer en haut et en bas */
@@ -740,17 +747,27 @@ $('cal').addEventListener('click',e=>{if(Date.now()-noClick<700)return;if(touchS
 /* téléphone : appui long sur un moment pour le soulever, puis glisser pour le déplacer ou tirer un bord pour l'étirer */
 let LP=null,noClick=0;
 function lpCancel(){if(LP){clearTimeout(LP.tm);LP=null}}
+let CLIP=null;
+function clipSet(o){const base=st.ev.find(x=>x.id===o.id);if(!base)return;const {id,date,rep,more,ex,...rest}=base;CLIP={...rest,s:o.s,e:o.e,len:o.e-o.s};clipBar();toast('Copié. Touche un créneau pour coller');try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}}
+function clipBar(){let b=$('clipBar');if(!CLIP){if(b)b.remove();document.body.classList.remove('clip-on');return}if(!b){b=document.createElement('div');b.id='clipBar';b.setAttribute('role','status');document.body.appendChild(b);b.onclick=e=>{if(e.target.closest('#clipX')){CLIP=null;clipBar()}}}
+ document.body.classList.add('clip-on');b.innerHTML=`<span class="dot" style="background:${CLIP.c?bg(cat(CLIP.c)):(CLIP.col||'#ddd')}"></span><span class="cbt"><b>${esc(CLIP.t||(CLIP.c?cat(CLIP.c).name:'Moment'))}</b><small>${fd(CLIP.len)} · touche un créneau pour coller, autant de fois que tu veux</small></span><button class="btn" id="clipX">Terminer</button>`}
+function clipPaste(k,m){if(!CLIP)return;let s0=Math.min(Math.max(START*60,m),END*60-SNAP),e0=Math.min(s0+CLIP.len,END*60);if(e0-s0<SNAP){toast('Pas assez de place ici');return}
+ const ov=overlaps(k,s0,e0,null);if(ov){toast('Déjà pris par '+(ov[2].t||cat(ov[2].c).name)+' à cette heure');return}
+ snap();const {len,...r}=CLIP;st.ev.push({...r,id:uid(),date:k,s:s0,e:e0,rep:null,more:[],ex:[],links:[...(r.links||[])]});save();cal();side();space();chime('bulle');const d=pd(k);toast('Collé '+DN[wd(d)]+' à '+fm(s0),'',true)}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&CLIP){CLIP=null;clipBar()}});
 function liftMenu(o,el){dpClose();const m=document.createElement('div');m.className='dp liftm';document.body.appendChild(m);DP={el:m,inp:null,btn:el};
- m.innerHTML='<button data-a="edit">✏️ Modifier</button><button data-a="dup">⧉ Dupliquer</button><button data-a="del" class="del">🗑 Supprimer</button>';
+ m.innerHTML='<button data-a="edit">✏️ Modifier</button><button data-a="copy">📋 Copier</button><button data-a="dup">⧉ Dupliquer</button><button data-a="del" class="del">🗑 Supprimer</button>';
  const r=el.getBoundingClientRect();m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.left+r.width/2-m.offsetWidth/2))+'px';m.style.top=(r.top>70?r.top-m.offsetHeight-8:r.bottom+8)+'px';
  m.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;dpClose();const a=b.dataset.a;
   if(a==='edit')editEv(o,false);
+  else if(a==='copy')clipSet(o);
   else if(a==='del'){removeOcc(o.id,o.od,true)}
   else if(a==='dup'){const len=o.e-o.s;let s0=o.e;if(s0+len>END*60||overlaps(o.od,s0,s0+len,null)){s0=o.s-len;if(s0<START*60||overlaps(o.od,s0,s0+len,null)){toast('Pas de place juste à côté pour la copie');return}}snap();const base=st.ev.find(x=>x.id===o.id);st.ev.push({...base,id:uid(),date:o.od,s:s0,e:s0+len,rep:null,ex:[]});save();cal();side();space();toast('Dupliqué à '+fm(s0)+', appuie longtemps dessus pour le déplacer','',true)}}}
 document.addEventListener('touchmove',e=>{if(drag&&drag.lift)e.preventDefault()},{passive:false});
 addEventListener('pointermove',e=>{if(LP&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>9)lpCancel()},true);
 addEventListener('pointerup',()=>lpCancel(),true);addEventListener('pointercancel',e=>{lpCancel();if(drag&&drag.lift&&e.pointerType==='touch'){/* le glisser continue via touch */}},true);
 $('cal').addEventListener('pointerdown',e=>{if(st.view==='month'||st.view==='year')return;if(e.button>0)return;
+ if(CLIP){const ev1=e.target.closest('.ev'),col1=e.target.closest('.col');if(col1&&!ev1){e.preventDefault();clipPaste(col1.dataset.k,snapM(e.clientY-col1.getBoundingClientRect().top));noClick=Date.now();return}}
  if(e.pointerType==='touch'&&tool==='sel'){const ev0=e.target.closest('.ev');if(ev0&&!ev0.classList.contains('ghost')&&(st.view==='day'||st.view==='week')){const col0=ev0.closest('.col'),x=e.clientX,y=e.clientY;lpCancel();
   LP={x,y,tm:setTimeout(()=>{LP=null;const o=occ(ev0.dataset.od).find(z=>z.id===ev0.dataset.id);if(!o||!col0)return;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
    const r=ev0.getBoundingClientRect(),edge=Math.min(22,r.height/3),type=y-r.top<edge?'top':r.bottom-y<edge?'bot':'move',m=snapM(y-col0.getBoundingClientRect().top);
@@ -859,6 +876,7 @@ $('cal').addEventListener('contextmenu',e=>{const el=e.target.closest('.ev,.mve'
  dpClose();const m=document.createElement('div');m.className='dp sp cmenu';m.setAttribute('role','menu');document.body.appendChild(m);DP={el:m,inp:null,btn:null};
  m.innerHTML=`<div class="cmh"><span class="dot" style="background:${bg(cat(o.c))}"></span><b>${esc(o.t||cat(o.c).name)}</b><small>${fm(o.s)} à ${fm(o.e)}</small></div>
   <button class="spo" data-x="edit">${I.pen||''}Modifier</button>
+  <button class="spo" data-x="copy">📋 Copier, puis coller où je veux</button>
   <button class="spo" data-x="dup">Dupliquer juste après</button>
   <button class="spo" data-x="tom">Copier au lendemain</button>
   ${pl?`<a class="spo" data-x="go" href="${esc(mapUrl(pl))}" target="_blank" rel="noopener">${icPin} Itinéraire</a><a class="spo" data-x="gm" href="${esc(gmapUrl(pl))}" target="_blank" rel="noopener">🗺️ Google Maps</a>`:''}
@@ -867,6 +885,7 @@ $('cal').addEventListener('contextmenu',e=>{const el=e.target.closest('.ev,.mve'
  m.onclick=ev=>{const cc=ev.target.closest('[data-cc]'),x=ev.target.closest('[data-x]');
   if(cc){snap();base.c=cc.dataset.cc;save();dpClose();cal();side();toast('Couleur changée','',true);return}
   if(!x)return;const a=x.dataset.x;if(a==='go'||a==='gm'){dpClose();return}dpClose();
+  if(a==='copy')return clipSet(o);
   if(a==='edit')editEv(o,false);
   else if(a==='dup'||a==='tom'){snap();const d=o.e-o.s;let s0=a==='dup'?o.e:o.s,date=a==='dup'?k:dkey(addD(pd(k),1));if(a==='dup'&&s0+d>END*60)s0=Math.max(START*60,END*60-d);
    st.ev.push({...base,id:uid(),date,s:s0,e:s0+d,rep:null,more:[],ex:[]});save();cal();side();toast(a==='dup'?'Copié juste après':'Copié au lendemain','',true)}
@@ -1372,7 +1391,7 @@ async function exportIcs(){const today=dkey(new Date()),list=st.ev.filter(e=>isR
   if(hasPat(e)){const r=e.rep,BD=['MO','TU','WE','TH','FR','SA','SU'];let R='RRULE:FREQ='+{d:'DAILY',wd:'WEEKLY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[r.f];
    if((r.i||1)>1)R+=';INTERVAL='+r.i;if(r.f==='wd')R+=';BYDAY=MO,TU,WE,TH,FR';if(r.f==='w')R+=';BYDAY='+(r.days&&r.days.length?r.days:[wd(pd(e.date))]).slice().sort().map(i=>BD[i]).join(',');
    if(r.until)R+=';UNTIL='+r.until.replace(/-/g,'')+'T235900';else if(r.count)R+=';COUNT='+r.count;L.push(R);(e.ex||[]).forEach(x=>L.push('EXDATE:'+icsD(x,e.s)))}
-  if(e.rem)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsE(e.t||c.name),'TRIGGER:-PT'+e.rem+'M','END:VALARM');
+  remsOf(e).forEach(r=>L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsE(e.t||c.name),'TRIGGER:-PT'+r+'M','END:VALARM'));
   L.push('END:VEVENT')});
  st.posts.filter(p=>p.due&&!p.done&&p.txt).forEach(p=>{L.push('BEGIN:VTODO','UID:'+p.id+'@agenda','DTSTAMP:'+stamp,'SUMMARY:'+icsE(p.txt),p.time?'DUE:'+icsD(p.due,fromT(p.time)):'DUE;VALUE=DATE:'+p.due.replace(/-/g,''));if(p.time)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsE(p.txt),'TRIGGER:PT0M','END:VALARM');L.push('END:VTODO')});
  L.push('END:VCALENDAR');const text=L.map(l=>l.length>74?l.match(/.{1,73}/g).join('\r\n '):l).join('\r\n');
@@ -1436,7 +1455,7 @@ function shopKey(){const S=shopSt();if(!S.key){const a=crypto.getRandomValues(ne
 function shopTotals(){const L=shopSt().items.filter(x=>x.cart);let all=0,left=0,unk=0;const by={};L.forEach(x=>{const v=(x.p||0)*(x.q||1);if(x.p==null&&!x.got)unk++;all+=v;if(!x.got){left+=v;by[x.s||'Autre']=(by[x.s||'Autre']||0)+v}});return{all,left,unk,by,n:L.filter(x=>!x.got).reduce((a,x)=>a+(x.q||1),0)}}
 let shopQ='',shopNew=null,shopRank=null;
 const shopOrd=(a,b)=>a==='DM'?-1:b==='DM'?1:a.localeCompare(b,'fr');
-const APPVER={n:'2.5',d:'9 déc. 2026, 23h23'};
+const APPVER={n:'2.7',d:'9 déc. 2026, 23h56'};
 const SIMC=new Map();
 const shopPic=x=>x.img?`<img alt="" src="${esc(x.img)}" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'noimg',textContent:'🛍️'}))">`:'<i class="noimg">🛍️</i>';
 function shopRow(x){return `<li class="sitem${x.got?' got':''}${shopNew===x.id?' snew':''}" data-i="${x.id}"><button class="sck" data-a="got" aria-label="${x.got?'Remettre dans le panier':'Marquer acheté'}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><div class="spic" data-a="edit">${shopPic(x)}</div><div class="sinfo" data-a="edit"><b>${esc(x.n)}</b><small>${x.p!=null?sEur(x.p)+' l’unité':'prix à compléter'}</small></div><div class="sctl">${x.got?'':`<div class="sqty"><button data-a="minus" aria-label="${(x.q||1)<=1?'Retirer du panier':'Un de moins'}">−</button><span>${x.q||1}</span><button data-a="plus" aria-label="Un de plus">+</button></div>`}<b class="ssum">${x.p!=null?sEur(x.p*(x.q||1)):'–'}</b></div></li>`}
@@ -1573,7 +1592,7 @@ async function pushSub(){if(!PUSH||!notifOK()||!('serviceWorker' in navigator))r
  let sub=await reg.pushManager.getSubscription();const key=u8(PUSH.key);
  if(sub&&sub.options&&sub.options.applicationServerKey){const k=new Uint8Array(sub.options.applicationServerKey);if(k.length!==key.length||k.some((x,i)=>x!==key[i])){await sub.unsubscribe();sub=null}}
  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});return sub}
-function pushItems(){const now=Date.now(),out=[];for(let i=0;i<15;i++){const dk=dkey(addD(new Date(),i));occ(dk).forEach(e=>{if(!e.rem)return;const at=pd(dk).getTime()+(e.s-e.rem)*60000;if(at>now-30000)out.push({k:(e.id+'-'+dk).slice(0,80),at,title:e.t||cat(e.c).name,body:'à '+fm(e.s)+(e.rem?' · dans '+(e.rem>=60?e.rem/60+' h':e.rem+' min'):'')})})}
+function pushItems(){const now=Date.now(),out=[];for(let i=0;i<15;i++){const dk=dkey(addD(new Date(),i));occ(dk).forEach(e=>{remsOf(e).forEach(r=>{const at=pd(dk).getTime()+(e.s-r)*60000;if(at>now-30000)out.push({k:(e.id+'-'+dk+'-'+r).slice(0,80),at,title:e.t||cat(e.c).name,body:'à '+fm(e.s)+' · '+(r>=1440?(r===1440?'demain':'dans '+r/1440+' jours'):'dans '+(r>=60?fd(r):r+' min'))})})})}
  if(st.focus&&$('focusZ')){const at=st.focus.s+st.focus.d*60000;if(at>now)out.push({k:'focus',at,title:'Concentration terminée 🌳',body:(st.focus.t?st.focus.t+' · ':'')+st.focus.d+' min, bravo !'})}
  st.posts.forEach(p=>{if(!p.due||!p.time||p.done)return;const at=pd(p.due).getTime()+fromT(p.time)*60000;if(at>now-30000&&at<now+15*86400000)out.push({k:'t-'+p.id,at,title:'Tâche',body:p.txt||'à faire'})});
  return out.sort((a,b)=>a.at-b.at).slice(0,300)}
@@ -1587,7 +1606,7 @@ function notifInvite(){if(st.ui.notifAsked||notifOK()||desk)return;try{if(!('Not
  st.ui.notifAsked=true;save();sheet(`<div class="wipe"><div class="wico" style="background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)">${I.bell}</div><h3>Active tes rappels</h3><p class="hint">Plume peut te prévenir avant chaque moment, avec une notification et un son doux. Tu choisis le délai pour chaque moment, et tu peux tout couper dans Rappels et sons.</p><div class="acts"><button class="btn" id="nLater">Plus tard</button><button class="btn pri" id="nYes">Autoriser</button></div></div>`,sh=>{sh.querySelector('#nLater').onclick=close;sh.querySelector('#nYes').onclick=()=>{close();askNotif(true)}})}
 function remind(title,body){chime();try{if(desk&&desk.notification)desk.notification.show({body:title+', '+body}).catch(()=>{})}catch(e){}toast(title+' · '+body,'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/></svg>');if(!(desk&&desk.notification)&&!pushOn())showNote(title,body,title+body)}
 function tick(){const n=new Date(),now=n.getTime();
- [0,1].forEach(i=>{const dk=dkey(addD(n,i));occ(dk).forEach(e=>{if(!e.rem)return;const at=pd(dk).getTime()+(e.s-e.rem)*60000,key=e.id+dk;if(now>=at&&now<at+1800000&&!fired.has(key)){fire(key);remind(e.t||cat(e.c).name,'à '+fm(e.s))}})});
+ [0,1].forEach(i=>{const dk=dkey(addD(n,i));occ(dk).forEach(e=>{remsOf(e).forEach(r=>{const at=pd(dk).getTime()+(e.s-r)*60000,key=e.id+dk+(r===(e.rem||0)&&!Array.isArray(e.rems)?'':'-'+r);if(now>=at&&now<at+1800000&&!fired.has(key)){fire(key);remind(e.t||cat(e.c).name,'à '+fm(e.s))}})})});
  st.posts.forEach(p=>{if(!p.due||!p.time||p.done)return;const at=pd(p.due).getTime()+fromT(p.time)*60000;if(now>=at&&now<at+1800000&&!fired.has(p.id)){fire(p.id);remind('Tâche',p.txt||'à faire')}});
  if(!drag&&!$('dlg').classList.contains('open')){cal();side();header()}wDraw();tray()}
 setInterval(tick,30000);

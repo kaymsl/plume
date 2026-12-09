@@ -7,7 +7,7 @@
 <title>Plume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script>window.PLUME_APPV="8d95f0ec";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
+<script>window.PLUME_APPV="cc7d0d60";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbf4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141016" media="(prefers-color-scheme: dark)">
@@ -632,6 +632,12 @@ body.live-on{overflow:hidden}
 .sdm{display:flex;align-items:center;gap:0.4rem;margin:0 0 0.6rem;background:var(--glass);border-radius:999px;padding:0.2rem 0.2rem 0.2rem 0.8rem;color:var(--mut)}.sdm svg{flex:none}.sdm input{flex:1;min-width:0;border:0;background:none;padding:0.4667rem 0.2rem;font:inherit;font-size:16px;color:var(--ink);outline:none}.sdm input::-webkit-search-cancel-button{display:none}
 .setw .row>.btn{flex:none;white-space:nowrap;padding-left:1rem;padding-right:1rem}
 .tph{display:flex;flex-direction:column;align-items:stretch;gap:0.4667rem}.tpin{width:100%;box-sizing:border-box;min-width:0;border:0;border-radius:0.6667rem;background:color-mix(in srgb,var(--ink) 6%,var(--card));padding:0.4rem 0.6rem;font:inherit;font-size:16px;color:var(--ink);text-align:center}.tpin.bad{box-shadow:0 0 0 2px #d1435b}
+#clipBar{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:800;display:flex;align-items:center;gap:0.6667rem;max-width:min(30rem,calc(100vw - 1.6rem));padding:0.6rem 0.6rem 0.6rem 0.9333rem;border-radius:1.2rem;background:var(--ink);color:var(--card);box-shadow:0 0.8rem 2rem -0.6rem #0007;animation:clipin .3s cubic-bezier(.2,.9,.3,1.2)}@keyframes clipin{from{transform:translate(-50%,1rem);opacity:0}}
+#clipBar .dot{flex:none;width:0.9333rem;height:0.9333rem;border-radius:50%}#clipBar .cbt{display:flex;flex-direction:column;min-width:0}#clipBar b{font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#clipBar small{font-size:0.7333rem;opacity:.75}#clipBar .btn{flex:none;background:var(--card);color:var(--ink);min-height:2.4rem;padding:0 0.9333rem}
+body.clip-on #cal .col{cursor:copy}body.clip-on .qa-fab,body.clip-on #qaB{visibility:hidden}
+.rmc{display:flex;flex-wrap:wrap;gap:0.4rem}.rmc button{border:0;border-radius:999px;padding:0.4667rem 0.8rem;font:inherit;font-size:0.8667rem;font-weight:700;background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--ink);cursor:var(--hand);touch-action:manipulation}.rmc button.on{background:var(--ink);color:var(--card)}.rmc .rmx{background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 22%,transparent)}
+.rmadd{display:flex;gap:0.4rem;margin-top:0.5333rem;align-items:center}.rmadd[hidden]{display:none}.rmadd input{width:5.3333rem;font:inherit;font-size:16px;border:0;border-radius:0.8rem;background:color-mix(in srgb,var(--ink) 6%,var(--card));padding:0.6rem 0.7333rem;color:var(--ink)}.rmadd select{width:auto}
+.flags .rmn{font-size:0.5667rem;font-weight:800;margin-left:-0.1333rem;opacity:.75}
 .appv{margin:1.0667rem 0 0.2667rem;text-align:center;font-size:0.7667rem;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .ssites{display:flex;flex-wrap:wrap;align-items:center;gap:0.3333rem;margin:0 0 0.6667rem}.ssites small{width:100%;font-size:0.7333rem;font-weight:800;color:var(--mut);margin:0 0.2667rem}
 .ssite{text-decoration:none;font-size:0.8rem;font-weight:800;padding:0.4rem 0.7333rem;border-radius:999px;background:color-mix(in srgb,var(--ink) 5%,var(--card));color:var(--ink);box-shadow:0 0 0 1px var(--line)}.ssite i{font-style:normal;font-weight:600;color:var(--mut);font-size:0.6667rem}
