@@ -26,3 +26,6 @@ Mise en ligne automatique opérationnelle (scripts/deploy.mjs, GitHub Actions, W
 
 ## Version 2.1, 9 déc. 2026, 22h27
 Numéro de version visible en bas des Paramètres. Il augmente à chaque mise à jour publiée (source/vnum.json, source/bump.py).
+
+## Version 2.2, 9 déc. 2026, 22h36
+Mode magasin plein écran (cocher en touchant, reste à payer, barre, filtre magasin, écran allumé, Courses terminées). Produits du panier visibles dans Mes produits avec pastille, retoucher ajoute un. Ordre des produits stable. Extension expliquée PC et Mac.

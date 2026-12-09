@@ -573,6 +573,22 @@ html.vt-zoom::view-transition-old(root){animation:vtout .22s ease both}html.vt-z
 .stot.z{opacity:.75}.stl{display:flex;flex-direction:column}.stl small,.str small{color:var(--mut);font-weight:700;font-size:0.7667rem}.stl b{font-size:1.8667rem;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
 .str{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
 .sby{display:flex;flex-wrap:wrap;gap:0.3333rem;width:100%}.sby span{font-size:0.7333rem;font-weight:700;padding:0.1333rem 0.5333rem;border-radius:999px;background:var(--card)}
+.slivego{width:100%;margin:0 0 0.8rem;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:center;gap:0.5333rem;min-height:3.0667rem;font-weight:800}
+#shopLive{position:fixed;inset:0;z-index:900;background:var(--bg,var(--card));display:flex;flex-direction:column;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.9,.3,1);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#shopLive.on{transform:none}
+body.live-on{overflow:hidden}
+.lvh{display:flex;align-items:center;gap:0.8rem;padding:0.8rem 1.0667rem 0.4rem}.lvtt{flex:1;display:flex;flex-direction:column}.lvtt small,.lvsum small{font-size:0.7333rem;font-weight:800;color:var(--mut)}.lvtt b{font-size:1.2rem}.lvsum{text-align:right;display:flex;flex-direction:column}.lvsum b{font-size:1.3333rem;font-variant-numeric:tabular-nums}
+.lvbar{height:0.3333rem;margin:0.2667rem 1.0667rem 0.6667rem;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}.lvbar i{display:block;height:100%;background:var(--acc);border-radius:999px;transition:width .4s}
+.lvst{display:flex;gap:0.4rem;overflow-x:auto;padding:0 1.0667rem 0.6667rem;scrollbar-width:none}.lvst::-webkit-scrollbar{display:none}.lvst button{flex:none;border:0;border-radius:999px;padding:0.5333rem 1rem;font:inherit;font-weight:800;font-size:0.9333rem;background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--ink)}.lvst button.on{background:var(--ink);color:var(--card)}
+.lvbody{flex:1;overflow-y:auto;padding:0 1.0667rem 1.0667rem;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.lvl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.5333rem}
+.lvi{display:flex;align-items:center;gap:0.8rem;padding:0.8rem;border-radius:1.2rem;background:color-mix(in srgb,var(--ink) 4.5%,var(--card));cursor:var(--hand);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .15s,opacity .25s}.lvi:active{transform:scale(.98)}
+.lvck{flex:none;width:2.4rem;height:2.4rem;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--ink) 30%,transparent);display:grid;place-items:center;color:transparent;transition:all .2s}
+.lvi.got .lvck,.lvi.pop .lvck{background:var(--acc);border-color:var(--acc);color:#fff}.lvi.pop{opacity:.4;transform:scale(.97)}
+.lvi .spic{width:3.7333rem;height:3.7333rem}.lvt{flex:1;min-width:0;display:flex;flex-direction:column;gap:0.1333rem}.lvt b{font-size:1.0667rem;line-height:1.25}.lvt small{font-size:0.8667rem;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}.lvt em{font-style:normal;color:var(--ink);font-weight:900;background:color-mix(in srgb,var(--acc) 25%,transparent);padding:0 0.3333rem;border-radius:0.4rem}
+.lvi.got{opacity:.5}.lvi.got .lvt b{text-decoration:line-through}
+.lvdh{margin:1.2rem 0.2667rem 0.5333rem;font-weight:800;font-size:0.8667rem;color:var(--mut)}
+.lvdone{display:flex;flex-direction:column;align-items:center;gap:0.4rem;padding:1.6rem 0;text-align:center}.lvdone b{font-size:1.2rem}.lvdone small{color:var(--mut);font-weight:700}.lvdone .btn{margin-top:0.5333rem}
+.lvtip{margin:0;padding:0.5333rem 1.0667rem 0.8rem;text-align:center;font-size:0.7333rem;color:var(--mut);font-weight:600}
 .slists{margin:0 0 0.8rem}.slh small{font-size:0.7333rem;font-weight:800;color:var(--mut);margin-left:0.2667rem}
 .slrow{display:flex;gap:0.4667rem;overflow-x:auto;scrollbar-width:none;padding:0.3333rem 0.0667rem 0.2rem;scroll-snap-type:x proximity}.slrow::-webkit-scrollbar{display:none}
 .slst{flex:none;position:relative;display:flex;align-items:stretch;border-radius:1rem;background:var(--glass);scroll-snap-align:start;min-width:9.3333rem;max-width:14rem;background:color-mix(in srgb,var(--ink) 4.5%,var(--card))}.slgo b{padding-right:0.2rem;line-height:1.2}
@@ -614,10 +630,12 @@ html.vt-zoom::view-transition-old(root){animation:vtout .22s ease both}html.vt-z
 .stile img,.stile .noimg{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:0.7333rem;pointer-events:none;padding:0.2667rem;box-sizing:border-box}
 .splus{position:absolute;top:0.7333rem;right:0.7333rem;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:1rem;box-shadow:0 0.2667rem 0.6667rem -0.2rem #0005}
 .stile span{flex:none;min-height:2.4em;max-height:2.4em;font-size:0.7667rem;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.stile small{font-size:0.7rem;color:var(--mut);font-weight:700;font-variant-numeric:tabular-nums}
+.stile.inc{box-shadow:inset 0 0 0 2px var(--acc)}.stile.inc .splus{background:var(--acc);color:#fff;width:auto;min-width:1.6rem;padding:0 0.4rem;border-radius:999px;font-size:0.8rem}
 .stip{margin:0.6rem 0.2667rem 0;font-size:0.7333rem}
 .lnkb{border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--ink);text-decoration:underline;cursor:var(--hand)}
 .sedp{display:flex;align-items:flex-start;gap:0.8rem;margin-bottom:0.6667rem}.sedi{flex:none;border:0;padding:0;width:5.3333rem;height:5.3333rem;border-radius:1rem;background:#fff;overflow:hidden;cursor:var(--hand);box-shadow:inset 0 0 0 1px var(--line)}.sedi img{display:block;width:100%;height:100%;object-fit:contain}
 .schips{display:flex;flex-wrap:wrap;gap:0.3333rem;margin:-0.2667rem 0 0.6667rem}.schips button{border:0;border-radius:999px;padding:0.3333rem 0.7333rem;font:inherit;font-size:0.8rem;font-weight:700;background:var(--glass);color:var(--mut);cursor:var(--hand)}.schips button.on{background:var(--ink);color:var(--card)}
+.sos{margin:0.6667rem 0 0}
 .sext{margin:0.6667rem 0;padding-left:1.2rem;font-size:0.8667rem;line-height:1.45}.sext li{margin-bottom:0.3333rem}
 .skey{display:flex;gap:0.4rem}.skey input{flex:1;min-width:0;font-family:ui-monospace,monospace;font-size:0.8rem}.sheet a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .sheet .qmsg{margin:0.4667rem 0 0;padding:0.4667rem 0.6667rem;border-radius:0.8rem;background:color-mix(in srgb,#e0a43a 14%,var(--sheet));font-size:0.8333rem;font-weight:600}
@@ -2289,7 +2307,7 @@ function shopSt(){if(!st.shop)st.shop={items:[],key:''};const S=st.shop;if(!S.it
 const shopOn=()=>{const S=shopSt();return S.on===undefined?(!!window.PLUME_ADMIN||/^marion/i.test((st.name||'').trim())||/marion/i.test(window.PLUME_ACCOUNT||'')):!!S.on};
 function shopKey(){const S=shopSt();if(!S.key){const a=crypto.getRandomValues(new Uint8Array(18));S.key='pl'+[...a].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,30);save()}return S.key}
 function shopTotals(){const L=shopSt().items.filter(x=>x.cart);let all=0,left=0,unk=0;const by={};L.forEach(x=>{const v=(x.p||0)*(x.q||1);if(x.p==null&&!x.got)unk++;all+=v;if(!x.got){left+=v;by[x.s||'Autre']=(by[x.s||'Autre']||0)+v}});return{all,left,unk,by,n:L.filter(x=>!x.got).reduce((a,x)=>a+(x.q||1),0)}}
-let shopQ='',shopNew=null;
+let shopQ='',shopNew=null,shopRank=null;
 const shopOrd=(a,b)=>a==='DM'?-1:b==='DM'?1:a.localeCompare(b,'fr');
 const APPVER={n:'__VN__',d:'__VD__'};
 const SIMC=new Map();
@@ -2301,21 +2319,22 @@ function shopUI(){const C=$('shopC');if(!C)return;const S=shopSt(),on=shopOn();C
  const y=scrollY,foc=document.activeElement&&document.activeElement.id==='shQ',ss=foc?[$('shQ').selectionStart,$('shQ').selectionEnd]:null;
  const T=shopTotals(),stores=[...new Set(S.items.map(x=>x.s||'Autre'))].sort(shopOrd);if(shopF&&!stores.includes(shopF))shopF='';
  const F=x=>!shopF||(x.s||'Autre')===shopF,q=strip(shopQ.trim()),Q=x=>!q||strip(x.n+' '+(x.s||'')).includes(q);
- const cart=S.items.filter(x=>x.cart&&!x.got&&F(x)),got=S.items.filter(x=>x.cart&&x.got&&F(x)),lib=S.items.filter(x=>!x.cart&&F(x)&&Q(x)).sort((a,b)=>(b.used||0)-(a.used||0)||b.at-a.at);
+ const cart=S.items.filter(x=>x.cart&&!x.got&&F(x)),got=S.items.filter(x=>x.cart&&x.got&&F(x)),lib=S.items.filter(x=>F(x)&&Q(x));if(!shopRank){shopRank=new Map([...S.items].sort((a,b)=>(b.used||0)-(a.used||0)||b.at-a.at).map((x,i)=>[x.id,i]))}lib.sort((a,b)=>(shopRank.has(a.id)?shopRank.get(a.id):-1-a.at/1e13)-(shopRank.has(b.id)?shopRank.get(b.id):-1-b.at/1e13));
  const groups={};cart.forEach(x=>(groups[x.s||'Autre']=groups[x.s||'Autre']||[]).push(x));const gk=Object.keys(groups).sort(shopOrd);
  const allGot=!cart.length&&got.length;
  C.innerHTML=`<h2>Mes courses <span class="sp"></span><button class="ib" id="shExt" aria-label="Ajouter depuis Chrome" title="Ajouter depuis Chrome"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button><button class="btn" id="shAdd" style="min-height:34px;padding:6px 12px;background:var(--glass)">+ Article</button></h2>
  ${T.n||allGot?`<div class="stot${T.n?'':' z'}"><div class="stl"><small>${allGot?'Tout est acheté':'Mon panier'}</small><b>${sEur(allGot?T.all:T.left)}</b></div><div class="str"><small>${T.n?T.n+' article'+(T.n>1?'s':''):allGot?got.length+' produit'+(got.length>1?'s':'')+' achetés':'vide'}${T.unk?' · '+T.unk+' sans prix':''}</small>${T.all>T.left&&!allGot?`<small>${sEur(T.all-T.left)} déjà dans le sac</small>`:''}</div>${gk.length>1||Object.keys(T.by).length>1?`<div class="sby">${Object.entries(T.by).sort((a,b)=>shopOrd(a[0],b[0])).map(([k,v])=>`<span>${esc(k)} ${sEur(v)}</span>`).join('')}</div>`:''}</div>`:''}
+ ${T.n?`<button class="btn slivego" id="shLive"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1"/><circle cx="17" cy="20.5" r="1"/></svg>Mode magasin, je coche en direct</button>`:''}
  ${shopListsHTML(S)}
  ${cart.length?gk.map(k=>`${gk.length>1?`<h4 class="sgh">${esc(k)}<small>${groups[k].reduce((a,x)=>a+(x.q||1),0)} · ${sEur(groups[k].reduce((a,x)=>a+(x.p||0)*(x.q||1),0))}</small></h4>`:''}<ul class="slist">${groups[k].map(shopRow).join('')}</ul>`).join(''):allGot?'':`<p class="sempty">Panier vide. Touche un produit plus bas pour l’ajouter.</p>`}
  ${got.length?`<details class="sgot"${shopGotOpen||allGot?' open':''}><summary>Dans le sac <span>${got.length}</span></summary><ul class="slist">${got.map(shopRow).join('')}</ul></details>`:''}
  ${S.items.some(x=>x.cart)?`<button class="btn sdone${allGot?' fin':''}" id="shDone">${allGot?'Courses terminées ✓':'Vider le panier'}</button>`:''}
- <div class="slibw"><h3 class="slibh">Mes produits <small>${S.items.filter(x=>!x.cart).length}</small></h3>
+ <div class="slibw"><h3 class="slibh">Mes produits <small>${S.items.length}</small></h3>
  <form class="sdm" id="shDm" role="search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="shQ" value="${esc(shopQ)}" placeholder="Chercher un produit" enterkeyhint="search" autocomplete="off"></form>
  <div class="ssites"><small>${shopQ.trim()?'Chercher « '+esc(shopQ.trim())+' » sur':'Sites'}</small>${SHOP_SITES.map(([n,u,pr])=>`<a class="ssite" href="${pr?u:u+encodeURIComponent(shopQ.trim())}" target="_blank" rel="noopener"${pr?' title="Prospekt, pas de recherche en ligne"':''}>${n}${pr?' <i>prospekt</i>':''} ↗</a>`).join('')}</div>
  ${stores.length>1?`<div class="sstores">${['',...stores].map(s=>`<button data-f="${esc(s)}" class="${shopF===s?'on':''}">${s?esc(s):'Tous'}</button>`).join('')}</div>`:''}
- ${lib.length?`<div class="slib">${lib.map(x=>`<button class="stile" data-i="${x.id}" aria-label="Mettre ${esc(x.n)} au panier">${shopPic(x)}<i class="splus">+</i><span>${esc(x.n)}</span><small>${x.p!=null?sEur(x.p):''}${x.p!=null&&stores.length>1?' · ':''}${stores.length>1?esc(x.s||''):''}</small></button>`).join('')}</div><p class="hint stip">Touche pour mettre au panier, appui long pour modifier.</p>`:q?`<p class="sempty">Rien de tel dans tes produits. Cherche‑le sur un site ci‑dessus, ou <button class="lnkb" id="shAddQ">ajoute‑le</button>.</p>`:`<p class="sempty">Tous tes produits sont dans le panier.</p>`}</div>`;
- C.querySelectorAll('img[src]').forEach(im=>{const k=im.getAttribute('src'),o=SIMC.get(k);if(o&&o!==im&&!o.isConnected&&o.complete&&o.naturalWidth){im.replaceWith(o)}else SIMC.set(k,im)});
+ ${lib.length?`<div class="slib">${lib.map(x=>`<button class="stile${x.cart&&!x.got?' inc':''}" data-i="${x.id}" aria-label="${x.cart&&!x.got?'Un de plus pour ':'Mettre '}${esc(x.n)}${x.cart&&!x.got?'':' au panier'}">${shopPic(x)}<i class="splus">${x.cart&&!x.got?'×'+(x.q||1):'+'}</i><span>${esc(x.n)}</span><small>${x.p!=null?sEur(x.p):''}${x.p!=null&&stores.length>1?' · ':''}${stores.length>1?esc(x.s||''):''}</small></button>`).join('')}</div><p class="hint stip">Touche pour mettre au panier (encore une fois pour en ajouter), appui long pour modifier.</p>`:q?`<p class="sempty">Rien de tel dans tes produits. Cherche‑le sur un site ci‑dessus, ou <button class="lnkb" id="shAddQ">ajoute‑le</button>.</p>`:`<p class="sempty">Ajoute ton premier produit avec + Article.</p>`}</div>`;
+ C.querySelectorAll('img[src]').forEach(im=>{const k=(im.closest('.sitem')?'r':'t')+im.getAttribute('src'),o=SIMC.get(k);if(o&&o!==im&&!o.isConnected&&o.complete&&o.naturalWidth){im.replaceWith(o)}else SIMC.set(k,im)});
  shopNew=null;if(foc){const i=$('shQ');i.focus({preventScroll:true});try{i.setSelectionRange(ss[0],ss[1])}catch(e){}}
  if(Math.abs(scrollY-y)>1)scrollTo({top:y,behavior:'instant'});const a2=ancSel&&C.querySelector(ancSel);if(a2){const d=a2.getBoundingClientRect().top-ancY;if(Math.abs(d)>1)scrollTo({top:scrollY+d,behavior:'instant'})}}
 function shopListsHTML(S){const L=S.lists||[];const tot=l=>l.items.reduce((a,r)=>{const x=S.items.find(i=>i.id===r.id);return a+(x&&x.p!=null?x.p*r.q:0)},0);
@@ -2337,6 +2356,27 @@ function shopListEdit(l){const S=shopSt(),isNew=!l;l=l?JSON.parse(JSON.stringify
    snap();l.n=n;l.items=[...sel].map(([id,q])=>({id,q}));S.lists=S.lists||[];const i=S.lists.findIndex(x=>x.id===l.id);if(i>=0)S.lists[i]=l;else S.lists.push(l);save();close();shopUI();toast(isNew?'Liste « '+n+' » créée':'Liste enregistrée')};
   if(!isNew)sh.querySelector('#lDel').onclick=()=>{snap();S.lists=(S.lists||[]).filter(x=>x.id!==l.id);save();close();shopUI();toast('Liste supprimée','',true)};
   if(isNew)setTimeout(()=>sh.querySelector('#lN').focus(),60)})}
+let shopLiveF='',wakeL=null;
+async function shopWake(on){try{if(on&&'wakeLock' in navigator&&!wakeL){wakeL=await navigator.wakeLock.request('screen');wakeL.addEventListener('release',()=>wakeL=null)}if(!on&&wakeL){await wakeL.release();wakeL=null}}catch(e){}}
+function shopLive(){let L=$('shopLive');if(!L){L=document.createElement('div');L.id='shopLive';L.setAttribute('role','dialog');L.setAttribute('aria-label','Mode magasin');document.body.appendChild(L);
+  L.addEventListener('click',e=>{const S=shopSt(),t=e.target;
+   if(t.closest('#lvX')){shopLiveClose();return}
+   if(t.closest('#lvFin')){snap();S.items.forEach(x=>{if(x.cart){x.cart=false;x.got=false;x.q=1}});save();shopLiveClose();shopUI();chime('bulle');toast('Courses terminées, bravo','',true);return}
+   const f=t.closest('[data-lf]');if(f){shopLiveF=f.dataset.lf;shopLiveDraw();return}
+   const r=t.closest('.lvi');if(r){const x=S.items.find(i=>i.id===r.dataset.i);if(!x)return;snap();x.got=!x.got;if(x.got){x.used=(x.used||0)+1;chime('bulle')}try{navigator.vibrate&&navigator.vibrate(x.got?[10,40,10]:8)}catch(_){}save();r.classList.add(x.got?'pop':'unpop');setTimeout(()=>{shopLiveDraw();shopUI()},x.got?260:0)}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('shopLive')&&$('shopLive').classList.contains('on'))shopWake(true)})}
+ shopLiveDraw();L.classList.add('on');document.body.classList.add('live-on');shopWake(true);history.pushState({live:1},'');}
+function shopLiveClose(){const L=$('shopLive');if(!L)return;L.classList.remove('on');document.body.classList.remove('live-on');shopWake(false);if(history.state&&history.state.live)history.back()}
+addEventListener('popstate',()=>{const L=$('shopLive');if(L&&L.classList.contains('on')){L.classList.remove('on');document.body.classList.remove('live-on');shopWake(false)}});
+function shopLiveDraw(){const L=$('shopLive');if(!L)return;const S=shopSt(),all=S.items.filter(x=>x.cart),stores=[...new Set(all.map(x=>x.s||'Autre'))].sort(shopOrd);if(shopLiveF&&!stores.includes(shopLiveF))shopLiveF='';
+ const F=x=>!shopLiveF||(x.s||'Autre')===shopLiveF,todo=all.filter(x=>!x.got&&F(x)),done=all.filter(x=>x.got&&F(x));
+ const left=all.filter(x=>!x.got).reduce((a,x)=>a+(x.p||0)*(x.q||1),0),paid=all.filter(x=>x.got).reduce((a,x)=>a+(x.p||0)*(x.q||1),0),n=all.length,k=all.filter(x=>x.got).length;
+ const row=x=>`<li class="lvi${x.got?' got':''}" data-i="${x.id}"><span class="lvck"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="spic">${shopPic(x)}</span><span class="lvt"><b>${esc(x.n)}</b><small>${(x.q||1)>1?'<em>× '+x.q+'</em> ':''}${x.p!=null?sEur(x.p*(x.q||1)):''}${stores.length>1&&!shopLiveF?' · '+esc(x.s||''):''}</small></span></li>`;
+ L.innerHTML=`<div class="lvh"><button class="ib" id="lvX" aria-label="Fermer le mode magasin"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="lvtt"><small>En magasin</small><b>${k} / ${n} dans le sac</b></div><div class="lvsum"><small>Reste</small><b>${sEur(left)}</b></div></div>
+ <div class="lvbar"><i style="width:${n?Math.round(k/n*100):0}%"></i></div>
+ ${stores.length>1?`<div class="lvst">${['',...stores].map(s=>`<button data-lf="${esc(s)}" class="${shopLiveF===s?'on':''}">${s?esc(s):'Tout'}</button>`).join('')}</div>`:''}
+ <div class="lvbody"><ul class="lvl">${todo.map(row).join('')}</ul>${!todo.length?`<div class="lvdone"><b>${k===n?'Tout est dans le sac 🎉':'Rien ici'}</b><small>${k===n?'Total payé '+sEur(paid):''}</small>${k===n?'<button class="btn pri" id="lvFin">Courses terminées</button>':''}</div>`:''}${done.length?`<p class="lvdh">Dans le sac · ${done.length}</p><ul class="lvl">${done.map(row).join('')}</ul>`:''}</div>
+ <p class="lvtip">Touche un produit pour le cocher, retouche pour le décocher. L’écran reste allumé.</p>`}
 function shopEdit(x,pre){const isNew=!x;x=x||{id:uid(),n:pre||'',p:null,s:shopF||'DM',img:'',u:'',q:1,cart:true,got:false,at:Date.now()};
  const opts=[...new Set(['DM','Lidl','Leclerc','Woolworth','Penny',...shopSt().items.map(i=>i.s).filter(Boolean)])];
  sheet(`<h3>${isNew?'Nouvel article':'Modifier'}</h3><div class="sedp"><button type="button" class="sedi" id="sPic" aria-label="Changer la photo">${x.img?`<img alt="" src="${esc(x.img)}" referrerpolicy="no-referrer">`:'<i class="noimg">📷</i>'}</button><div class="f" style="flex:1;margin:0"><label for="sN">Produit</label><textarea id="sN" rows="2" maxlength="120" placeholder="Ex. Balea shampoing">${esc(x.n)}</textarea></div></div>
@@ -2353,13 +2393,17 @@ function shopEdit(x,pre){const isNew=!x;x=x||{id:uid(),n:pre||'',p:null,s:shopF|
    snap();Object.assign(x,{n,p:pv===''||isNaN(+pv)?null:Math.round(+pv*100)/100,s:sh.querySelector('#sS').value.trim()||'Autre',u:/^https?:\/\//.test(sh.querySelector('#sU').value.trim())?sh.querySelector('#sU').value.trim():'',img});if(isNew){shopSt().items.unshift(x);shopNew=x.id;shopQ=''}save();close();shopUI();if(isNew){chime('bulle');toast('Ajouté au panier')}};
   if(!isNew)sh.querySelector('#sDel').onclick=()=>{snap();const S=shopSt();if(x.u){S.gone=S.gone||[];if(!S.gone.includes(x.u))S.gone.push(x.u)}S.items=S.items.filter(i=>i!==x);save();close();shopUI();toast('Produit supprimé','',true)};
   if(isNew)setTimeout(()=>sh.querySelector('#sN').focus(),60)})}
+let shopOs=/Mac|iPhone|iPad/.test((navigator.platform||'')+' '+navigator.userAgent)?'mac':'pc';
 function shopExt(){const k=shopKey();
  sheet(`<h3>Ajouter depuis Chrome</h3><p class="hint">Sur ton PC, l’extension Plume ajoute en un clic le produit de la page ouverte, chez DM, Leclerc, Lidl ou n’importe quel site. Il arrive tout seul dans Mes produits, et tu le mets au panier quand tu veux.</p>
- <ol class="sext"><li>Télécharge l’extension et dézippe le dossier.</li><li>Dans Chrome, ouvre <b>chrome://extensions</b>, active <b>Mode développeur</b> en haut à droite, puis <b>Charger l’extension non empaquetée</b> et choisis le dossier.</li><li>Épingle l’icône Plume (la pièce de puzzle), clique dessus et colle ta clé une seule fois.</li></ol>
+ <div class="seg sos" id="sOs"><button data-os="pc"${shopOs==='pc'?' class="on"':''}>PC Windows</button><button data-os="mac"${shopOs==='mac'?' class="on"':''}>Mac</button></div>
+ <ol class="sext">${shopOs==='mac'?`<li>Télécharge l’extension. Le Mac la décompresse tout seul dans Téléchargements (sinon double‑clique sur le fichier .zip).</li><li>Ouvre Chrome, Brave ou Edge et tape <b>chrome://extensions</b> dans la barre d’adresse (sur Edge, <b>edge://extensions</b>).</li><li>Active <b>Mode développeur</b> en haut à droite, clique sur <b>Charger l’extension non empaquetée</b> et choisis le dossier <b>plume-extension</b>.</li><li>Épingle l’icône Plume (la pièce de puzzle en haut à droite), clique dessus et colle ta clé une seule fois.</li>`:`<li>Télécharge l’extension. Dans Téléchargements, fais un clic droit sur le fichier .zip puis <b>Extraire tout</b>.</li><li>Ouvre Chrome, Brave ou Edge et tape <b>chrome://extensions</b> dans la barre d’adresse (sur Edge, <b>edge://extensions</b>).</li><li>Active <b>Mode développeur</b> en haut à droite, clique sur <b>Charger l’extension non empaquetée</b> et choisis le dossier <b>plume-extension</b>.</li><li>Épingle l’icône Plume (la pièce de puzzle en haut à droite), clique dessus et colle ta clé une seule fois.</li>`}</ol>
+ <p class="hint">Marche avec Chrome, Brave et Edge, sur Mac comme sur PC. Safari n’est pas pris en charge.</p>
  <div class="f"><label>Ta clé Plume</label><div class="skey"><input type="text" readonly value="${k}" id="sKey"><button class="btn" id="sKc">Copier</button></div><span class="hint">Elle sert seulement à déposer des articles dans tes courses. Garde‑la pour toi.</span></div>
  ${SHOPW?'':'<p class="qmsg">Les articles de l’extension arrivent dans l’app Plume (plume-note.web.app), pas dans cette version.</p>'}
  <div class="acts"><button class="btn l" id="sKn">Nouvelle clé</button><a class="btn acc" href="https://plume-note.web.app/plume-extension.zip" download>Télécharger</a><button class="btn pri" id="sKo">Fermer</button></div>`,sh=>{
   sh.querySelector('#sKc').onclick=async()=>{try{await navigator.clipboard.writeText(k);toast('Clé copiée')}catch(e){sh.querySelector('#sKey').select()}};
+  sh.querySelector('#sOs').onclick=e=>{const b=e.target.closest('[data-os]');if(!b||b.dataset.os===shopOs)return;shopOs=b.dataset.os;close();setTimeout(shopExt,0)};
   sh.querySelector('#sKo').onclick=close;sh.querySelector('#sKn').onclick=()=>{shopSt().key='';shopKey();shopExt();toast('Nouvelle clé, recolle‑la dans l’extension')};shopPull()})}
 let shopBusy=false;
 async function shopPull(){const S=st.shop;if(!S||!shopOn()||!S.key||!SHOPW||shopBusy||!navigator.onLine)return;shopBusy=true;
@@ -2371,11 +2415,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)shopPull()
 (()=>{const C=$('shopC');if(!C)return;C.style.overflowAnchor='none';
  const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
  C.addEventListener('click',e=>{const S=shopSt(),t=e.target;
+  if(t.closest('#shLive'))return shopLive();
   if(t.closest('#shAdd'))return shopEdit();if(t.closest('#shList'))return shopListEdit();
   const ls=t.closest('.slst[data-l]');if(ls){const l=(S.lists||[]).find(x=>x.id===ls.dataset.l);if(!l)return;if(t.closest('[data-a=led]'))return shopListEdit(l);return shopListAdd(l)}if(t.closest('#shExt'))return shopExt();if(t.closest('#shAddQ'))return shopEdit(null,shopQ.trim());
   if(t.closest('#shDone')){snap();const fin=!S.items.some(x=>x.cart&&!x.got);S.items.forEach(x=>{if(x.cart){x.cart=false;x.got=false;x.q=1}});save();shopUI();chime('bulle');toast(fin?'Courses terminées, bravo':'Panier vidé','',true);return}
   const f=t.closest('[data-f]');if(f){shopF=f.dataset.f;shopUI();return}
-  const tile=t.closest('.stile');if(tile){if(lpDone){lpDone=false;return}const x=S.items.find(i=>i.id===tile.dataset.i);if(x){snap();x.cart=true;x.got=false;x.q=1;x.used=(x.used||0)+1;shopNew=x.id;save();buzz();chime('bulle');shopAnc='.slibw';shopUI();toast(x.n.split(',')[0]+' au panier','',true)}return}
+  const tile=t.closest('.stile');if(tile){if(lpDone){lpDone=false;return}const x=S.items.find(i=>i.id===tile.dataset.i);if(x){snap();const was=x.cart&&!x.got;if(was)x.q=Math.min(99,(x.q||1)+1);else{x.cart=true;x.got=false;x.q=1;shopNew=x.id}x.used=(x.used||0)+1;save();buzz();chime('bulle');shopAnc='.stile[data-i="'+x.id+'"]';shopUI();toast(was?x.n.split(',')[0]+' ×'+x.q+' dans le panier':x.n.split(',')[0]+' au panier','',true)}return}
   const li=t.closest('.sitem'),a=t.closest('[data-a]');if(!li||!a)return;const x=S.items.find(i=>i.id===li.dataset.i);if(!x)return;
   if(a.dataset.a==='edit')return shopEdit(x);
   snap();shopAnc=a.dataset.a==='got'||(a.dataset.a==='minus'&&(x.q||1)<=1)?'.stot':'.sitem[data-i="'+x.id+'"]';
