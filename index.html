@@ -7,7 +7,7 @@
 <title>Plume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script>window.PLUME_APPV="676e9b9e";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
+<script>window.PLUME_APPV="7173381d";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbf4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141016" media="(prefers-color-scheme: dark)">
@@ -618,7 +618,7 @@ html.wv-lock,html.wv-lock body{overflow:hidden}
 }
 @media (max-width:560px){.pal .thint{display:none!important}.pal .tb.more{order:0}}
 .cal,body,html{overflow-anchor:none}
-.ev.eph.ephc{background-image:none!important;border:1.5px dashed color-mix(in srgb,currentColor 35%,transparent)!important;color:#2b2232}
+.ev.eph.ephc{background:var(--ec)!important;border:1.5px dashed color-mix(in srgb,currentColor 35%,transparent)!important;color:#2b2232}
 .cpick .dot.efree{background:repeating-linear-gradient(135deg,#f4eef9 0 3px,#ddd0ea 3px 6px);box-shadow:0 0 0 1.5px #b7a6cc inset}
 .ecols{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.6667rem}.ecols button{width:2rem;height:2rem;border-radius:50%;border:0;padding:0;box-shadow:inset 0 0 0 1px #0000001a}.ecols button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
 .ecols button.none{background:repeating-linear-gradient(135deg,#f4eef9 0 4px,#e6dcf0 4px 8px)}
@@ -629,6 +629,13 @@ body.lifting{-webkit-user-select:none;user-select:none}body.lifting .cal{touch-a
 .liftm button{border:0;background:var(--soft);color:var(--ink);font:inherit;font-weight:700;font-size:0.9333rem;border-radius:0.9333rem;padding:0.5333rem 0.7333rem;white-space:nowrap}.liftm button.del{color:#b4384f}
 .cal .ev{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .post .txt{white-space:pre-wrap}
+.gmap{display:block;margin-top:0.5333rem;color:var(--acc);font-weight:700;font-size:0.9333rem;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gmap:active{opacity:.6}
+.ev.wrap b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:calc(0.8667rem * var(--fs,1) * var(--k,1))!important;line-height:1.15;padding-right:1.2rem}
+.ev.wrap span{font-size:calc(0.7333rem * var(--fs,1) * var(--k,1))!important;white-space:normal}
+.ev.wrap.xs{flex-wrap:nowrap}.ev.wrap.xs b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(0.8rem * var(--fs,1) * var(--k,1))!important;padding-right:0}.ev.wrap.xs span{white-space:nowrap}
+@media (hover:hover) and (pointer:fine){.cg .ev.wrap:hover{height:auto!important;min-height:var(--h);z-index:25;overflow:visible;box-shadow:0 0.8rem 1.6rem -0.6rem #0004}
+ .cg .ev.wrap.xs:hover{display:block;padding:0.3333rem 0.5333rem;border-radius:0.8rem}.cg .ev.wrap.xs:hover b{white-space:normal;overflow:visible;font-size:0.8667rem!important}.cg .ev.wrap.xs:hover span{display:block!important;font-size:0.7333rem!important}}
+#slV{margin-bottom:0.8rem}#slV button{flex:1}.slnote{text-align:center;color:var(--mut);font-size:0.8667rem;font-weight:600;margin:0.4rem 0.4rem 0.6rem}.slback{display:block;margin:0 auto 0.6rem;background:var(--soft)}
 .catrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:0.5333rem;align-items:center;margin-bottom:0.5333rem}
 .sw{display:flex;align-items:center;gap:0.4rem;font-size:0.8667rem;font-weight:700;color:var(--mut);white-space:nowrap}
 .elinks{display:grid;gap:0.4rem;margin-bottom:0.5333rem}
@@ -749,7 +756,7 @@ body.calm *{animation:none!important;transition:none!important}
     <button class="btn ic zoomb" id="zoomB" aria-label="Zoom du calendrier" data-z="0"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/><path class="zp" d="M8 10.5h5"/><path class="zp2" d="M10.5 8v5"/></svg><i class="zd"><b></b><b></b><b></b></i></button>
     <button class="btn ic" id="fit" aria-label="Ajuster à l’écran"></button></div>
    </div>
-   <div class="qrow"><div class="qa"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="text" id="qa" autocomplete="off" placeholder="Ajouter vite, ex. Musée jeudi 10h 18h" data-phs="Ajouter, ex. Sport jeudi 18h" aria-label="Saisie rapide"><kbd>⌘K</kbd><button class="qgo" id="qgo" type="button">Ajouter</button><div class="qp" id="qp"></div></div>
+   <div class="qrow"><div class="qa"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="text" id="qa" autocomplete="off" enterkeyhint="done" placeholder="Ajouter vite, ex. Musée jeudi 10h 18h" data-phs="Ajouter, ex. Sport jeudi 18h" aria-label="Saisie rapide"><kbd>⌘K</kbd><button class="qgo" id="qgo" type="button">Ajouter</button><div class="qp" id="qp"></div></div>
    <button class="btn ic qab" id="qaB" aria-expanded="false" aria-label="Ajouter vite" title="Ajouter vite"><span>✨</span></button>
    <button class="btn ic toolsb" id="toolsB" aria-label="Outils" aria-expanded="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
    <div class="pal" id="pal"></div></div>
