@@ -73,6 +73,7 @@ async function schema(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS items (dev TEXT NOT NULL, k TEXT NOT NULL, at INTEGER NOT NULL, title TEXT, body TEXT, PRIMARY KEY (dev, k))'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS items_at ON items (at)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS shop (h TEXT NOT NULL, id TEXT NOT NULL, at INTEGER NOT NULL, v TEXT NOT NULL, PRIMARY KEY (h, id))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS otp (email TEXT PRIMARY KEY, h TEXT, exp INTEGER, tries INTEGER, sent INTEGER, hour INTEGER, nhour INTEGER)')]);
 }
 
@@ -89,6 +90,7 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/') { await schema(env); return json(o, { ok: true, service: 'plume', key: (await getVapid(env)).pub, otp: !!(env.SA && (await gmailReady(env) || (env.BREVO_KEY && env.SENDER))), mail: (await gmailReady(env)) ? 'gmail' : 'brevo'}); }
     if (req.method === 'GET' && url.pathname.startsWith('/gmail/')) { await schema(env); return gmailRoute(env, url); }
+    if (req.method === 'POST' && (url.pathname === '/shop/add' || url.pathname === '/shop/take')) { await schema(env); return shop(env, o, url.pathname, req); }
     if (req.method !== 'POST' || !ORIGINS.includes(o)) return json(o, { error: 'forbidden' }, 403);
     let d; try { d = await req.json(); } catch (e) { return json(o, { error: 'bad json' }, 400); }
     if (url.pathname === '/otp/send' || url.pathname === '/otp/verify') { await schema(env); return otp(env, o, url.pathname, d); }
@@ -293,4 +295,31 @@ async function sendMail(env, to, subject, html, text) {
     return r.ok;
   }
   return false;
+}
+
+// Courses : l'extension Chrome dépose un article, l'app le récupère puis il est effacé ici.
+const shopHash = async k => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('plume-shop:' + k)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const shopStr = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
+const shopUrl = v => { const u = shopStr(v, 1000); return /^https:\/\/[^\s"<>]+$/i.test(u) ? u : ''; };
+async function shop(env, o, path, req) {
+  const h0 = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' };
+  const out = (d, st = 200) => new Response(JSON.stringify(d), { status: st, headers: ORIGINS.includes(o) ? { 'Content-Type': 'application/json', ...cors(o) } : h0 });
+  let d; try { d = await req.json(); } catch (e) { return out({ error: 'bad json' }, 400); }
+  if (!okId(d.k)) return out({ error: 'clé' }, 400);
+  const h = await shopHash(d.k);
+  if (path === '/shop/add') {
+    const it = d.item || {}, n = shopStr(it.n, 120);
+    if (!n) return out({ error: 'nom' }, 400);
+    const p = typeof it.p === 'number' && isFinite(it.p) && it.p >= 0 && it.p < 100000 ? Math.round(it.p * 100) / 100 : null;
+    const v = JSON.stringify({ n, p, s: shopStr(it.s, 40) || 'Autre', img: shopUrl(it.img), u: shopUrl(it.u) });
+    const c = await env.DB.prepare('SELECT COUNT(*) AS c FROM shop WHERE h = ?').bind(h).first();
+    if (c && c.c >= 200) return out({ error: 'trop d’articles en attente, ouvre Plume' }, 429);
+    await env.DB.prepare('INSERT INTO shop (h, id, at, v) VALUES (?, ?, ?, ?)').bind(h, crypto.randomUUID(), Date.now(), v).run();
+    return out({ ok: true });
+  }
+  if (!ORIGINS.includes(o)) return out({ error: 'forbidden' }, 403);
+  const r = await env.DB.prepare('SELECT id, v FROM shop WHERE h = ? ORDER BY at LIMIT 100').bind(h).all();
+  const rows = r.results || [];
+  if (rows.length) await env.DB.batch(rows.map(x => env.DB.prepare('DELETE FROM shop WHERE h = ? AND id = ?').bind(h, x.id)));
+  return out({ ok: true, items: rows.map(x => { try { return JSON.parse(x.v); } catch (e) { return null; } }).filter(Boolean) });
 }

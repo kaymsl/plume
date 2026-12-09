@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Plume, ajouter à mes courses",
+  "short_name": "Plume",
+  "version": "1.0.0",
+  "description": "Ajoute le produit de la page ouverte (DM, Leclerc, Lidl ou autre) dans la section Courses de Plume.",
+  "action": { "default_popup": "popup.html", "default_title": "Ajouter à Plume", "default_icon": { "16": "icon16.png", "32": "icon32.png", "48": "icon48.png", "128": "icon128.png" } },
+  "icons": { "16": "icon16.png", "32": "icon32.png", "48": "icon48.png", "128": "icon128.png" },
+  "permissions": ["activeTab", "scripting", "storage", "contextMenus"],
+  "host_permissions": ["https://plume.marion-massolin.workers.dev/*"],
+  "background": { "service_worker": "bg.js" }
+}

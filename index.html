@@ -7,7 +7,7 @@
 <title>Plume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script>window.PLUME_APPV="69e7a84a";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
+<script>window.PLUME_APPV="7cdbe47a";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbf4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141016" media="(prefers-color-scheme: dark)">
@@ -160,6 +160,9 @@ input[type=text],input[type=url],textarea,[contenteditable]{cursor:text}
 .ev em{display:block;font-style:normal;margin-top:0.2rem;opacity:.85;overflow:hidden}
 .ev .flags{position:absolute;top:0.4rem;right:0.4rem;display:flex;gap:0.2rem}
 .ev .flags svg{width:0.8667rem;height:0.8667rem;opacity:.65}
+.ev .ninfo{width:0.9333rem;height:0.9333rem;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font:800 0.5667rem/1 Georgia,serif;font-style:italic;opacity:.7;cursor:help;flex:none}.ev .ninfo:hover{opacity:1}
+.cg.wkg .ev .ninfo{display:none}
+#evtip{position:fixed;z-index:9999;max-width:min(18rem,80vw);padding:0.5333rem 0.7333rem;border-radius:0.8rem;background:var(--ink);color:var(--card);font-size:0.8rem;line-height:1.4;font-weight:600;white-space:pre-wrap;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;box-shadow:0 0.6rem 1.6rem -0.6rem #0006}#evtip.on{opacity:1;transform:none}
 .ev .rz{position:absolute;left:0;right:0;height:0.6667rem;cursor:ns-resize}
 .ev .rz.t{top:0}.ev .rz.b{bottom:0}
 .ev.ghost{opacity:.6;pointer-events:none;outline:0.1333rem dashed #2b223266;animation:none}
@@ -203,6 +206,7 @@ input[type=text],input[type=url],textarea,[contenteditable]{cursor:text}
 .zzz .zst{animation:zst 3.2s ease-in-out infinite}@keyframes zst{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.zzz *{animation:none!important;opacity:1!important}}
 .nimg{margin:-6px -6px 1.0667rem;height:12rem;border-radius:1.4667rem;overflow:hidden;background:#2a1d5c url(nuit.jpg) 50% 40%/cover no-repeat;box-shadow:0 0.6667rem 2rem -14px #2a1d5c}
+.slcal{margin-top:0.4rem}
 .nimg img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
 .sopt{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.3,1,.4,1)}.sopt>div{overflow:hidden;display:grid;gap:0.1333rem}.sopt.open{grid-template-rows:1fr}
 .ib{border:0;background:transparent;width:2.1333rem;height:2.1333rem;border-radius:0.6667rem;display:grid;place-items:center;color:var(--mut);transition:background .2s,color .2s}.ib:hover,.ib.on{background:var(--soft);color:var(--ink)}.srow{display:flex;align-items:center;justify-content:space-between;gap:0.6667rem;padding:0.4rem 0.1333rem;font-weight:700;font-size:0.9333rem}.srow .sw3{transform:scale(.86);transform-origin:right center}
@@ -573,6 +577,43 @@ html.vt-zoom::view-transition-old(root){animation:vtout .22s ease both}html.vt-z
 .nt.hasc .nm::after{background:linear-gradient(var(--nc),color-mix(in srgb,var(--nc) 25%,var(--line)))}
 .nt.hasc .nd{background:color-mix(in srgb,var(--nc) 75%,#b0436e);box-shadow:0 0 0 0.25rem color-mix(in srgb,var(--nc) 55%,transparent)}
 .nt.hasc .ne{border-radius:50%;background:var(--nc);width:2rem;height:2rem;display:grid;place-items:center;font-size:1.1333rem;line-height:1}
+
+.shopc h2 .ib{margin-right:0.2667rem}
+.stot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.4rem 0.8rem;padding:0.9333rem 1.0667rem;border-radius:1.2rem;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 22%,var(--sheet)),color-mix(in srgb,var(--acc) 8%,var(--sheet)));margin-bottom:0.8rem}
+.stot.z{opacity:.75}.stl{display:flex;flex-direction:column}.stl small,.str small{color:var(--mut);font-weight:700;font-size:0.7667rem}.stl b{font-size:1.8667rem;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.str{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.sby{display:flex;flex-wrap:wrap;gap:0.3333rem;width:100%}.sby span{font-size:0.7333rem;font-weight:700;padding:0.1333rem 0.5333rem;border-radius:999px;background:var(--card)}
+.sgh{display:flex;align-items:baseline;justify-content:space-between;margin:0.8rem 0.2667rem 0.4rem;font-size:0.8667rem}.sgh small{color:var(--mut);font-weight:700;font-size:0.7333rem}
+.slist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.4rem}
+.sitem{display:flex;align-items:center;gap:0.6rem;padding:0.4667rem 0.4667rem 0.4667rem 0.5333rem;border-radius:1.0667rem;background:var(--glass);transition:opacity .2s}
+.sitem.snew{animation:snew .45s cubic-bezier(.2,.9,.3,1.2)}@keyframes snew{from{transform:translateY(-0.4rem) scale(.97);opacity:0}}
+.sck{flex:none;width:1.8667rem;height:1.8667rem;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 28%,transparent);background:none;color:transparent;display:grid;place-items:center;cursor:var(--hand);padding:0;transition:background .15s,transform .15s}.sck:active{transform:scale(.88)}
+.sitem.got .sck{background:var(--acc);border-color:var(--acc);color:#fff}.sitem.got .sinfo b{text-decoration:line-through;opacity:.55}.sitem.got .spic{opacity:.45}
+.spic{flex:none;width:3.2rem;height:3.2rem;border-radius:0.8rem;overflow:hidden;background:#fff;display:grid;place-items:center;cursor:var(--hand)}.spic img{width:100%;height:100%;object-fit:contain}
+.noimg{font-style:normal;font-size:1.4rem;display:grid;place-items:center;width:100%;height:100%}
+.sinfo{flex:1;min-width:0;cursor:var(--hand)}.sinfo b{font-size:0.8667rem;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.sinfo small{color:var(--mut);font-weight:700;font-size:0.7667rem;font-variant-numeric:tabular-nums}
+.sqty{flex:none;display:flex;align-items:center;background:var(--card);border-radius:999px;padding:0.1333rem}.sqty button{width:2.4rem;height:2.4rem;border:0;border-radius:50%;background:none;font:inherit;font-size:1.2rem;font-weight:800;color:var(--ink);cursor:var(--hand);display:grid;place-items:center;touch-action:manipulation}.sqty button:active{background:var(--glass)}.sqty span{min-width:1.2rem;text-align:center;font-weight:800;font-size:0.9333rem;font-variant-numeric:tabular-nums}
+.ssum{flex:none;font-size:0.8333rem;padding-right:0.4rem}
+.sgot{margin-top:0.8rem}.sgot summary{cursor:var(--hand);font-weight:800;font-size:0.8667rem;color:var(--mut);padding:0.2667rem;margin-bottom:0.4rem;list-style-position:inside}.sgot summary span{background:var(--glass);border-radius:999px;padding:0 0.4667rem;margin-left:0.2667rem}
+.sdone{width:100%;margin-top:0.8rem;background:var(--glass)}.sdone.fin{background:var(--ink);color:var(--card)}
+.sempty{margin:0.4rem 0.2667rem;color:var(--mut);font-size:0.8667rem;font-weight:600}
+.slibw{margin-top:1.2rem;padding-top:1.0667rem;border-top:1px dashed var(--line)}
+.slibh{display:flex;align-items:baseline;gap:0.4rem;margin:0 0 0.6rem;font-size:0.9333rem}.slibh small{color:var(--mut);font-weight:700;font-size:0.7333rem}
+.sdm{display:flex;align-items:center;gap:0.4rem;margin:0 0 0.6rem;background:var(--glass);border-radius:999px;padding:0.2rem 0.2rem 0.2rem 0.8rem;color:var(--mut)}.sdm svg{flex:none}.sdm input{flex:1;min-width:0;border:0;background:none;padding:0.4667rem 0.2rem;font:inherit;font-size:16px;color:var(--ink);outline:none}.sdm input::-webkit-search-cancel-button{display:none}
+.sdm .btn{flex:none;min-height:2.2667rem;padding:0 0.8rem;border-radius:999px;background:#e2001a17;color:#b3001b;font-weight:800;font-size:0.8rem}
+.sstores{display:flex;gap:0.3333rem;overflow-x:auto;scrollbar-width:none;margin:0 0 0.6667rem}.sstores::-webkit-scrollbar{display:none}.sstores button{flex:none;border:0;border-radius:999px;padding:0.3333rem 0.8rem;font:inherit;font-size:0.8333rem;font-weight:700;background:var(--glass);color:var(--mut);cursor:var(--hand)}.sstores button.on{background:var(--ink);color:var(--card)}
+.slib{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.4rem,1fr));gap:0.5333rem}
+.stile{position:relative;border:0;background:var(--glass);border-radius:1rem;padding:0.4667rem;display:flex;flex-direction:column;gap:0.2667rem;text-align:left;font:inherit;color:var(--ink);cursor:var(--hand);-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .15s}.stile:active{transform:scale(.95)}
+.stile img,.stile .noimg{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:0.7333rem;pointer-events:none}
+.splus{position:absolute;top:0.7333rem;right:0.7333rem;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:1rem;box-shadow:0 0.2667rem 0.6667rem -0.2rem #0005}
+.stile span{flex:none;min-height:2.4em;max-height:2.4em;font-size:0.7667rem;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.stile small{font-size:0.7rem;color:var(--mut);font-weight:700;font-variant-numeric:tabular-nums}
+.stip{margin:0.6rem 0.2667rem 0;font-size:0.7333rem}
+.lnkb{border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--ink);text-decoration:underline;cursor:var(--hand)}
+.sedp{display:flex;align-items:flex-start;gap:0.8rem;margin-bottom:0.6667rem}.sedi{flex:none;border:0;padding:0;width:5.3333rem;height:5.3333rem;border-radius:1rem;background:#fff;overflow:hidden;cursor:var(--hand);box-shadow:inset 0 0 0 1px var(--line)}.sedi img{width:100%;height:100%;object-fit:contain}
+.schips{display:flex;flex-wrap:wrap;gap:0.3333rem;margin:-0.2667rem 0 0.6667rem}.schips button{border:0;border-radius:999px;padding:0.3333rem 0.7333rem;font:inherit;font-size:0.8rem;font-weight:700;background:var(--glass);color:var(--mut);cursor:var(--hand)}.schips button.on{background:var(--ink);color:var(--card)}
+.sext{margin:0.6667rem 0;padding-left:1.2rem;font-size:0.8667rem;line-height:1.45}.sext li{margin-bottom:0.3333rem}
+.skey{display:flex;gap:0.4rem}.skey input{flex:1;min-width:0;font-family:ui-monospace,monospace;font-size:0.8rem}.sheet a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.sheet .qmsg{margin:0.4667rem 0 0;padding:0.4667rem 0.6667rem;border-radius:0.8rem;background:color-mix(in srgb,#e0a43a 14%,var(--sheet));font-size:0.8333rem;font-weight:600}
 .nb.hc,.nb.hc small{color:#2b2232}.nb.hc small{opacity:.7}
 @media (max-width:560px){.ctools{flex-wrap:nowrap!important;gap:0.2rem}.cfonts{gap:0}.cfonts button{width:1.9333rem;font-size:0.9333rem;overflow:hidden}.ctools .ib{width:2.2667rem;flex:none}.ctools #cAdd{padding:0.5333rem 0.8rem;flex:none}}
 @media (max-width:560px){.cin textarea#cTx{height:4.6667rem!important;min-height:4.6667rem;overflow-y:auto;overscroll-behavior:contain;scroll-padding:0}}
@@ -787,6 +828,7 @@ body.calm *{animation:none!important;transition:none!important}
   <section class="card" hidden><h2>Ma semaine en heures</h2><div class="tot" id="tot"></div></section>
   <section class="card"><h2>Mon sommeil <span class="sp"></span><button class="ib" id="slOpt" aria-label="Réglages du sommeil" title="Réglages"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button><button class="ib" id="slInfo" aria-label="En savoir plus sur le sommeil" title="En savoir plus"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/></svg></button></h2><div class="slp" id="slp"></div></section>
 
+  <section class="card shopc" id="shopC" hidden></section>
   <section class="card carnet" id="carnet"><h2>Mon carnet <span class="sp"></span><span class="seg cmode" id="cMode"><button data-m="w" class="on">Semaines</button><button data-m="m">Mois</button></span></h2>
    <div class="cwrite" id="cWrite"><div class="ctype" id="cType" hidden><button data-k="day" class="on">Phrase du jour</button><button data-k="week">Phrase de la semaine</button></div>
     <div class="cin"><button class="cemo" id="cEmo" aria-label="Ajouter un emoji" title="Mon humeur">🙂</button><textarea id="cTx" rows="1" maxlength="400" placeholder="Ma phrase du jour…"></textarea></div>

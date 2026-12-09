@@ -6,3 +6,10 @@ Mode intelligent très élargi (147 phrases testées) avec dates lointaines (20/
 ## 9 décembre 2026 soir, version {"v": "69e7a84a"}
 Mode intelligent qui explique quand il ne comprend pas (ni jour ni heure, heure manquante, date impossible comme 32/13, heure déjà passée, heure hors de la journée, titre long pour un créneau court) avec des idées à toucher, et une deuxième Entrée pour poser quand même.
 Section Concentration supprimée. Couleur d'une phrase du carnet appliquée en carte arrondie et sur le fil. Réveil et coucher affichés tous les jours, y compris sur la semaine téléphone (flèche quand l'heure est hors de la vue). Titres des créneaux réduits plutôt que coupés au milieu d'un mot.
+
+## 9 décembre 2026 soir, version {"v": "7cdbe47a"} (grosse mise à jour)
+Nouvelle section Mes courses dans Mon espace (visible pour Marion, réglable dans Paramètres) avec panier, quantités, total, total par magasin, groupes par magasin, cocher ce qui est dans le sac, Courses terminées, liste réutilisable Mes produits avec 16 produits DM de base (photo, prix, nom en français), recherche en direct, bouton DM pour chercher sur dm.de, ajout manuel, appui long pour modifier, Annuler partout, aucun saut d'écran.
+Extension Chrome « Plume, ajouter à mes courses » (plume-extension.zip) qui lit le produit de la page (DM, Leclerc, Lidl, autres) et l'envoie via le Worker (routes /shop/add et /shop/take, clé personnelle hachée, table shop dans D1).
+Tâches qui ne se ferment plus pendant la frappe (le rafraîchissement toutes les 30 s réécrivait la liste), retour à la ligne natif sur téléphone.
+Description d'un moment affichée seulement au survol du (i), plus dans le bloc.
+Sommeil revenu à la vue heures habituelles avec le bouton Ajuster (image de nuit) pour changer seulement cette nuit, interrupteur agenda visible.

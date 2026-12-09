@@ -269,6 +269,8 @@ function tightMap(k,H){const ks=Array.isArray(k)?k:[k],L=ks.flatMap(x=>occ(x)),t
  const y=m=>(Math.max(a,Math.min(b,m))-a)/60*ph;const inv=py=>a+Math.max(0,Math.min(b-a,py/ph*60));
  let lines='';for(let m=a+60;m<b;m+=60)lines+=`<i class="tl" style="top:${y(m)}px"></i>`;
  return {y,inv,lines,a,b,small:h=>h*60<a||h*60>b}}
+(()=>{let tip=null;const show=el=>{if(!tip){tip=document.createElement('div');tip.id='evtip';document.body.appendChild(tip)}tip.textContent=el.dataset.tip;const r=el.getBoundingClientRect();tip.classList.add('on');const w=tip.offsetWidth,h=tip.offsetHeight;let x=Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2)),y=r.bottom+6;if(y+h>innerHeight-8)y=r.top-h-6;tip.style.left=x+'px';tip.style.top=y+'px'};
+ addEventListener('mouseover',e=>{const i=e.target.closest&&e.target.closest('.ninfo');if(i)show(i);else if(tip)tip.classList.remove('on')});addEventListener('scroll',()=>tip&&tip.classList.remove('on'),true)})();
 function fitEvs(){document.querySelectorAll('#cal .cg .ev:not(.ghost)').forEach(el=>{el.classList.add('wrap');let k=1;el.style.setProperty('--k',k);const xs=el.classList.contains('xs');
  if(xs){const sp=el.querySelector('span');if(sp)sp.style.display='inline'}
  const bb=el.querySelector('b');if(bb&&!xs)el.classList.add('nobrk');const over=()=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1||(bb&&bb.scrollWidth>bb.clientWidth+1);
@@ -299,7 +301,8 @@ const I={bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 function evEl(e,i=0,n=1){const c=cat(e.c),H=hp(),el=document.createElement('div');el.className='ev'+(SEL.some(x=>x.id===e.id&&x.od===e.od)?' picked':'')+(c.eph?' eph':'');el.dataset.id=e.id;el.dataset.od=e.od;
  el.style.top=Ym(e.s,H)+1+'px';const hh=Math.max(YMAP?26:10,Ym(e.e,H)-Ym(e.s,H)-2);el.style.height=hh+'px';el.style.setProperty('--h',hh+'px');el.style.left=`calc(${i/n*100}% + 3px)`;el.style.width=`calc(${100/n}% - 6px)`;el.style.background=c.eph&&e.col?e.col:bg(c);if(c.eph&&e.col){el.classList.add('ephc');el.style.setProperty('--ec',e.col)}
  const hgt=Ym(e.e,H)-Ym(e.s,H);if(hgt<34)el.classList.add('xs');
- el.innerHTML=`<div class="rz t"></div><div class="flags">${(e.links||[]).length?I.link:''}${e.rem?I.bell:''}${isRec(e)?I.rep:''}</div><b>${esc(e.t||c.name)}</b><span>${fm(e.s)} à ${fm(e.e)}</span>${e.n?`<em>${esc(e.n)}</em>`:''}<div class="rz b"></div>`;return el}
+ el.innerHTML=`<div class="rz t"></div><div class="flags">${e.n?`<i class="ninfo" data-tip="${esc(e.n)}" aria-label="Description">i</i>`:''}${(e.links||[]).length?I.link:''}${e.rem?I.bell:''}${isRec(e)?I.rep:''}</div><b>${esc(e.t||c.name)}</b><span>${fm(e.s)} à ${fm(e.e)}</span><div class="rz b"></div>`;return el}
+let postsPending=false;
 function side(){const now=new Date(),nm=now.getHours()*60+now.getMinutes();let nx=null;
  for(let i=0;i<14&&!nx;i++){const d=addD(now,i),l=occ(dkey(d)).filter(e=>i>0||e.e>nm);if(l.length)nx={e:l[0],d,i}}
  let h='<h2>Et maintenant</h2>';
@@ -313,6 +316,7 @@ function side(){const now=new Date(),nm=now.getHours()*60+now.getMinutes();let n
  const nh=nextHoliday();if(nh&&nh.i<=7)h+=`<p class="hint" style="margin-top:4px">${esc(nh.t)} ${nh.i===0?'aujourd’hui':nh.i===1?'demain':DN[wd(nh.d)]}, férié</p>`;
  $('nextC').innerHTML=h;
  const left=st.posts.filter(p=>!p.done).length;$('pcount').textContent=st.posts.length?(left?left+' à faire':'tout est fait'):'';
+ const _ae=document.activeElement;if(_ae&&_ae.closest&&_ae.closest('#posts .txt')&&st.posts.some(x=>x.id===_ae.closest('.post').dataset.p)){postsPending=true;return}postsPending=false;
  $('posts').innerHTML=st.posts.map(p=>`<div class="post${p.done?' done':''}" data-p="${p.id}" style="background:${p.col}"><span class="txt" contenteditable="true" spellcheck="false" data-ph="Écris ta tâche">${esc(p.txt)}</span><div class="pf"><button class="ck" data-a="done" aria-label="Cocher">${I.check}</button>${p.due?`<span>${pd(p.due).getDate()} ${MS[pd(p.due).getMonth()]}${p.time?' '+fm(fromT(p.time)):''}</span>`:''}<button class="more" data-a="more" aria-label="Options">···</button></div></div>`).join('')+(st.posts.length?'':'<button class="add-empty" id="addP0">Note ta première tâche</button>')}
 $('addP').onclick=()=>{st.posts.unshift({id:uid(),txt:'',col:POSTC[st.posts.length%POSTC.length],done:false,due:'',time:''});save();side();const t=$('posts').querySelector('.txt');t&&t.focus()};
 const LV=['Vidée','Fatiguée','Ça va','Bien','Pleine d’énergie'],LVC=['#c9bfd0','#f4b6c8','#f9d98f','#a9dcc0','#7fd1a6'];
@@ -367,7 +371,7 @@ function focusUI(){const el=$('focusZ');if(!el){if(st.focus){st.focus=null;try{s
 document.addEventListener('visibilitychange',()=>{const f=st.focus;if(!f)return;if(document.hidden){fHidAt=Date.now();return}
  const end=f.s+f.d*60000;if(Date.now()>=end&&(!f.strict||!fHidAt||fHidAt>=end-15000||Date.now()-fHidAt<=15000)){fEnd(true);fHidAt=0;return}
  if(f.strict&&fHidAt&&Date.now()-fHidAt>15000){fHidAt=0;fEnd(false,'Ta plante a fané, tu as quitté Plume trop longtemps 🍂');return}fHidAt=0;focusUI()});
-function space(){try{focusUI()}catch(e){}const ds=days(),n={};let used=0;sleepCard();
+function space(){try{focusUI()}catch(e){}try{shopUI()}catch(e){console.error(e)}const ds=days(),n={};let used=0;sleepCard();
  /* objectif + temps pour moi */
  goalsInit();
  const wk=[0,1,2,3,4,5,6].map(i=>addD(mon(anchor),i));
@@ -529,17 +533,18 @@ let slOptOpen=false;
 const sw=(id,on,lab)=>`<div class="srow"><span>${lab}</span><button class="sw3${on?' on':''}" id="${id}" role="switch" aria-checked="${on}" aria-label="${lab}"><i></i></button></div>`;
 function sleepCard(){const el=$('slp');if(!el)return;if(el.querySelector('.dial.drag')||el.contains(document.activeElement)&&document.activeElement.closest('.dial'))return slRow();
  const weOn=!!st.sleep.weOn;if(!weOn)slMode='wk';else if(slMode==null)slMode=wd(new Date())>=4&&wd(new Date())<=5?'we':'wk';
- if(slView==='night'){const t=nightDay(),k=dkey(t),nx=addD(t,1),nk=dkey(nx),b=bedOf(t),w=wakeOf(nx),rb=st.sleep.bed,rw=wakeReg(nx),moved=b!==rb||w!==rw;
+ slView='hab';if(slView==='night'){const t=nightDay(),k=dkey(t),nx=addD(t,1),nk=dkey(nx),b=bedOf(t),w=wakeOf(nx),rb=st.sleep.bed,rw=wakeReg(nx),moved=b!==rb||w!==rw;
   el.innerHTML=`<div class="seg" id="slV"><button data-v="night" class="on">Cette nuit</button><button data-v="hab">Mes heures habituelles</button></div><div id="slD"></div>
   <p class="slnote">${moved?'Ajustée pour cette nuit seulement.':'Tes heures habituelles.'} À 4h du matin, Plume revient toute seule à ${fm(rb%1440)} → ${fm(rw)}.</p>${moved?'<button class="btn slback" id="slBack">Revenir à mes heures habituelles</button>':''}
   <div class="hab" id="slHab"></div>
   <div class="sopt${slOptOpen?' open':''}" id="slO"><div>${sw('slCal',st.ui.sleepCal!==false,'Voir mon sommeil et réveil dans l’agenda')}${sw('slWe',weOn,'Heures différentes le week‑end')}</div></div>`;
   dial($('slD'),{bed:b,wake:w,onChange:(nb,nw)=>{slSet(k,'b',nb);slSet(nk,'w',nw);save();cal();side();const n=el.querySelector('.slnote');if(n){const mv=nb!==rb||nw!==rw;n.textContent=(mv?'Ajustée pour cette nuit seulement.':'Tes heures habituelles.')+' À 4h du matin, Plume revient toute seule à '+fm(rb%1440)+' → '+fm(rw)+'.'}setTimeout(()=>{if(!el.querySelector('.dial.drag')){el.innerHTML='';sleepCard()}},60)}});
   const bk=$('slBack');if(bk)bk.onclick=()=>{slSet(k,'b',rb);slSet(nk,'w',rw);save();cal();side();el.innerHTML='';sleepCard();toast('Retour à tes heures habituelles','',true)};
- }else el.innerHTML=`<div class="seg" id="slV"><button data-v="night">Cette nuit</button><button data-v="hab" class="on">Mes heures habituelles</button></div>${weOn?`<div class="seg" id="slSeg"><button data-m="wk" class="${slMode==='wk'?'on':''}">Semaine</button><button data-m="we" class="${slMode==='we'?'on':''}">Week‑end</button></div>`:''}<div id="slD"></div>
+ }else el.innerHTML=`${weOn?`<div class="seg" id="slSeg"><button data-m="wk" class="${slMode==='wk'?'on':''}">Semaine</button><button data-m="we" class="${slMode==='we'?'on':''}">Week‑end</button></div>`:''}<div id="slD"></div>
   <div class="hab" id="slHab"></div>
   <div class="td" id="slRow"></div>
-  <div class="sopt${slOptOpen?' open':''}" id="slO"><div>${sw('slCal',st.ui.sleepCal!==false,'Voir mon sommeil et réveil dans l’agenda')}${sw('slWe',weOn,'Heures différentes le week‑end')}</div></div>`;
+  <div class="slcal">${sw('slCal',st.ui.sleepCal!==false,'Afficher mon réveil et mon coucher dans l’agenda')}</div>
+  <div class="sopt${slOptOpen?' open':''}" id="slO"><div>${sw('slWe',weOn,'Heures différentes le week‑end')}</div></div>`;
  {const v=$('slV');if(v)v.onclick=e=>{const q=e.target.closest('[data-v]');if(!q||q.dataset.v===slView)return;slView=q.dataset.v;el.innerHTML='';sleepCard()}}
  if(slView==='hab')dial($('slD'),{bed:st.sleep.bed,wake:st.sleep[slMode],onChange:(nb,nw)=>{st.sleep.bed=nb;st.sleep[slMode]=nw;if(!st.sleep.weOn)st.sleep.we=nw;save();cal();side();slRow()}});
  const sg=$('slSeg');if(sg&&slView==='hab')sg.onclick=e=>{const q=e.target.closest('[data-m]');if(!q)return;slMode=q.dataset.m;el.innerHTML='';sleepCard()};
@@ -636,7 +641,7 @@ function books(){try{setTimeout(wall,0)}catch(e){}const N=st.notes.slice().sort(
 })();
 /* une nuit précise : coucher le soir k, réveil le lendemain */
 function sleepNight(k){const d=pd(k),n=addD(d,1),kn=dkey(n);let b=bedOf(d),w=wakeOf(n);const rb=st.sleep.bed,rw=wakeReg(n);
- const tn=k===dkey(new Date()),ttl='Envie de te lever plus tard'+(tn?'':' '+DN[wd(n)]+' '+n.getDate())+' ?',sub=tn?'Change ton heure juste pour cette nuit. Ton agenda suit tout seul.':'Juste pour la nuit du '+DN[wd(d)]+' au '+DN[wd(n)]+'. Ton agenda suit tout seul.';
+ const tn=k===dkey(nightDay()),ttl=tn?'Cette nuit, autre chose ?':'La nuit du '+DN[wd(d)]+' au '+DN[wd(n)]+', autre chose ?',sub='Coucher plus tard, réveil plus tôt ou plus tard, seulement pour '+(tn?'cette nuit':'cette nuit‑là')+'. Ton agenda suit tout seul, et à 4h du matin tes heures habituelles reviennent.';
  sheet(`<div class="nimg"></div><h3>${ttl}</h3><p class="hint" style="margin:-4px 0 6px">${sub}</p><div id="snD"></div>
   <div class="acts"><button class="btn l" id="slR" style="${b===rb&&w===rw?'visibility:hidden':''}">Comme d’habitude</button><button class="btn pri" id="slOk">OK</button></div>`,sh=>{
   const vis=()=>sh.querySelector('#slR').style.visibility=b===rb&&w===rw?'hidden':'';const dd=dial(sh.querySelector('#snD'),{bed:b,wake:w,onInput:(nb,nw)=>{b=nb;w=nw;vis()},onChange:(nb,nw)=>{b=nb;w=nw;vis()}});
@@ -653,7 +658,7 @@ addEventListener('pointerup',()=>{if(!sdrag)return;const d=sdrag;sdrag=null;d.ba
 function sheet(html,fn){const W=$('sheet');W.classList.remove('setw','wide');delete W.dataset.sec;W.scrollTop=0;W.innerHTML=html;$('dlg').classList.add('open');fn&&fn($('sheet'))}
 const close=()=>{dpClose();$('dlg').classList.remove('open');$('sheet').classList.remove('wide')};
 $('dlg').addEventListener('pointerdown',e=>{if(e.target.id==='dlg')close()});
-const UNDO=[],REDO=[];const cap_=()=>JSON.stringify({ev:st.ev,posts:st.posts,gains:st.gains||[],cats:st.cats,sl:st.sl,sleep:st.sleep,hab:st.hab,goals:st.goals,notes:st.notes,journal:st.journal});
+const UNDO=[],REDO=[];const cap_=()=>JSON.stringify({ev:st.ev,posts:st.posts,gains:st.gains||[],cats:st.cats,sl:st.sl,sleep:st.sleep,hab:st.hab,goals:st.goals,notes:st.notes,journal:st.journal,shop:st.shop});
 function snap(){UNDO.push(cap_());if(UNDO.length>60)UNDO.shift();REDO.length=0;histUI()}
 function histUI(){const u=$('hUndo'),r=$('hRedo');if(u)u.disabled=!UNDO.length;if(r)r.disabled=!REDO.length}
 function undo(){const j=UNDO.pop();if(!j){toast('Rien à annuler');return}REDO.push(cap_());Object.assign(st,JSON.parse(j));save();render();toast('Retour en arrière')}
@@ -889,8 +894,8 @@ $('posts').addEventListener('click',e=>{
   sh.querySelector('#pc').onclick=ev=>{const b=ev.target.closest('[data-c]');if(!b)return;it.col=b.dataset.c;sh.querySelectorAll('#pc button').forEach(x=>x.classList.toggle('on',x===b))};
   sh.querySelector('#pOk').onclick=()=>{it.due=$('pD').value;it.time=it.due?$('pT').value:'';save();close();side();cal()};
   sh.querySelector('#pDel').onclick=()=>{snap();toast('Tâche supprimée','',true);st.posts=st.posts.filter(x=>x!==it);save();close();side();cal()}})});
-$('posts').addEventListener('focusout',e=>{const t=e.target.closest('.txt');if(!t)return;const it=st.posts.find(x=>x.id===t.closest('.post').dataset.p);if(!it)return;const v=(t.innerText||t.textContent).replace(/\n{3,}/g,'\n\n').trim();if(!v&&!it.due){st.posts=st.posts.filter(x=>x!==it);save();side();return}if(v!==it.txt){it.txt=v;save()}});
-$('posts').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.txt')){e.preventDefault();if(MOB()||e.shiftKey){try{document.execCommand('insertLineBreak')}catch(_){}}else e.target.blur()}});
+$('posts').addEventListener('focusout',e=>{const t=e.target.closest('.txt');if(!t)return;if(postsPending)setTimeout(()=>{if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#posts .txt')))side()},0);const it=st.posts.find(x=>x.id===t.closest('.post').dataset.p);if(!it)return;const v=(t.innerText||t.textContent).replace(/\n{3,}/g,'\n\n').trim();if(!v&&!it.due){st.posts=st.posts.filter(x=>x!==it);save();side();return}if(v!==it.txt){it.txt=v;save()}});
+$('posts').addEventListener('keydown',e=>{if((e.key==='Enter'||e.keyCode===13)&&e.target.closest('.txt')){e.stopPropagation();if(MOB()||e.shiftKey||e.isComposing||e.keyCode===229||matchMedia('(pointer:coarse)').matches)return;e.preventDefault();e.target.blur()}});
 
 /* photos */
 /* recadrage carré de la photo de profil, comme sur les réseaux */
@@ -1182,6 +1187,7 @@ function profile(sec){const synced=!!ref&&$('cloud').classList.contains('on'),u=
  <div class="two"><div class="f"><label for="uDu">Durée d’un nouveau moment</label><select id="uDu">${[15,30,45,60,90,120].map(v=>`<option value="${v}"${u.dur===v?' selected':''}>${fd(v)}</option>`).join('')}</select></div><div class="f"><label for="uSn">Précision du glisser</label><select id="uSn">${[5,10,15,30].map(v=>`<option value="${v}"${u.snap===v?' selected':''}>${v} min</option>`).join('')}</select></div></div>
  <div class="f"><label for="sT">Temps de trajet autour du travail</label><select id="sT">${[0,10,15,20,30,40,45,60].map(v=>`<option value="${v}"${+st.travel===v?' selected':''}>${v?v+' min':'Pas de trajet'}</option>`).join('')}</select></div>
  <div class="f"><label>Dans l’agenda</label><div class="themes" id="holT"><button data-h="on" class="${st.hol.on?'on':''}">Jours fériés</button><button data-h="am" class="${st.hol.am?'on':''}">Alsace‑Moselle</button><button data-h="key" class="${st.hol.key?'on':''}">Dates clés de l’année</button></div></div>
+ <div class="row"><span><b>Mes courses</b><br><span class="hint">Une section Courses dans Mon espace, avec ton panier et son total.</span></span><button class="btn" id="pShop">${shopOn()?'Masquer':'Afficher'}</button></div>
  <div class="row"><span><b>Mes couleurs</b><br><span class="hint">Renommer, changer, ajouter, supprimer.</span></span><button class="btn" id="pCats">Ouvrir</button></div></section>
  <section id="S-r" class="sset">
  <div class="f"><label>Son</label><div class="snd" id="snd">${Object.entries(SOUNDS).map(([k,v])=>`<button data-s="${k}" class="${st.sound===k?'on':''}">${v}</button>`).join('')}</div></div>
@@ -1216,6 +1222,7 @@ function profile(sec){const synced=!!ref&&$('cloud').classList.contains('on'),u=
   sh.querySelector('#sR').onchange=e=>{st.defRem=+e.target.value;save()};
   sh.querySelector('#sN').onchange=e=>{st.name=e.target.value.trim();save();header()};
   sh.querySelector('#pCats').onclick=()=>catsDlg();
+  sh.querySelector('#pShop').onclick=e=>{const S=shopSt();S.on=!shopOn();if(S.on)shopSeed(S);save();e.target.textContent=S.on?'Masquer':'Afficher';shopUI();toast(S.on?'Courses ajoutées dans Mon espace':'Courses masquées, rien n’est effacé')};
   (async()=>{try{const d=desk||(window.claude&&await window.claude.use('desktop'));if(!d||d.window)return;const s=await d.install.state();if(s==='available'||(s==='installed'&&d.install.open)){const r=sh.querySelector('#instRow');r.hidden=false;const b=sh.querySelector('#pInst');if(s==='installed')b.textContent='Ouvrir';b.onclick=()=>d.install[s==='installed'?'open':'request']().catch(()=>{})}}catch(e){}})();
   sh.querySelector('#pAv').onclick=()=>$('fileAv').click();{const o=sh.querySelector('#pOut');if(o)o.onclick=()=>window.PLUME_SIGNOUT&&window.PLUME_SIGNOUT()}
   sh.querySelector('#thm').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;st.theme=b.dataset.m;sh.querySelectorAll('#thm button').forEach(y=>y.classList.toggle('on',y===b));applyTheme();save()};
@@ -1409,6 +1416,94 @@ async function askNotif(fromUser){const set=t=>{const x=$('nSt');if(x)x.textCont
  try{const r=await Notification.requestPermission();set(notifState());if(r==='granted'){st.ui.notifAsked=true;save();const ok=await pushSync(true);set(notifState());showNote('C’est prêt',ok?'Tes rappels arriveront ici, même app fermée.':'Tes rappels s’afficheront ici, avec un son doux.')}else if(r==='denied')set(IOS?'Bloquées. Pour les réactiver, va dans Réglages, Notifications, Plume.':'Bloquées. Tu peux les réactiver dans les réglages du site.')}catch(e){set('Ici, ton navigateur ne permet pas les notifications.')}}
 /* rappels même app fermée, via le petit service Plume (Cloudflare, gratuit) */
 const PUSH=window.PLUME_PUSH&&window.PLUME_PUSH.url?window.PLUME_PUSH:null;
+/* ---------- Courses ---------- */
+const sEur=n=>n==null||isNaN(n)?'':(Math.round(n*100)/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const SHOPW=PUSH&&PUSH.url?PUSH.url.replace(/\/sync$/,'').replace(/\/$/,''):'';
+
+const STORES=[['dm','DM'],['leclerc','Leclerc'],['lidl','Lidl'],['aldi','Aldi'],['carrefour','Carrefour'],['auchan','Auchan'],['intermarche','Intermarché'],['monoprix','Monoprix'],['action','Action'],['amazon','Amazon'],['rossmann','Rossmann'],['sephora','Sephora']];
+let shopF='',shopGotOpen=false;
+const SHOP_BASE=[{"n": "dmBio Huile d'olive vierge extra, 750 ml", "p": 6.95, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1775776295/assets/pas/images/b806c71e-612f-40e2-9e58-e584fb1a3968/dmbio-natives-olivenoel-extra", "u": "https://www.dm.de/p/d/1459848/dmbio-natives-olivenoel-extra"}, {"n": "Dein Bestes Litière agglomérante ultra, 6 l", "p": 3.25, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1785365160/assets/pas/images/c28fd8f7-0936-49e4-ab6a-adf932c949c9/dein-bestes-katzenstreu-klumpstreu-ultra", "u": "https://www.dm.de/p/d/1046431/dein-bestes-katzenstreu-klumpstreu-ultra"}, {"n": "Dein Bestes Croquettes chat sensitive volaille, 750 g", "p": 1.75, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1747453177/assets/pas/images/d1949df3-571f-4f97-b623-01a069c48572/dein-bestes-trockenfutter-katze-sensitive-mit-gefluegel", "u": "https://www.dm.de/p/d/1574820/dein-bestes-trockenfutter-katze-sensitive-mit-gefluegel"}, {"n": "Mouson Crème hydratante, 75 ml", "p": 2.45, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1747488738/assets/pas/images/db310fea-777a-4e5f-9797-d8e44b543e49/mouson-feuchtigkeitscreme-mouson", "u": "https://www.dm.de/p/d/1008271/mouson-feuchtigkeitscreme-mouson"}, {"n": "Dontodent Dentifrice Complete Care & Protect, 75 ml", "p": 1.95, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1774993303/assets/pas/images/582a8471-64d6-4612-8030-3eac32efee37/dontodent-zahnpasta-complete-care-und-protect", "u": "https://www.dm.de/p/d/3126805/dontodent-zahnpasta-complete-care-und-protect"}, {"n": "Oral-B Dentifrice 3D White Luxe Perfection, 75 ml", "p": 3.95, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1779492629/assets/pas/images/f0262433-15df-4a89-a02d-5ccca0b45e8b/oral-b-zahnpasta-3d-white-luxe-perfection", "u": "https://www.dm.de/p/d/3088278/oral-b-zahnpasta-3d-white-luxe-perfection"}, {"n": "Borotalco Déo spray Soft Flower, 150 ml", "p": 4.45, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1747515410/assets/pas/images/1153dba4-4d99-4da3-a931-8a1c8b2050c9/borotalco-deospray-soft-flower", "u": "https://www.dm.de/p/d/1914782/borotalco-deospray-soft-flower"}, {"n": "Jean&Len Gel douche mangue maracuja, 250 ml", "p": 2.75, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1774309880/assets/pas/images/f9f33234-5d01-4d78-9b9c-18f203483546/jean-und-len-duschgel-mango-maracuja", "u": "https://www.dm.de/p/d/1409914/jean-und-len-duschgel-mango-maracuja"}, {"n": "alverde Eyeliner liquide 10 Black, 2,5 ml", "p": 2.75, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1747487734/assets/pas/images/2d9b8838-1120-4a59-9d3d-c4581d33098f/alverde-naturkosmetik-liquid-eyeliner-10-black", "u": "https://www.dm.de/p/d/3049864/alverde-naturkosmetik-liquid-eyeliner-10-black"}, {"n": "Zewa Papier toilette Just1 4 plis, 4 rouleaux", "p": 3.95, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1758499242/assets/pas/images/a0c810f5-707f-4ef7-a43e-0b899a0c664f/zewa-toilettenpapier-just1-4-lagig-4x99-blatt", "u": "https://www.dm.de/p/d/3098293/zewa-toilettenpapier-just1-4-lagig-4x99-blatt"}, {"n": "Saugstark&Sicher Essuie-tout Classic 3 plis, 4 rouleaux", "p": 2.65, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1761689963/assets/pas/images/8abc91bb-da2d-4f4a-827d-c2641a7f318b/saugstark-und-sicher-kuechentuecher-classic-3-lagig-4x64-blatt", "u": "https://www.dm.de/p/d/1556996/saugstark-und-sicher-kuechentuecher-classic-3-lagig-4x64-blatt"}, {"n": "nordesign Éponge vaisselle coco, lot de 2", "p": 2.95, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1772494024/assets/pas/images/decf7068-3dff-4160-8982-e9d9cf7b1c5a/nordesign-geschirrschwamm-kokos", "u": "https://www.dm.de/p/d/1689105/nordesign-geschirrschwamm-kokos"}, {"n": "Denkmit Liquide vaisselle citron, 1 l", "p": 0.85, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1790201068/assets/pas/images/e8514ec5-c34a-4781-81bf-d13d9d36daf0/denkmit-spuelmittel-zitronenfrische", "u": "https://www.dm.de/p/d/3158235/denkmit-spuelmittel-zitronenfrische"}, {"n": "Denkmit Lessive couleurs, 22 lavages", "p": 4.45, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1793666921/assets/pas/images/009a0d11-96de-4a1f-82d8-d8edc1e5a4db/denkmit-colorwaschmittel", "u": "https://www.dm.de/p/d/1586765/denkmit-colorwaschmittel"}, {"n": "Vernel Adoucissant Aromathérapie magnolia, 46 lavages", "p": 2.75, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1776251954/assets/pas/images/0bb28672-789a-4e97-a635-1971564faf2a/vernel-weichspueler-aromatherapie-bezaubernde-magnolie-46wl", "u": "https://www.dm.de/p/d/3119178/vernel-weichspueler-aromatherapie-bezaubernde-magnolie-46wl"}, {"n": "Denkmit Adoucissant Touch of Brazil, 40 lavages", "p": 1.25, "s": "DM", "img": "https://products.dm-static.com/images/f_auto,q_auto,c_fit,h_300,w_300/v1789083208/assets/pas/images/46526d61-b307-4c60-81c6-9531fb62e64d/denkmit-weichspueler-touch-of-brazil-40wl", "u": "https://www.dm.de/p/d/3146719/denkmit-weichspueler-touch-of-brazil-40wl"}];
+function shopSeed(S){if((S.seeded||0)>=SHOP_BASE.length)return;S.seeded=SHOP_BASE.length;const t=Date.now(),gone=S.gone||[];SHOP_BASE.forEach((x,i)=>{if(!gone.includes(x.u)&&!S.items.some(y=>y.u===x.u))S.items.push({id:uid(),...x,q:1,cart:false,got:false,at:t-i})})}
+function shopSt(){if(!st.shop)st.shop={items:[],key:''};const S=st.shop;if(!S.items)S.items=[];return S}
+const shopOn=()=>{const S=shopSt();return S.on===undefined?/^marion/i.test((st.name||'').trim()):!!S.on};
+function shopKey(){const S=shopSt();if(!S.key){const a=crypto.getRandomValues(new Uint8Array(18));S.key='pl'+[...a].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,30);save()}return S.key}
+function shopTotals(){const L=shopSt().items.filter(x=>x.cart);let all=0,left=0,unk=0;const by={};L.forEach(x=>{const v=(x.p||0)*(x.q||1);if(x.p==null&&!x.got)unk++;all+=v;if(!x.got){left+=v;by[x.s||'Autre']=(by[x.s||'Autre']||0)+v}});return{all,left,unk,by,n:L.filter(x=>!x.got).reduce((a,x)=>a+(x.q||1),0)}}
+let shopQ='',shopNew=null;
+const shopOrd=(a,b)=>a==='DM'?-1:b==='DM'?1:a.localeCompare(b,'fr');
+const shopPic=x=>x.img?`<img alt="" loading="lazy" decoding="async" src="${esc(x.img)}" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'noimg',textContent:'🛍️'}))">`:'<i class="noimg">🛍️</i>';
+function shopRow(x){return `<li class="sitem${x.got?' got':''}${shopNew===x.id?' snew':''}" data-i="${x.id}"><button class="sck" data-a="got" aria-label="${x.got?'Remettre dans le panier':'Marquer acheté'}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><div class="spic" data-a="edit">${shopPic(x)}</div><div class="sinfo" data-a="edit"><b>${esc(x.n)}</b><small>${x.p!=null?sEur(x.p)+(x.q>1?' × '+x.q:''):'prix à compléter'}</small></div>${x.got?`<b class="ssum">${x.p!=null?sEur(x.p*(x.q||1)):''}</b>`:`<div class="sqty"><button data-a="minus" aria-label="${(x.q||1)<=1?'Retirer du panier':'Un de moins'}">${(x.q||1)<=1?'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>':'−'}</button><span>${x.q||1}</span><button data-a="plus" aria-label="Un de plus">+</button></div>`}</li>`}
+let shopAnc=null;
+function shopUI(){const C=$('shopC');if(!C)return;const S=shopSt(),on=shopOn();C.hidden=!on;if(!on)return;if((S.seeded||0)<SHOP_BASE.length){shopSeed(S);save()}
+ const ancSel=shopAnc;shopAnc=null;const ancEl=ancSel&&C.querySelector(ancSel),ancY=ancEl?ancEl.getBoundingClientRect().top:0;
+ const y=scrollY,foc=document.activeElement&&document.activeElement.id==='shQ',ss=foc?[$('shQ').selectionStart,$('shQ').selectionEnd]:null;
+ const T=shopTotals(),stores=[...new Set(S.items.map(x=>x.s||'Autre'))].sort(shopOrd);if(shopF&&!stores.includes(shopF))shopF='';
+ const F=x=>!shopF||(x.s||'Autre')===shopF,q=strip(shopQ.trim()),Q=x=>!q||strip(x.n+' '+(x.s||'')).includes(q);
+ const cart=S.items.filter(x=>x.cart&&!x.got&&F(x)),got=S.items.filter(x=>x.cart&&x.got&&F(x)),lib=S.items.filter(x=>!x.cart&&F(x)&&Q(x)).sort((a,b)=>(b.used||0)-(a.used||0)||b.at-a.at);
+ const groups={};cart.forEach(x=>(groups[x.s||'Autre']=groups[x.s||'Autre']||[]).push(x));const gk=Object.keys(groups).sort(shopOrd);
+ const allGot=!cart.length&&got.length;
+ C.innerHTML=`<h2>Mes courses <span class="sp"></span><button class="ib" id="shExt" aria-label="Ajouter depuis Chrome" title="Ajouter depuis Chrome"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button><button class="btn" id="shAdd" style="min-height:34px;padding:6px 12px;background:var(--glass)">+ Article</button></h2>
+ ${T.n||allGot?`<div class="stot${T.n?'':' z'}"><div class="stl"><small>${allGot?'Tout est acheté':'Mon panier'}</small><b>${sEur(allGot?T.all:T.left)}</b></div><div class="str"><small>${T.n?T.n+' article'+(T.n>1?'s':''):allGot?got.length+' produit'+(got.length>1?'s':'')+' achetés':'vide'}${T.unk?' · '+T.unk+' sans prix':''}</small>${T.all>T.left&&!allGot?`<small>${sEur(T.all-T.left)} déjà dans le sac</small>`:''}</div>${gk.length>1||Object.keys(T.by).length>1?`<div class="sby">${Object.entries(T.by).sort((a,b)=>shopOrd(a[0],b[0])).map(([k,v])=>`<span>${esc(k)} ${sEur(v)}</span>`).join('')}</div>`:''}</div>`:''}
+ ${cart.length?gk.map(k=>`${gk.length>1?`<h4 class="sgh">${esc(k)}<small>${groups[k].reduce((a,x)=>a+(x.q||1),0)} · ${sEur(groups[k].reduce((a,x)=>a+(x.p||0)*(x.q||1),0))}</small></h4>`:''}<ul class="slist">${groups[k].map(shopRow).join('')}</ul>`).join(''):allGot?'':`<p class="sempty">Panier vide. Touche un produit plus bas pour l’ajouter.</p>`}
+ ${got.length?`<details class="sgot"${shopGotOpen||allGot?' open':''}><summary>Dans le sac <span>${got.length}</span></summary><ul class="slist">${got.map(shopRow).join('')}</ul></details>`:''}
+ ${S.items.some(x=>x.cart)?`<button class="btn sdone${allGot?' fin':''}" id="shDone">${allGot?'Courses terminées ✓':'Vider le panier'}</button>`:''}
+ <div class="slibw"><h3 class="slibh">Mes produits <small>${S.items.filter(x=>!x.cart).length}</small></h3>
+ <form class="sdm" id="shDm" role="search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="shQ" value="${esc(shopQ)}" placeholder="Chercher un produit" enterkeyhint="search" autocomplete="off"><button class="btn" type="submit" title="Chercher sur dm.de">DM ↗</button></form>
+ ${stores.length>1?`<div class="sstores">${['',...stores].map(s=>`<button data-f="${esc(s)}" class="${shopF===s?'on':''}">${s?esc(s):'Tous'}</button>`).join('')}</div>`:''}
+ ${lib.length?`<div class="slib">${lib.map(x=>`<button class="stile" data-i="${x.id}" aria-label="Mettre ${esc(x.n)} au panier">${shopPic(x)}<i class="splus">+</i><span>${esc(x.n)}</span><small>${x.p!=null?sEur(x.p):''}${x.p!=null&&stores.length>1?' · ':''}${stores.length>1?esc(x.s||''):''}</small></button>`).join('')}</div><p class="hint stip">Touche pour mettre au panier, appui long pour modifier.</p>`:q?`<p class="sempty">Rien de tel dans tes produits. Touche <b>DM ↗</b> pour chercher « ${esc(shopQ.trim())} » sur dm.de, ou <button class="lnkb" id="shAddQ">ajoute‑le</button>.</p>`:`<p class="sempty">Tous tes produits sont dans le panier.</p>`}</div>`;
+ shopNew=null;if(foc){const i=$('shQ');i.focus({preventScroll:true});try{i.setSelectionRange(ss[0],ss[1])}catch(e){}}
+ if(Math.abs(scrollY-y)>1)scrollTo({top:y,behavior:'instant'});const a2=ancSel&&C.querySelector(ancSel);if(a2){const d=a2.getBoundingClientRect().top-ancY;if(Math.abs(d)>1)scrollTo({top:scrollY+d,behavior:'instant'})}}
+function shopEdit(x,pre){const isNew=!x;x=x||{id:uid(),n:pre||'',p:null,s:shopF||'DM',img:'',u:'',q:1,cart:true,got:false,at:Date.now()};
+ const opts=[...new Set(['DM','Leclerc','Lidl',...shopSt().items.map(i=>i.s).filter(Boolean)])];
+ sheet(`<h3>${isNew?'Nouvel article':'Modifier'}</h3><div class="sedp"><button type="button" class="sedi" id="sPic" aria-label="Changer la photo">${x.img?`<img alt="" src="${esc(x.img)}" referrerpolicy="no-referrer">`:'<i class="noimg">📷</i>'}</button><div class="f" style="flex:1;margin:0"><label for="sN">Produit</label><textarea id="sN" rows="2" maxlength="120" placeholder="Ex. Balea shampoing">${esc(x.n)}</textarea></div></div>
+ <div class="two"><div class="f"><label for="sP">Prix (€)</label><input type="text" id="sP" inputmode="decimal" value="${x.p!=null?String(x.p).replace('.',','):''}" placeholder="2,45"></div><div class="f"><label>Magasin</label><input type="text" id="sS" maxlength="40" value="${esc(x.s||'')}" autocomplete="off"></div></div>
+ <div class="schips" id="sSc">${opts.map(o=>`<button type="button" data-s="${esc(o)}" class="${(x.s||'')===o?'on':''}">${esc(o)}</button>`).join('')}</div>
+ <div class="f"><label for="sU">Lien du produit <span class="hint">facultatif</span></label><input type="url" id="sU" value="${esc(x.u||'')}" placeholder="https://"></div>
+ <div class="acts">${isNew?'':'<button class="btn danger l" id="sDel">Supprimer</button>'}${x.u?'<a class="btn" href="'+esc(x.u)+'" target="_blank" rel="noopener">Voir ↗</a>':''}<button class="btn pri" id="sOk">${isNew?'Ajouter au panier':'Enregistrer'}</button></div>`,sh=>{
+  let img=x.img;const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.onchange=async()=>{const f=fi.files[0];if(!f)return;try{img=await shrink(f,240);sh.querySelector('#sPic').innerHTML=`<img alt="" src="${img}">`}catch(e){toast('Image illisible')}};
+  sh.querySelector('#sPic').onclick=()=>fi.click();
+  sh.querySelector('#sSc').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;sh.querySelector('#sS').value=b.dataset.s;sh.querySelectorAll('#sSc button').forEach(y=>y.classList.toggle('on',y===b))};
+  sh.querySelector('#sS').oninput=e=>sh.querySelectorAll('#sSc button').forEach(y=>y.classList.toggle('on',y.dataset.s===e.target.value.trim()));
+  sh.querySelector('#sN').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sh.querySelector('#sP').focus()}};
+  sh.querySelector('#sOk').onclick=()=>{const n=sh.querySelector('#sN').value.replace(/\s+/g,' ').trim();if(!n){sh.querySelector('#sN').focus();return}const pv=sh.querySelector('#sP').value.replace(/[^\d,.]/g,'').replace(',','.');
+   snap();Object.assign(x,{n,p:pv===''||isNaN(+pv)?null:Math.round(+pv*100)/100,s:sh.querySelector('#sS').value.trim()||'Autre',u:/^https?:\/\//.test(sh.querySelector('#sU').value.trim())?sh.querySelector('#sU').value.trim():'',img});if(isNew){shopSt().items.unshift(x);shopNew=x.id;shopQ=''}save();close();shopUI();if(isNew){chime('bulle');toast('Ajouté au panier')}};
+  if(!isNew)sh.querySelector('#sDel').onclick=()=>{snap();const S=shopSt();if(x.u){S.gone=S.gone||[];if(!S.gone.includes(x.u))S.gone.push(x.u)}S.items=S.items.filter(i=>i!==x);save();close();shopUI();toast('Produit supprimé','',true)};
+  if(isNew)setTimeout(()=>sh.querySelector('#sN').focus(),60)})}
+function shopExt(){const k=shopKey();
+ sheet(`<h3>Ajouter depuis Chrome</h3><p class="hint">Sur ton PC, l’extension Plume ajoute en un clic le produit de la page ouverte, chez DM, Leclerc, Lidl ou n’importe quel site. Il arrive ici tout seul, dans ton panier.</p>
+ <ol class="sext"><li>Télécharge l’extension et dézippe le dossier.</li><li>Dans Chrome, ouvre <b>chrome://extensions</b>, active <b>Mode développeur</b> en haut à droite, puis <b>Charger l’extension non empaquetée</b> et choisis le dossier.</li><li>Épingle l’icône Plume (la pièce de puzzle), clique dessus et colle ta clé une seule fois.</li></ol>
+ <div class="f"><label>Ta clé Plume</label><div class="skey"><input type="text" readonly value="${k}" id="sKey"><button class="btn" id="sKc">Copier</button></div><span class="hint">Elle sert seulement à déposer des articles dans tes courses. Garde‑la pour toi.</span></div>
+ ${SHOPW?'':'<p class="qmsg">Les articles de l’extension arrivent dans l’app Plume (plume-note.web.app), pas dans cette version.</p>'}
+ <div class="acts"><button class="btn l" id="sKn">Nouvelle clé</button><a class="btn acc" href="https://plume-note.web.app/plume-extension.zip" download>Télécharger</a><button class="btn pri" id="sKo">Fermer</button></div>`,sh=>{
+  sh.querySelector('#sKc').onclick=async()=>{try{await navigator.clipboard.writeText(k);toast('Clé copiée')}catch(e){sh.querySelector('#sKey').select()}};
+  sh.querySelector('#sKo').onclick=close;sh.querySelector('#sKn').onclick=()=>{shopSt().key='';shopKey();shopExt();toast('Nouvelle clé, recolle‑la dans l’extension')};shopPull()})}
+let shopBusy=false;
+async function shopPull(){const S=st.shop;if(!S||!shopOn()||!S.key||!SHOPW||shopBusy||!navigator.onLine)return;shopBusy=true;
+ try{const r=await fetch(SHOPW+'/shop/take',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:S.key})});const d=await r.json();
+  if(d&&Array.isArray(d.items)&&d.items.length){let n=0;d.items.forEach(it=>{if(!it||!it.n)return;const same=S.items.find(x=>(it.u&&x.u===it.u)||(x.n===it.n&&(x.s||'')===(it.s||'')));
+    if(same){Object.assign(same,{img:it.img||same.img,p:it.p??same.p,u:it.u||same.u});same.cart=true;same.got=false}else S.items.unshift({id:uid(),n:String(it.n).slice(0,120),p:typeof it.p==='number'?it.p:null,s:it.s||'Autre',img:it.img||'',u:it.u||'',q:1,cart:true,got:false,at:Date.now()});n++});
+   if(n){save();shopUI();chime('bulle');toast(n>1?n+' articles arrivés de Chrome':'Un article est arrivé de Chrome')}}}catch(e){}shopBusy=false}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)shopPull()});setInterval(()=>{if(!document.hidden)shopPull()},45000);setTimeout(shopPull,2500);
+(()=>{const C=$('shopC');if(!C)return;C.style.overflowAnchor='none';
+ const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+ C.addEventListener('click',e=>{const S=shopSt(),t=e.target;
+  if(t.closest('#shAdd'))return shopEdit();if(t.closest('#shExt'))return shopExt();if(t.closest('#shAddQ'))return shopEdit(null,shopQ.trim());
+  if(t.closest('#shDone')){snap();const fin=!S.items.some(x=>x.cart&&!x.got);S.items.forEach(x=>{if(x.cart){x.cart=false;x.got=false;x.q=1}});save();shopUI();chime('bulle');toast(fin?'Courses terminées, bravo':'Panier vidé','',true);return}
+  const f=t.closest('[data-f]');if(f){shopF=f.dataset.f;shopUI();return}
+  const tile=t.closest('.stile');if(tile){if(lpDone){lpDone=false;return}const x=S.items.find(i=>i.id===tile.dataset.i);if(x){snap();x.cart=true;x.got=false;x.q=1;x.used=(x.used||0)+1;shopNew=x.id;save();buzz();chime('bulle');shopAnc='.slibw';shopUI();toast(x.n.split(',')[0]+' au panier','',true)}return}
+  const li=t.closest('.sitem'),a=t.closest('[data-a]');if(!li||!a)return;const x=S.items.find(i=>i.id===li.dataset.i);if(!x)return;
+  if(a.dataset.a==='edit')return shopEdit(x);
+  snap();shopAnc=a.dataset.a==='got'||(a.dataset.a==='minus'&&(x.q||1)<=1)?'.stot':'.sitem[data-i="'+x.id+'"]';
+  if(a.dataset.a==='plus'){x.q=Math.min(99,(x.q||1)+1);buzz()}
+  if(a.dataset.a==='minus'){if((x.q||1)<=1){x.cart=false;x.got=false;toast(x.n.split(',')[0]+' retiré du panier','',true)}else x.q--;buzz()}
+  if(a.dataset.a==='got'){x.got=!x.got;if(x.got){x.used=(x.used||0)+1;chime('bulle')}buzz()}
+  save();shopUI()});
+ C.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('sgot'))shopGotOpen=e.target.open},true);
+ C.addEventListener('input',e=>{if(e.target.id==='shQ'){shopQ=e.target.value;shopUI()}});
+ C.addEventListener('submit',e=>{e.preventDefault();const q=($('shQ')||{}).value||'';window.open('https://www.dm.de/search?query='+encodeURIComponent(q.trim()),'_blank','noopener')});
+ let lp=null,lpDone=false,lx=0,ly=0;C.addEventListener('pointerdown',e=>{const tile=e.target.closest('.stile');if(!tile)return;lx=e.clientX;ly=e.clientY;clearTimeout(lp);lp=setTimeout(()=>{lpDone=true;buzz();const x=shopSt().items.find(i=>i.id===tile.dataset.i);if(x)shopEdit(x)},520)});
+ C.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lx,e.clientY-ly)>8){clearTimeout(lp);lp=null}});
+ ['pointerup','pointercancel'].forEach(k=>C.addEventListener(k,()=>{clearTimeout(lp);lp=null}));
+ C.addEventListener('contextmenu',e=>{if(e.target.closest('.stile'))e.preventDefault()})})();
 const pushSt=()=>{try{return JSON.parse(localStorage.getItem('plume-push')||'{}')}catch(e){return{}}};
 const pushSet=o=>{try{localStorage.setItem('plume-push',JSON.stringify({...pushSt(),...o}))}catch(e){}};
 const pushOn=()=>!!(PUSH&&pushSt().on&&notifOK());
