@@ -618,6 +618,7 @@ body.lifting{-webkit-user-select:none;user-select:none}body.lifting .cal{touch-a
 .liftm{display:flex;gap:0.2667rem;padding:0.3333rem;border-radius:1.2rem;background:var(--card);box-shadow:0 0.8rem 2rem -0.6rem #0005;position:fixed;z-index:9500}
 .liftm button{border:0;background:var(--soft);color:var(--ink);font:inherit;font-weight:700;font-size:0.9333rem;border-radius:0.9333rem;padding:0.5333rem 0.7333rem;white-space:nowrap}.liftm button.del{color:#b4384f}
 .cal .ev{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.post .txt{white-space:pre-wrap}
 .catrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:0.5333rem;align-items:center;margin-bottom:0.5333rem}
 .sw{display:flex;align-items:center;gap:0.4rem;font-size:0.8667rem;font-weight:700;color:var(--mut);white-space:nowrap}
 .elinks{display:grid;gap:0.4rem;margin-bottom:0.5333rem}
@@ -1652,8 +1653,8 @@ $('posts').addEventListener('click',e=>{
   sh.querySelector('#pc').onclick=ev=>{const b=ev.target.closest('[data-c]');if(!b)return;it.col=b.dataset.c;sh.querySelectorAll('#pc button').forEach(x=>x.classList.toggle('on',x===b))};
   sh.querySelector('#pOk').onclick=()=>{it.due=$('pD').value;it.time=it.due?$('pT').value:'';save();close();side();cal()};
   sh.querySelector('#pDel').onclick=()=>{snap();toast('Tâche supprimée','',true);st.posts=st.posts.filter(x=>x!==it);save();close();side();cal()}})});
-$('posts').addEventListener('focusout',e=>{const t=e.target.closest('.txt');if(!t)return;const it=st.posts.find(x=>x.id===t.closest('.post').dataset.p);if(!it)return;const v=t.textContent.trim();if(!v&&!it.due){st.posts=st.posts.filter(x=>x!==it);save();side();return}if(v!==it.txt){it.txt=v;save()}});
-$('posts').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.txt')){e.preventDefault();e.target.blur()}});
+$('posts').addEventListener('focusout',e=>{const t=e.target.closest('.txt');if(!t)return;const it=st.posts.find(x=>x.id===t.closest('.post').dataset.p);if(!it)return;const v=(t.innerText||t.textContent).replace(/\n{3,}/g,'\n\n').trim();if(!v&&!it.due){st.posts=st.posts.filter(x=>x!==it);save();side();return}if(v!==it.txt){it.txt=v;save()}});
+$('posts').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.txt')){e.preventDefault();if(MOB()||e.shiftKey){try{document.execCommand('insertLineBreak')}catch(_){}}else e.target.blur()}});
 
 /* photos */
 /* recadrage carré de la photo de profil, comme sur les réseaux */
