@@ -1,11 +1,11 @@
 <div id="gate" class="gate" aria-live="polite">
 <div class="land" id="gLand">
  <header class="lbar"><span class="lbrand"><img src="icons/icon-192.png" alt="" width="34" height="34">Plume</span><span class="lsp"></span><a href="#fonctions" class="lnk">Fonctions</a><a href="#nouveau" class="lnk">Nouveautés</a><button type="button" class="lbtn" data-go="login">Se connecter</button></header>
- <section class="lhero">
+ <section class="lhero"><canvas class="lhaur" id="gHaur" aria-hidden="true"></canvas>
   <div class="ltxt">
    <p class="lpill"><i></i> Nouveau · le Fil et quatre langues</p>
    <h1>Ta semaine,<br><em>douce et claire.</em></h1>
-   <p class="lsub">Plume réunit ton agenda, tes tâches, tes objectifs, ton sommeil et ton carnet dans une seule app, belle et simple. Gratuite, sans publicité.</p>
+   <p class="lsub">Plume réunit ton agenda, tes tâches, tes objectifs, ton sommeil, ton carnet et un Fil en direct avec tes amies. Belle, simple, gratuite et sans publicité.</p>
    <div class="lcta"><button type="button" class="lbtn big" data-go="new">Créer mon compte</button><button type="button" class="lbtn ghost big" data-go="login">J’ai déjà un compte</button></div>
    <p class="lmini">Pas de mot de passe, un code arrive par mail.</p>
   </div>
@@ -13,14 +13,44 @@
    <div class="lph"><b>Bonjour Léa</b><small>Lundi 21 décembre</small></div>
    <div class="ltabs"><span class="on">Agenda</span><span>Tâches</span><span>Espace</span><span>Fil</span></div>
    <div class="lcal">
-    <div class="lev" style="--c:#ffd6e2;top:6%;height:15%"><b>Yoga</b><small>8h</small></div>
-    <div class="lev" style="--c:#dcd6ff;top:26%;height:22%"><b>Cours de design</b><small>10h · Fac</small></div>
-    <div class="lev" style="--c:#d6f3e6;top:53%;height:12%"><b>Déj avec Inès</b><small>12h30</small></div>
-    <div class="lev" style="--c:#ffe6c7;top:70%;height:18%"><b>Atelier photo</b><small>16h</small></div>
+    <div class="lev" style="--c:#ffd3e0;--d:#c2416b;top:5%;height:14%"><b>Yoga</b><small>8h à 9h</small></div>
+    <div class="lev" style="--c:#ddd6ff;--d:#5b45c9;top:23%;height:21%"><b>Cours de design</b><small>10h à 12h · Fac</small></div>
+    <div class="lev" style="--c:#cdf1e0;--d:#1f8a5b;top:48%;height:12%"><b>Déj avec Inès</b><small>12h30</small></div>
+    <div class="lev lstretch" style="--c:#ffe2bf;--d:#b5651d;top:64%;height:11%"><b>Atelier photo</b><small>16h</small><i class="lgrip"></i></div>
+    <div class="lev lpop" style="--c:#cfe6ff;--d:#2c6fc4;top:81%;height:12%"><b>Ciné</b><small>Samedi 20h30</small></div>
     <span class="lnow"></span>
    </div>
-   <div class="lqa">✨ Ciné samedi 20h30</div>
+   <div class="lqa"><span>✨</span><span class="ltype" data-t="Ciné samedi 20h30"></span><i class="lcar"></i></div>
   </div></div>
+ </section>
+ <section class="lsec lfil">
+  <div class="lfiltxt">
+   <p class="lkick">Le Fil</p>
+   <h2>Ta journée, partagée en direct</h2>
+   <p class="lsec-sub">Une photo du jour façon BeReal, une phrase, un GIF ou une petite vidéo. Tes amies réagissent en direct, répondent en fil comme sur Threads, et à minuit tout s’efface pour repartir à zéro.</p>
+   <ul class="lchk"><li>📸 Photo du jour en un geste</li><li>❤️ Réactions et réponses en direct</li><li>🎥 Réactions vidéo de 10 secondes</li><li>🌙 Effacé chaque soir à minuit</li><li>🔒 Ton mur à toi reste privé</li></ul>
+  </div>
+  <div class="lphone l2" aria-hidden="true"><div class="lscreen dark">
+   <div class="lfh"><b>Le Fil du jour</b><small><i></i> En direct · encore 6 h 12</small></div>
+   <div class="lpost"><header><span class="lav" style="background:#ffd3e0;color:#a02c55">I</span><b>Inès</b><small>à l’instant</small></header>
+    <div class="lpic"><span>☕️</span></div>
+    <p>Premier café au soleil, ça commence bien</p>
+    <div class="lreact"><span class="lr lrh">❤️ <em data-n="3">3</em></span><span class="lr">😂</span><span class="lr">🔥 <em>2</em></span><span class="lcom">💬 2</span></div>
+    <div class="lfly"><i>❤️</i><i>❤️</i><i>💗</i></div>
+   </div>
+   <div class="lpost lp2"><header><span class="lav" style="background:#ddd6ff;color:#4b36b8">L</span><b>Léa</b><small>il y a 4 min</small></header>
+    <p>Partiel terminé 🎉 qui vient fêter ça ce soir ?</p>
+    <div class="lreply"><span class="lav s" style="background:#cdf1e0;color:#1f6b48">M</span><span>Moi !! 19h au café ?</span></div>
+   </div>
+  </div></div>
+ </section>
+ <section class="lsec">
+  <h2>Des gestes qui font du bien</h2><p class="lsec-sub">Chaque interaction est pensée pour être douce, rapide et agréable.</p>
+  <div class="lgx">
+   <div class="lg"><div class="lgv"><div class="lgcal"><div class="lgev"><b>Sport</b><i></i></div><span class="lgcur">👆</span></div></div><h3>Étire, ça suit ton doigt</h3><p>Glisse pour déplacer, tire le bord pour allonger. Fluide, au pixel près.</p></div>
+   <div class="lg"><div class="lgv"><div class="lgtask"><span class="lgbox"></span><span>Réviser le partiel</span><span class="lgconf"><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div><h3>Coche, ça fait plaisir</h3><p>Chaque tâche cochée a sa petite récompense.</p></div>
+   <div class="lg"><div class="lgv"><div class="lgmood"><i style="--m:#ffb3c8">🌸</i><i style="--m:#c9bfff">🌙</i><i style="--m:#ffd98a">☀️</i><i style="--m:#9fe3c4">🌿</i></div></div><h3>Ton humeur colore l’app</h3><p>Choisis une humeur et toute Plume prend sa teinte.</p></div>
+  </div>
  </section>
  <section class="lsec" id="fonctions"><h2>Tout ce qui compte, au même endroit</h2><p class="lsec-sub">Pensée pour le téléphone d’abord, agréable aussi sur ordinateur.</p><div class="lgrid"><article class="lf"><span class="lfi">🗓️</span><h3>Un agenda qui se dessine</h3><p>Glisse ton doigt sur la journée pour poser un moment. Couleurs, lieux, trajets et jours fériés, tout est clair d’un regard.</p></article><article class="lf"><span class="lfi">✨</span><h3>La saisie rapide</h3><p>Écris « Sport jeudi 18h » ou « Ciné samedi 20h30 » et Plume range tout seul. Elle comprend aussi l’anglais, l’espagnol et l’allemand.</p></article><article class="lf"><span class="lfi">✅</span><h3>Tâches et objectifs</h3><p>Note tes tâches, découpe tes objectifs en petites étapes et regarde ta progression avancer semaine après semaine.</p></article><article class="lf"><span class="lfi">🌙</span><h3>Ton sommeil</h3><p>Tes heures de coucher et de réveil, ton vrai temps libre de la journée et des conseils fondés sur la science.</p></article><article class="lf"><span class="lfi">📓</span><h3>Carnet et mur</h3><p>Ta phrase du jour, ton humeur, une photo. Tout se range dans un mur d’inspiration privé, rien qu’à toi.</p></article><article class="lf"><span class="lfi">💬</span><h3>Le Fil</h3><p>Un fil en direct partagé avec toute la communauté Plume. Photo du jour, réactions, réponses. Il s’efface chaque soir à minuit.</p></article><article class="lf"><span class="lfi">🔔</span><h3>Rappels doux</h3><p>Une notification et un son doux avant chaque moment, même app fermée sur iPhone une fois Plume installée.</p></article><article class="lf"><span class="lfi">☁️</span><h3>Partout avec toi</h3><p>Sur iPhone, Android, Mac et PC. Hors ligne aussi. Une sauvegarde chaque jour, gardée sept jours.</p></article></div></section>
  <section class="lsec lsteps"><h2>Sur iPhone, comme une vraie app</h2><div class="lst"><div><b>1</b><p>Ouvre <strong>plume-note.web.app</strong> dans Safari.</p></div><div><b>2</b><p>Touche le bouton Partager, puis <strong>Sur l’écran d’accueil</strong>.</p></div><div><b>3</b><p>Ouvre Plume depuis son icône, connecte‑toi, et active tes rappels.</p></div></div></section>

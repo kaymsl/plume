@@ -56,3 +56,10 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 - Image Instagram d'une phrase du mur (story 1080×1920, post 1080×1350), partage natif sur iPhone, sinon téléchargement.
 - Guide de Mon espace : il se relançait en boucle (clignotement), corrigé ; il attend aussi la fermeture de la fenêtre des rappels. Carte Mes objectifs plus étirée.
 - La mise en ligne se déclenche aussi pour les fichiers .js, .json et .css.
+
+## Version 2.12 · 20 déc. 2026, 18h33
+- Fil façon Threads : avatar et fil vertical, heure de publication, « Ferme à 00h00 », cœur animé, réponses et réactions en icônes, moins de texte. Polices Fontshare (Satoshi, Clash Display, Gambetta, Cabinet Grotesk) chargées à l'ouverture du Fil.
+- Écran « Nouveau fil » : icônes photo, GIF, vidéo, filmer, dessin au doigt (wDrawSheet), police, couleur en ronds. Post coloré en grand si sans image.
+- Recherche de GIF dans l'app via le Worker (/gif/search, clé GIPHY_KEY à ajouter en secret Cloudflare).
+- Page d'accueil : téléphone lisible en mode sombre, aurore animée derrière le haut, section Fil animée, gestes animés.
+- Le serveur (worker.js) avec /wall/* et /gif/search est dans le dépôt, il reste à le déployer sur Cloudflare.
