@@ -41,3 +41,11 @@ Minutes de 5 en 5 dans le choix de l'heure, saisie libre (18h37), l'heure de fin
 
 ## Version 2.7, 9 déc. 2026, 23h56
 Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux, Terminer ou Échap). Plusieurs rappels par moment (rems), rappel sur mesure, une notification par rappel.
+
+## Version 2.10 · 20 déc. 2026, 18h01
+- Le Fil : nouvel onglet public en direct (posts texte, photo du jour, GIF par lien GIPHY, vidéo 10 s filmée ou importée), réactions, réponses en fil, masquer une personne, retirer ses posts. Tout s'efface à minuit (heure de Paris). Serveur : routes /wall/* du Worker Cloudflare, jeton Firebase vérifié, tables D1 wall, wall_media, wall_react.
+- Mon mur reste privé, bouton « Partager dans le Fil » dans la visionneuse.
+- Langues : français, anglais, espagnol, allemand (Paramètres › Apparence › Langue). Traduction à l'écran, les données ne changent pas. Saisie rapide comprise dans les 4 langues.
+- Visionneuse du mur : plus de cartes superposées pendant le défilement, la page ne bouge plus derrière.
+- Sécurité des données (ex 2.8, jamais publiée) : Mes couleurs ne supprime plus les moments éphémères, doublons exacts seulement, copies de secours automatiques (safe), synchronisation fusionnée à trois sources.
+- Tests : 147/147 saisie rapide, t8 à t31 tous bons, Fil testé à deux comptes (30/30).

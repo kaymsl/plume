@@ -7,7 +7,7 @@
 <title>Plume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script>window.PLUME_APPV="cc7d0d60";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
+<script>window.PLUME_APPV="92eeaf01";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbf4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141016" media="(prefers-color-scheme: dark)">
@@ -377,7 +377,7 @@ h2{font-size:1.1333rem;font-weight:800;margin-bottom:0.6667rem;display:flex;alig
 .tr time{white-space:nowrap;color:var(--mut)}
 .hint{color:var(--mut);font-size:0.8667rem;font-weight:600}
 .space{display:none;grid-template-columns:repeat(auto-fit,minmax(min(21.3333rem,100%),1fr));gap:1.0667rem}
-body[data-tab=space] .grid{display:none}
+body[data-tab=space] .grid{display:none}.feedv{display:none}body[data-tab=feed] .grid,body[data-tab=feed] .space{display:none}body[data-tab=feed] .feedv{display:block}
 body[data-tab=space] .space{display:grid}
 /* feuilles */
 .dlg{position:fixed;inset:0;background:#2b223250;backdrop-filter:blur(0.3333rem);display:none;place-items:center;z-index:50;padding:0.9333rem}
@@ -669,7 +669,7 @@ body.clip-on #cal .col{cursor:copy}body.clip-on .qa-fab,body.clip-on #qaB{visibi
 .wcard .wft{display:flex;align-items:center;gap:0.4rem;padding:0.2667rem 0.8667rem 0.7333rem}.wcard .wft i{font-style:normal;font-size:1.1rem}.wcard .wft small{font-size:0.7333rem;font-weight:700;opacity:.6}
 @keyframes wIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
 .wempty{color:var(--mut);text-align:center;padding:1.2rem 0.4rem;margin:0}.walln{color:var(--mut);font-size:0.8667rem;font-weight:700}
-.wv{position:fixed;inset:0;z-index:9000;display:grid;grid-template-rows:auto 1fr auto;pointer-events:none;opacity:0;transition:opacity .25s}
+.wv{position:fixed;inset:0;z-index:9000;display:grid;grid-template-rows:auto 1fr auto auto;pointer-events:none;opacity:0;transition:opacity .25s}
 .wv.on{pointer-events:auto;opacity:1}.wvbg{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .wvx{position:relative;justify-self:end;margin:max(env(safe-area-inset-top),0.8rem) 0.8rem 0;z-index:2}
 .wvstage{position:relative;display:grid;place-items:center;padding:0.8rem 1.2rem;overflow:hidden}
@@ -680,8 +680,37 @@ body.clip-on #cal .col{cursor:copy}body.clip-on .qa-fab,body.clip-on #qaB{visibi
 .wvcard.from-r{animation:wvR .34s cubic-bezier(.2,.8,.2,1)}.wvcard.from-l{animation:wvL .34s cubic-bezier(.2,.8,.2,1)}.wvcard.pop{animation:wvP .34s cubic-bezier(.2,.8,.2,1)}
 .wvcard.to-l{transform:translateX(-110%) rotate(-4deg);opacity:0}.wvcard.to-r{transform:translateX(110%) rotate(4deg);opacity:0}.wvcard.fade{opacity:0}
 @keyframes wvR{from{transform:translateX(110%) rotate(4deg);opacity:0}}@keyframes wvL{from{transform:translateX(-110%) rotate(-4deg);opacity:0}}@keyframes wvP{from{transform:scale(.9);opacity:0}}
-.wvnav{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:1.2rem;padding:0 0 max(env(safe-area-inset-bottom),1rem)}.wvnav .ib:disabled{opacity:.3}.wvc{font-weight:800;color:var(--mut);min-width:4rem;text-align:center}
-html.wv-lock,html.wv-lock body{overflow:hidden}
+.wvnav{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:1.2rem;padding:0 0 .6rem}.wvnav .ib:disabled{opacity:.3}.wvc{font-weight:800;color:var(--mut);min-width:4rem;text-align:center}
+.tabs [data-t=feed]{position:relative}.tabs .dot::after{content:'';position:absolute;top:.35rem;right:.45rem;width:.5rem;height:.5rem;border-radius:50%;background:var(--acc)}.feedv{max-width:38rem;margin:0 auto;padding:0 0 3rem}.wfh{margin:.2rem 0 .1rem;font-size:1.6rem;letter-spacing:-.02em}.wsnap{margin-left:auto;font-size:1.25rem;width:2.4rem;height:2.4rem;display:grid;place-items:center;border-radius:50%;background:var(--card);cursor:var(--hand)}.wseg [data-w=pub]{position:relative}.wseg .dot::after{content:'';position:absolute;top:.25rem;right:.3rem;width:.45rem;height:.45rem;border-radius:50%;background:var(--acc)}
+.wvsh{position:relative;z-index:2;justify-self:center;margin:0 0 max(env(safe-area-inset-bottom),1rem);font-size:.85rem}
+.pubw{display:flex;flex-direction:column;gap:.8rem;max-width:34rem;margin:0 auto}
+.wtop{display:flex;flex-direction:column;gap:.4rem}
+.wnew{display:flex;align-items:center;gap:.6rem;width:100%;border:0;background:var(--soft);border-radius:1.2rem;padding:.6rem .8rem;font:inherit;color:var(--mut);font-weight:700;text-align:left;cursor:var(--hand)}
+.wnight{margin:0;font-size:.8rem;font-weight:700;color:var(--mut);display:flex;align-items:center;gap:.4rem}
+.wlive{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:#3ccf8e;box-shadow:0 0 0 0 #3ccf8e88;animation:wlv 1.8s infinite}
+@keyframes wlv{70%{box-shadow:0 0 0 .5rem #3ccf8e00}100%{box-shadow:0 0 0 0 #3ccf8e00}}
+.werr{margin:0;font-size:.8rem;color:var(--acc);font-weight:700}
+.wav{flex:none;display:inline-grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:50%;font-weight:900;font-size:.95rem}
+.wpost{background:var(--card);border-radius:1.3rem;overflow:hidden;box-shadow:0 .4rem 1.4rem -1rem #0003}
+.wpost header{display:flex;align-items:center;gap:.5rem;padding:.7rem .8rem .5rem}.wpost header small{color:var(--mut);font-weight:700;font-size:.78rem}
+.wmore{width:2rem;height:2rem;min-height:0}
+.wmed{display:block;width:100%;max-height:70vh;object-fit:cover;background:var(--soft)}
+.wth .wmed{border-radius:.9rem;margin:.4rem 0;max-height:40vh;object-fit:contain}
+.wptx{margin:0;padding:.7rem .9rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.05rem;line-height:1.4}.wptx.hc{color:#2b2232}
+.wpemo{display:block;font-style:normal;font-size:1.3rem;padding:0 .9rem}
+.wreact{display:flex;align-items:center;gap:.2rem;padding:.4rem .5rem .6rem;flex-wrap:wrap}
+.wreact button{border:0;background:transparent;border-radius:66rem;padding:.3rem .45rem;font:inherit;font-size:1.05rem;display:inline-flex;align-items:center;gap:.2rem;min-height:2.2rem;cursor:var(--hand)}
+.wreact button span{font-size:.78rem;font-weight:800;color:var(--mut)}.wreact button.on{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.wreact .wcom{font-size:.85rem;font-weight:800;color:var(--mut);background:var(--soft)}
+.wkids{border-top:1px solid var(--line);padding:.5rem .8rem .7rem;display:flex;flex-direction:column;gap:.45rem;cursor:var(--hand)}.wkids small{color:var(--mut);font-weight:700}
+.wkid{display:flex;gap:.5rem;align-items:flex-start;font-size:.9rem;line-height:1.35}.wkid .wav{width:1.7rem;height:1.7rem;font-size:.8rem}.wkid>div{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;flex:1}
+.wkm{color:var(--mut);font-weight:700;font-size:.8rem;margin-left:.3rem}.wkid small{color:var(--mut)}
+.wkdel{border:0;background:none;color:var(--acc);font:inherit;font-size:.78rem;font-weight:800;padding:0}
+.wth{display:flex;flex-direction:column;gap:.7rem;max-height:55vh;overflow:auto;margin-bottom:.6rem}
+.wtools{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .6rem}.wtools .btn{font-size:.85rem;min-height:2.4rem}
+.wprev{position:relative;margin:0 0 .6rem}.wprev img,.wprev video{display:block;width:100%;max-height:40vh;object-fit:contain;border-radius:1rem;background:var(--soft)}.wprev .ib{position:absolute;top:.4rem;right:.4rem}
+.wrec{position:relative;border-radius:1.2rem;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:55vh;margin:0 auto .6rem}.wrec video{width:100%;height:100%;object-fit:cover}.wrec span{position:absolute;top:.6rem;left:.8rem;color:#fff;font-weight:900;font-size:1.2rem;text-shadow:0 1px 4px #0008}
+html.wv-lock,html.wv-lock body{overflow:hidden}html.wv-lock body{position:fixed;left:0;right:0;width:100%}.wvcard.gone{pointer-events:none;z-index:0}.wvcard{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 @media (prefers-reduced-motion:reduce){.wcard,.wvcard{animation:none!important;transition:none!important}}
 @media (max-width:560px){.cg.tight .hours div.sm{visibility:hidden}.cg.wkg .hours div{font-size:0.6667rem;font-weight:800}}
 @media (max-width:560px){.toast{white-space:nowrap;width:max-content;max-width:calc(100vw - 1.6rem);padding:0.5333rem 0.5333rem 0.5333rem 1.0667rem;font-size:0.9333rem;border-radius:999px;gap:0.4rem;min-height:2.6667rem}.toast .tt{overflow:hidden;text-overflow:ellipsis;min-width:0}.toast:not(:has(.tu)){padding-right:1.0667rem}.toast .tu{margin-left:0.2rem;flex:none;border-radius:999px;padding:0.3333rem 0.8rem}}
@@ -796,7 +825,7 @@ body.widget .wid{display:block;margin:0.6667rem auto;max-width:25.3333rem;backgr
  body[data-tab=tasks] .grid>main,body[data-tab=tasks] .next{display:none}
  body[data-tab=tasks] .side .tasks{display:block}
  body[data-tab=agenda] .side{display:none}
- .top{flex-wrap:wrap}.top .tabs{order:3;width:100%;display:flex}.top .tabs button{flex:1}
+ .top{flex-wrap:wrap}.top .tabs{order:3;width:100%;display:flex}.top .tabs button{flex:1 1 auto;padding:.5333rem .35rem;min-width:0}
 }
  #splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(120% 80% at 20% 10%,#ffe1ec 0,transparent 60%),radial-gradient(100% 80% at 90% 90%,#e4dfff 0,transparent 60%),var(--bg);transition:opacity .6s ease,transform .7s cubic-bezier(.3,1,.4,1),filter .6s}
 :root[data-mode=dark] #splash{background:radial-gradient(120% 80% at 20% 10%,#3a2232 0,transparent 60%),radial-gradient(100% 80% at 90% 90%,#272246 0,transparent 60%),var(--bg)}
@@ -837,7 +866,7 @@ body.calm *{animation:none!important;transition:none!important}
   <div class="clock" id="clock" role="status"><span id="clk"></span><i class="sdot" id="sdot"></i></div>
   <svg class="ico cloud" hidden id="cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/><path d="m9.5 13 2 2 3.5-3.5"/></svg>
   <button class="btn ic" id="gear" aria-label="Paramètres" title="Paramètres"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></button>
-  <nav class="tabs" id="tabs"><button data-t="agenda" class="on">Agenda</button><button data-t="tasks" class="t-tasks">Tâches</button><button data-t="space">Mon espace</button></nav>
+  <nav class="tabs" id="tabs"><button data-t="agenda" class="on">Agenda</button><button data-t="tasks" class="t-tasks">Tâches</button><button data-t="space">Mon espace</button><button data-t="feed" class="t-feed">Fil</button></nav>
  </header>
 
  <div class="grid">
@@ -884,6 +913,7 @@ body.calm *{animation:none!important;transition:none!important}
   <div hidden><div class="photos" id="photos"></div></div>
   <section class="card" hidden><h2>Mes liens et vidéos <span class="sp"></span><button class="btn" id="addL" style="min-height:34px;padding:6px 12px">Ajouter</button></h2><div class="links" id="links"></div></section>
  </div>
+ <div class="feedv" id="feedV"><div class="pubw" id="pubW"></div></div>
 </div>
 
 <div class="wid" id="wid"><div class="wbar"><b>Plume</b><span class="sp"></span><button class="tb" id="wOpen" title="Ouvrir l’agenda" aria-label="Ouvrir l’agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div id="wBody"></div></div>
@@ -920,7 +950,7 @@ body.calm *{animation:none!important;transition:none!important}
   <p class="gfoot">Tes données restent privées et se sauvegardent toutes seules.</p>
  </div>
 </div>
-<script type="module" src="boot.js?v=01568526"></script>
+<script type="module" src="boot.js?v=3049a412"></script>
 
 </body>
 </html>

@@ -120,6 +120,7 @@ function bridge(user) {
       cb({ exists: ex, data: () => d, metadata: x.metadata }); }, err); } }; } };
   window.claude = { use: async n => n === 'user' ? USER : n === 'db' ? DB : null };
   window.PLUME_UID = user.uid;
+  window.PLUME_IDTOKEN = () => user.getIdToken();
   window.PLUME_ACCOUNT = user.email || user.displayName || 'Compte connecté';
   if (user.email && (ADMIN_EMAILS || []).map(x => x.toLowerCase()).includes(user.email.toLowerCase())) {
     window.PLUME_ADMIN = true;
