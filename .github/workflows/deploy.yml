@@ -2,7 +2,7 @@ name: Mise en ligne Plume
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'app.js', 'version.json', 'sw.js', '*.html', 'icons/**', 'plume-extension.zip', 'firebase.json', '.github/workflows/deploy.yml']
+    paths: ['index.html', '*.js', '*.json', '*.css', 'sw.js', '*.html', 'icons/**', 'plume-extension.zip', 'firebase.json', '.github/workflows/deploy.yml']
   workflow_dispatch:
 permissions:
   contents: read

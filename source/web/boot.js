@@ -26,7 +26,7 @@ auth.languageCode = 'fr';
 const fs = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
 
 // ---------- connexion ----------
-const showForm = () => { $('gLoad').hidden = true; $('gForm').hidden = false; };
+const showForm = (stay) => { $('gLoad').hidden = true; $('gForm').hidden = false; if (!stay && !pendingLink && window.PLUME_LAND) window.PLUME_LAND.show(); };
 $('gGoogle').onclick = async () => {
   const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
   try { await signInWithPopup(auth, p); }
@@ -84,7 +84,7 @@ let pendingLink = false;
 getRedirectResult(auth).catch(() => {});
 if (isSignInWithEmailLink(auth, location.href)) {
   const mail = localStorage.getItem('plumeMail');
-  if (mail) signInWithEmailLink(auth, mail, location.href).then(cleanUrl).catch(() => { showForm(); say('Ce lien a expiré ou n’est pas valable. Demande‑en un nouveau.', 'err'); });
+  if (mail) signInWithEmailLink(auth, mail, location.href).then(cleanUrl).catch(() => { showForm(true); say('Ce lien a expiré ou n’est pas valable. Demande‑en un nouveau.', 'err'); });
   else { pendingLink = true; showForm(); say('Confirme ton adresse mail pour terminer la connexion.', ''); }
 }
 
@@ -134,7 +134,7 @@ onAuthStateChanged(auth, async user => {
   if (started) return; started = true;
   $('gForm').hidden = true; $('gLoad').hidden = false;
   try { await getDoc(doc(fs, 'data/users/' + user.uid + '/agenda3')); }
-  catch (e) { if (e.code === 'permission-denied') { started = false; await signOut(auth); showForm();
+  catch (e) { if (e.code === 'permission-denied') { started = false; await signOut(auth); showForm(true);
     say('Cette adresse n’a pas encore accès à Plume. Demande à Marion de l’ajouter.', 'err'); return; } }
   bridge(user);
   const s = document.createElement('script'); s.src = 'app.js' + (window.PLUME_APPV ? '?v=' + window.PLUME_APPV : '');

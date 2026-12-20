@@ -49,3 +49,10 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 - Visionneuse du mur : plus de cartes superposées pendant le défilement, la page ne bouge plus derrière.
 - Sécurité des données (ex 2.8, jamais publiée) : Mes couleurs ne supprime plus les moments éphémères, doublons exacts seulement, copies de secours automatiques (safe), synchronisation fusionnée à trois sources.
 - Tests : 147/147 saisie rapide, t8 à t31 tous bons, Fil testé à deux comptes (30/30).
+
+## Version 2.11 · 20 déc. 2026, 18h17
+- Page d'accueil (land.js, login.html, login.css) quand on n'est pas connectée : présentation, fonctions, installation iPhone, notes de mise à jour lues dans updates.json (à compléter à chaque version). Connexion sur fond aurore boréale animé (canvas), bouton Accueil.
+- Étirer et déplacer un moment suit le pointeur au pixel près, l'heure s'arrondit au relâchement. L'agrandissement au survol attend 0,55 s et disparaît dès qu'on attrape le moment.
+- Image Instagram d'une phrase du mur (story 1080×1920, post 1080×1350), partage natif sur iPhone, sinon téléchargement.
+- Guide de Mon espace : il se relançait en boucle (clignotement), corrigé ; il attend aussi la fermeture de la fenêtre des rappels. Carte Mes objectifs plus étirée.
+- La mise en ligne se déclenche aussi pour les fichiers .js, .json et .css.

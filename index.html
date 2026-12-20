@@ -7,7 +7,7 @@
 <title>Plume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script>window.PLUME_APPV="92eeaf01";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
+<script>window.PLUME_APPV="ab5bf499";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbf4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141016" media="(prefers-color-scheme: dark)">
@@ -18,7 +18,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Plume">
-<link rel="stylesheet" href="login.css?v=1e9b6525">
+<link rel="stylesheet" href="login.css?v=9c563cbf">
 <style>
 /* VOICE everyday, doux, calme, une app qu'on a envie d'ouvrir chaque matin
    IDEA un agenda papier pastel, post-its collés à côté de la semaine
@@ -163,7 +163,7 @@ input[type=text],input[type=url],textarea,[contenteditable]{cursor:text}
 .ev .ninfo{width:0.9333rem;height:0.9333rem;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font:800 0.5667rem/1 Georgia,serif;font-style:italic;opacity:.7;cursor:help;flex:none}.ev .ninfo:hover{opacity:1}
 .cg.wkg .ev .ninfo{display:none}
 #evtip{position:fixed;z-index:9999;max-width:min(18rem,80vw);padding:0.5333rem 0.7333rem;border-radius:0.8rem;background:var(--ink);color:var(--card);font-size:0.8rem;line-height:1.4;font-weight:600;white-space:pre-wrap;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;box-shadow:0 0.6rem 1.6rem -0.6rem #0006}#evtip.on{opacity:1;transform:none}
-.ev .rz{position:absolute;left:0;right:0;height:0.6667rem;cursor:ns-resize}
+.ev.drag,.ev.ghost{transition:none!important}.ev .rz{position:absolute;left:0;right:0;height:0.6667rem;cursor:ns-resize}
 .ev .rz.t{top:0}.ev .rz.b{bottom:0}
 .ev.ghost{opacity:.6;pointer-events:none;outline:0.1333rem dashed #2b223266;animation:none}
 .ev.drag{cursor:grabbing;z-index:5;box-shadow:0 1.0667rem 2rem -12px #3a2a4aa0;animation:none}
@@ -377,7 +377,7 @@ h2{font-size:1.1333rem;font-weight:800;margin-bottom:0.6667rem;display:flex;alig
 .tr time{white-space:nowrap;color:var(--mut)}
 .hint{color:var(--mut);font-size:0.8667rem;font-weight:600}
 .space{display:none;grid-template-columns:repeat(auto-fit,minmax(min(21.3333rem,100%),1fr));gap:1.0667rem}
-body[data-tab=space] .grid{display:none}.feedv{display:none}body[data-tab=feed] .grid,body[data-tab=feed] .space{display:none}body[data-tab=feed] .feedv{display:block}
+body[data-tab=space] .grid{display:none}.space>.goal{align-self:start}.feedv{display:none}body[data-tab=feed] .grid,body[data-tab=feed] .space{display:none}body[data-tab=feed] .feedv{display:block}
 body[data-tab=space] .space{display:grid}
 /* feuilles */
 .dlg{position:fixed;inset:0;background:#2b223250;backdrop-filter:blur(0.3333rem);display:none;place-items:center;z-index:50;padding:0.9333rem}
@@ -682,7 +682,7 @@ body.clip-on #cal .col{cursor:copy}body.clip-on .qa-fab,body.clip-on #qaB{visibi
 @keyframes wvR{from{transform:translateX(110%) rotate(4deg);opacity:0}}@keyframes wvL{from{transform:translateX(-110%) rotate(-4deg);opacity:0}}@keyframes wvP{from{transform:scale(.9);opacity:0}}
 .wvnav{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:1.2rem;padding:0 0 .6rem}.wvnav .ib:disabled{opacity:.3}.wvc{font-weight:800;color:var(--mut);min-width:4rem;text-align:center}
 .tabs [data-t=feed]{position:relative}.tabs .dot::after{content:'';position:absolute;top:.35rem;right:.45rem;width:.5rem;height:.5rem;border-radius:50%;background:var(--acc)}.feedv{max-width:38rem;margin:0 auto;padding:0 0 3rem}.wfh{margin:.2rem 0 .1rem;font-size:1.6rem;letter-spacing:-.02em}.wsnap{margin-left:auto;font-size:1.25rem;width:2.4rem;height:2.4rem;display:grid;place-items:center;border-radius:50%;background:var(--card);cursor:var(--hand)}.wseg [data-w=pub]{position:relative}.wseg .dot::after{content:'';position:absolute;top:.25rem;right:.3rem;width:.45rem;height:.45rem;border-radius:50%;background:var(--acc)}
-.wvsh{position:relative;z-index:2;justify-self:center;margin:0 0 max(env(safe-area-inset-bottom),1rem);font-size:.85rem}
+.wvsh{position:relative;z-index:2;justify-self:center;display:flex;gap:.5rem;margin:0 0 max(env(safe-area-inset-bottom),1rem)}.wvsh .btn{font-size:.85rem}.igfm{display:flex;gap:.8rem;justify-content:center;margin:0 0 .6rem}.igfm button{border:0;background:var(--soft);border-radius:1rem;padding:.8rem 1.2rem;font:inherit;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:.5rem;cursor:var(--hand)}.igfm i{display:block;height:5rem;border-radius:.5rem;background:linear-gradient(135deg,#ffc2d4,#c9bfff)}
 .pubw{display:flex;flex-direction:column;gap:.8rem;max-width:34rem;margin:0 auto}
 .wtop{display:flex;flex-direction:column;gap:.4rem}
 .wnew{display:flex;align-items:center;gap:.6rem;width:100%;border:0;background:var(--soft);border-radius:1.2rem;padding:.6rem .8rem;font:inherit;color:var(--mut);font-weight:700;text-align:left;cursor:var(--hand)}
@@ -758,8 +758,8 @@ body.lifting{-webkit-user-select:none;user-select:none}body.lifting .cal{touch-a
 .ev.wrap.nobrk b{overflow-wrap:normal!important;word-break:normal!important;-webkit-hyphens:manual!important;hyphens:manual!important;-webkit-line-clamp:unset!important;overflow:visible!important}
 .ev.wrap span{font-size:calc(0.7333rem * var(--fs,1) * var(--k,1))!important;white-space:normal}
 .ev.wrap.xs{flex-wrap:nowrap}.ev.wrap.xs b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(0.8rem * var(--fs,1) * var(--k,1))!important;padding-right:0}.ev.wrap.xs span{white-space:nowrap}
-@media (hover:hover) and (pointer:fine){.cg .ev.wrap:hover{height:auto!important;min-height:var(--h);z-index:25;overflow:visible;box-shadow:0 0.8rem 1.6rem -0.6rem #0004}
- .cg .ev.wrap.xs:hover{display:block;padding:0.3333rem 0.5333rem;border-radius:0.8rem}.cg .ev.wrap.xs:hover b{white-space:normal;overflow:visible;font-size:0.8667rem!important}.cg .ev.wrap.xs:hover span{display:block!important;font-size:0.7333rem!important}}
+@media (hover:hover) and (pointer:fine){.cg .ev.wrap.peek{height:auto!important;min-height:var(--h);z-index:25;overflow:visible;box-shadow:0 0.8rem 1.6rem -0.6rem #0004}
+ .cg .ev.wrap.xs.peek{display:block;padding:0.3333rem 0.5333rem;border-radius:0.8rem}.cg .ev.wrap.xs.peek b{white-space:normal;overflow:visible;font-size:0.8667rem!important}.cg .ev.wrap.xs.peek span{display:block!important;font-size:0.7333rem!important}}
 #slV{margin-bottom:0.8rem}#slV button{flex:1}.slnote{text-align:center;color:var(--mut);font-size:0.8667rem;font-weight:600;margin:0.4rem 0.4rem 0.6rem}.slback{display:block;margin:0 auto 0.6rem;background:var(--soft)}
 .catrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:0.5333rem;align-items:center;margin-bottom:0.5333rem}
 .sw{display:flex;align-items:center;gap:0.4rem;font-size:0.8667rem;font-weight:700;color:var(--mut);white-space:nowrap}
@@ -924,7 +924,36 @@ body.calm *{animation:none!important;transition:none!important}
 <input type="file" id="fileBk" accept=".json,application/json" hidden>
 
 <div id="gate" class="gate" aria-live="polite">
- <div class="gcard">
+<div class="land" id="gLand">
+ <header class="lbar"><span class="lbrand"><img src="icons/icon-192.png" alt="" width="34" height="34">Plume</span><span class="lsp"></span><a href="#fonctions" class="lnk">Fonctions</a><a href="#nouveau" class="lnk">Nouveautés</a><button type="button" class="lbtn" data-go="login">Se connecter</button></header>
+ <section class="lhero">
+  <div class="ltxt">
+   <p class="lpill"><i></i> Nouveau · le Fil et quatre langues</p>
+   <h1>Ta semaine,<br><em>douce et claire.</em></h1>
+   <p class="lsub">Plume réunit ton agenda, tes tâches, tes objectifs, ton sommeil et ton carnet dans une seule app, belle et simple. Gratuite, sans publicité.</p>
+   <div class="lcta"><button type="button" class="lbtn big" data-go="new">Créer mon compte</button><button type="button" class="lbtn ghost big" data-go="login">J’ai déjà un compte</button></div>
+   <p class="lmini">Pas de mot de passe, un code arrive par mail.</p>
+  </div>
+  <div class="lphone" aria-hidden="true"><div class="lscreen">
+   <div class="lph"><b>Bonjour Léa</b><small>Lundi 21 décembre</small></div>
+   <div class="ltabs"><span class="on">Agenda</span><span>Tâches</span><span>Espace</span><span>Fil</span></div>
+   <div class="lcal">
+    <div class="lev" style="--c:#ffd6e2;top:6%;height:15%"><b>Yoga</b><small>8h</small></div>
+    <div class="lev" style="--c:#dcd6ff;top:26%;height:22%"><b>Cours de design</b><small>10h · Fac</small></div>
+    <div class="lev" style="--c:#d6f3e6;top:53%;height:12%"><b>Déj avec Inès</b><small>12h30</small></div>
+    <div class="lev" style="--c:#ffe6c7;top:70%;height:18%"><b>Atelier photo</b><small>16h</small></div>
+    <span class="lnow"></span>
+   </div>
+   <div class="lqa">✨ Ciné samedi 20h30</div>
+  </div></div>
+ </section>
+ <section class="lsec" id="fonctions"><h2>Tout ce qui compte, au même endroit</h2><p class="lsec-sub">Pensée pour le téléphone d’abord, agréable aussi sur ordinateur.</p><div class="lgrid"><article class="lf"><span class="lfi">🗓️</span><h3>Un agenda qui se dessine</h3><p>Glisse ton doigt sur la journée pour poser un moment. Couleurs, lieux, trajets et jours fériés, tout est clair d’un regard.</p></article><article class="lf"><span class="lfi">✨</span><h3>La saisie rapide</h3><p>Écris « Sport jeudi 18h » ou « Ciné samedi 20h30 » et Plume range tout seul. Elle comprend aussi l’anglais, l’espagnol et l’allemand.</p></article><article class="lf"><span class="lfi">✅</span><h3>Tâches et objectifs</h3><p>Note tes tâches, découpe tes objectifs en petites étapes et regarde ta progression avancer semaine après semaine.</p></article><article class="lf"><span class="lfi">🌙</span><h3>Ton sommeil</h3><p>Tes heures de coucher et de réveil, ton vrai temps libre de la journée et des conseils fondés sur la science.</p></article><article class="lf"><span class="lfi">📓</span><h3>Carnet et mur</h3><p>Ta phrase du jour, ton humeur, une photo. Tout se range dans un mur d’inspiration privé, rien qu’à toi.</p></article><article class="lf"><span class="lfi">💬</span><h3>Le Fil</h3><p>Un fil en direct partagé avec toute la communauté Plume. Photo du jour, réactions, réponses. Il s’efface chaque soir à minuit.</p></article><article class="lf"><span class="lfi">🔔</span><h3>Rappels doux</h3><p>Une notification et un son doux avant chaque moment, même app fermée sur iPhone une fois Plume installée.</p></article><article class="lf"><span class="lfi">☁️</span><h3>Partout avec toi</h3><p>Sur iPhone, Android, Mac et PC. Hors ligne aussi. Une sauvegarde chaque jour, gardée sept jours.</p></article></div></section>
+ <section class="lsec lsteps"><h2>Sur iPhone, comme une vraie app</h2><div class="lst"><div><b>1</b><p>Ouvre <strong>plume-note.web.app</strong> dans Safari.</p></div><div><b>2</b><p>Touche le bouton Partager, puis <strong>Sur l’écran d’accueil</strong>.</p></div><div><b>3</b><p>Ouvre Plume depuis son icône, connecte‑toi, et active tes rappels.</p></div></div></section>
+ <section class="lsec" id="nouveau"><h2>Notes de mise à jour</h2><p class="lsec-sub">Plume grandit chaque semaine, voici les dernières nouveautés.</p><div class="lnote" id="gNotes"><p class="lnload">Chargement…</p></div></section>
+ <section class="lend"><h2>Prête à essayer ?</h2><button type="button" class="lbtn big" data-go="new">Créer mon compte gratuit</button><p><a href="confidentialite.html">Confidentialité</a> · Plume, ton agenda doux</p></section>
+</div>
+<div class="gauth" id="gAuthV"><canvas id="gAur" aria-hidden="true"></canvas><div class="gaurg" aria-hidden="true"></div>
+ <div class="gcard"><button type="button" class="gbackl" id="gHome" aria-label="Retour à l’accueil" hidden>‹ Accueil</button>
   <div class="glogo" aria-hidden="true"><svg viewBox="0 0 64 64" width="64" height="64"><defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc2d4"/><stop offset="1" stop-color="#c9bfff"/></linearGradient></defs><rect width="64" height="64" rx="20" fill="url(#gl)"/><path d="M44 14c-12 2-22 12-24 28l-3 8 4-2c3-9 9-16 17-21-6 6-10 12-12 19 10-2 17-11 18-32z" fill="#fff"/></svg></div>
   <h1>Plume</h1>
   <p class="gsub">Ton agenda doux, ton carnet, tes objectifs.</p>
@@ -950,7 +979,9 @@ body.calm *{animation:none!important;transition:none!important}
   <p class="gfoot">Tes données restent privées et se sauvegardent toutes seules.</p>
  </div>
 </div>
-<script type="module" src="boot.js?v=3049a412"></script>
+</div>
+<script src="land.js?v=2b524211"></script>
+<script type="module" src="boot.js?v=11162aed"></script>
 
 </body>
 </html>

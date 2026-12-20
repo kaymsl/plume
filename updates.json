@@ -1,0 +1,60 @@
+[
+ {
+  "v": "2.11",
+  "d": "20 décembre 2026",
+  "t": "Fluidité et partage",
+  "items": [
+   "Étirer ou déplacer un moment suit ton doigt ou ta souris au pixel près, sans sauts",
+   "Partage une phrase de ton mur en image pour Instagram, en story ou en post",
+   "Le guide de Mon espace ne clignote plus",
+   "Nouvelle page d’accueil et connexion aux couleurs d’aurore boréale"
+  ]
+ },
+ {
+  "v": "2.10",
+  "d": "20 décembre 2026",
+  "t": "Le Fil et quatre langues",
+  "items": [
+   "Nouvel onglet Fil, en direct avec toutes les personnes sur Plume, comme un mélange de Threads et BeReal",
+   "Photo du jour, texte, GIF ou petite vidéo de 10 secondes, réactions et réponses",
+   "Le Fil s’efface chaque soir à minuit, ton mur à toi reste privé",
+   "Plume parle français, anglais, espagnol et allemand, dans Paramètres puis Apparence",
+   "La saisie rapide comprend aussi ces quatre langues",
+   "Copies de secours automatiques et synchronisation encore plus sûre entre tes appareils"
+  ]
+ },
+ {
+  "v": "2.7",
+  "d": "9 décembre 2026",
+  "t": "Copier, coller et plusieurs rappels",
+  "items": [
+   "Copie un moment et colle le sur d’autres créneaux en un geste",
+   "Plusieurs rappels pour un même moment, par exemple 1 h, 30 min et 5 min avant"
+  ]
+ },
+ {
+  "v": "2.5",
+  "d": "9 décembre 2026",
+  "t": "Des heures plus précises",
+  "items": [
+   "Minutes de 5 en 5 et saisie libre comme 18h37",
+   "L’heure de fin suit le début en gardant la durée"
+  ]
+ },
+ {
+  "v": "2.2",
+  "d": "9 décembre 2026",
+  "t": "Mode magasin",
+  "items": [
+   "Une liste de courses en plein écran à cocher en direct, l’écran reste allumé"
+  ]
+ },
+ {
+  "v": "2.1",
+  "d": "9 décembre 2026",
+  "t": "Numéro de version",
+  "items": [
+   "Le numéro de version s’affiche en bas des Paramètres"
+  ]
+ }
+]
