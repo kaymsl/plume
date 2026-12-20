@@ -96,6 +96,7 @@ export default {
     let d; try { d = await req.json(); } catch (e) { return json(o, { error: 'bad json' }, 400); }
     if (url.pathname === '/otp/send' || url.pathname === '/otp/verify') { await schema(env); return otp(env, o, url.pathname, d); }
     if (url.pathname.startsWith('/wall/')) { await schema(env); await wallSchema(env); return wall(env, o, url.pathname, d); }
+    if (url.pathname === '/gif/search') return gifSearch(env, o, d);
     if (!okId(d.id) || !okId(d.secret)) return json(o, { error: 'bad id' }, 400);
     await schema(env);
     const row = await env.DB.prepare('SELECT secret FROM devices WHERE id = ?').bind(d.id).first();
@@ -425,4 +426,26 @@ async function wall(env, o, path, d) {
     return json(o, { ok: true, on: !has });
   }
   return json(o, { error: 'not found' }, 404);
+}
+
+// ---------- recherche de GIF (GIPHY), la clé reste sur le serveur ----------
+const gifCache = new Map();
+async function gifSearch(env, o, d) {
+  const me = await fbUser(env, d.tok);
+  if (!me) return json(o, { error: 'auth', msg: 'Reconnecte‑toi pour chercher des GIF.' }, 401);
+  if (!env.GIPHY_KEY) return json(o, { error: 'nokey', msg: 'La recherche de GIF arrive très vite.' }, 503);
+  const q = String(d.q || '').trim().slice(0, 60), off = Math.max(0, Math.min(4900, +d.offset || 0));
+  const k = q + '|' + off, c = gifCache.get(k);
+  if (c && c.exp > Date.now()) return json(o, { ok: true, items: c.items });
+  const u = q ? `https://api.giphy.com/v1/gifs/search?api_key=${env.GIPHY_KEY}&q=${encodeURIComponent(q)}&limit=24&offset=${off}&rating=pg-13&lang=fr&bundle=messaging_non_clips`
+    : `https://api.giphy.com/v1/gifs/trending?api_key=${env.GIPHY_KEY}&limit=24&offset=${off}&rating=pg-13&bundle=messaging_non_clips`;
+  try {
+    const r = await (await fetch(u)).json();
+    const items = (r.data || []).map(g => { const im = g.images || {}, pv = im.fixed_width || {}, big = im.downsized || im.fixed_height || {};
+      return { id: g.id, t: (g.title || '').slice(0, 80), w: +pv.width || 200, h: +pv.height || 150, prev: pv.webp || pv.url, url: (big.url || '').split('?')[0] }; })
+      .filter(x => x.prev && /^https:\/\/(media\d*|i)\.giphy\.com\//.test(x.url));
+    if (gifCache.size > 300) gifCache.clear();
+    gifCache.set(k, { items, exp: Date.now() + 600000 });
+    return json(o, { ok: true, items });
+  } catch (e) { return json(o, { error: 'giphy', msg: 'GIPHY ne répond pas pour le moment.' }, 502); }
 }
