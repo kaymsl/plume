@@ -91,7 +91,7 @@ export default {
     if (req.method === 'GET' && url.pathname === '/') { await schema(env); return json(o, { ok: true, service: 'plume', key: (await getVapid(env)).pub, otp: !!(env.SA && (await gmailReady(env) || (env.BREVO_KEY && env.SENDER))), mail: (await gmailReady(env)) ? 'gmail' : 'brevo'}); }
     if (req.method === 'GET' && url.pathname.startsWith('/gmail/')) { await schema(env); return gmailRoute(env, url); }
     if (req.method === 'POST' && (url.pathname === '/shop/add' || url.pathname === '/shop/take')) { await schema(env); return shop(env, o, url.pathname, req); }
-    if (req.method === 'GET' && url.pathname.startsWith('/wall/m/')) return wallMedia(env, url);
+    if (req.method === 'GET' && (url.pathname.startsWith('/wall/m/') || url.pathname.startsWith('/wall/a/'))) { try { await schema(env); await wallSchema(env); } catch (e) {} return wallMedia(env, url); }
     if (req.method !== 'POST' || !ORIGINS.includes(o)) return json(o, { error: 'forbidden' }, 403);
     let d; try { d = await req.json(); } catch (e) { return json(o, { error: 'bad json' }, 400); }
     if (url.pathname === '/otp/send' || url.pathname === '/otp/verify') { await schema(env); return otp(env, o, url.pathname, d); }
@@ -330,7 +330,7 @@ async function shop(env, o, path, req) {
 
 // ---------- le mur public : visible par toutes les comptes Plume, effacé chaque nuit à minuit (heure de Paris) ----------
 const WALL_ADMINS = ['marion.massolin@protonmail.com'];
-const WALL_EMO = ['❤️', '😂', '😮', '😢', '🔥', '👏'];
+const okEmo = e => typeof e === 'string' && e.length <= 14 && /^\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}\p{Emoji_Modifier}]*$/u.test(e);
 const WALL_MAX = 1400000; // octets par photo, gif ou vidéo (une ligne D1 reste sous 2 Mo)
 let jwks = null;
 const parisDay = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(t || Date.now());
@@ -357,7 +357,8 @@ async function wallSchema(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS wall (id TEXT PRIMARY KEY, day TEXT NOT NULL, uid TEXT NOT NULL, name TEXT, at INTEGER NOT NULL, parent TEXT, t TEXT, emo TEXT, font TEXT, col TEXT, mid TEXT, mtype TEXT, murl TEXT)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS wall_day ON wall (day, at)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS wall_media (id TEXT PRIMARY KEY, day TEXT NOT NULL, type TEXT NOT NULL, d BLOB NOT NULL)'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS wall_react (pid TEXT NOT NULL, uid TEXT NOT NULL, e TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (pid, uid, e))')]);
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS wall_react (pid TEXT NOT NULL, uid TEXT NOT NULL, e TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (pid, uid, e))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS wall_av (uid TEXT PRIMARY KEY, type TEXT NOT NULL, d BLOB NOT NULL, at INTEGER NOT NULL)')]);
 }
 async function wallClean(env) {
   const d = parisDay();
@@ -368,6 +369,12 @@ const wallBump = (env, day) => env.DB.prepare("INSERT INTO kv (k, v) VALUES (?, 
 const okGif = u => { try { const x = new URL(u); return x.protocol === 'https:' && /^(media\d*\.giphy\.com|i\.giphy\.com|media\d*\.tenor\.com|c\.tenor\.com)$/.test(x.hostname) && u.length < 400; } catch (e) { return false; } };
 async function wallMedia(env, url) {
   const id = url.pathname.slice(8);
+  if (url.pathname.startsWith('/wall/a/')) {
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return new Response('', { status: 404 });
+    const a = await env.DB.prepare('SELECT type, d FROM wall_av WHERE uid = ?').bind(id).first();
+    if (!a) return new Response('', { status: 404, headers: { 'Access-Control-Allow-Origin': '*' } });
+    return new Response(new Uint8Array(a.d), { headers: { 'Content-Type': a.type, 'Cache-Control': 'public, max-age=604800, immutable', 'Access-Control-Allow-Origin': '*' } });
+  }
   if (!/^[A-Za-z0-9_-]{16,40}$/.test(id)) return new Response('', { status: 404 });
   const r = await env.DB.prepare('SELECT type, d FROM wall_media WHERE id = ?').bind(id).first();
   if (!r) return new Response('', { status: 404, headers: { 'Access-Control-Allow-Origin': '*' } });
@@ -382,7 +389,9 @@ async function wall(env, o, path, d) {
     if (d.v === ver) return json(o, { ok: true, same: true, v: ver, me: me.uid, admin });
     const [p, r] = await env.DB.batch([env.DB.prepare('SELECT id, uid, name, at, parent, t, emo, font, col, mid, mtype, murl FROM wall WHERE day = ? ORDER BY at DESC LIMIT 400').bind(day),
       env.DB.prepare('SELECT pid, uid, e FROM wall_react WHERE day = ?').bind(day)]);
-    return json(o, { ok: true, v: ver, day, me: me.uid, admin, posts: p.results || [], reacts: r.results || [] });
+    const uids = [...new Set((p.results || []).map(x => x.uid))], av = {};
+    if (uids.length) { const a = await env.DB.prepare(`SELECT uid, at FROM wall_av WHERE uid IN (${uids.map(() => '?').join(',')})`).bind(...uids).all(); for (const x of a.results || []) av[x.uid] = x.at; }
+    return json(o, { ok: true, v: ver, day, me: me.uid, admin, posts: p.results || [], reacts: r.results || [], av });
   }
   if (path === '/wall/post') {
     const t = String(d.t || '').slice(0, 600).trim(), parent = d.parent ? String(d.parent) : null;
@@ -417,8 +426,17 @@ async function wall(env, o, path, d) {
     await env.DB.batch(st);
     return json(o, { ok: true });
   }
+  if (path === '/wall/av') {
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(d.d || ''));
+    if (!m) return json(o, { error: 'media' }, 400);
+    const bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+    if (bin.length > 90000) return json(o, { error: 'big' }, 413);
+    const now = Date.now();
+    await env.DB.batch([env.DB.prepare('INSERT INTO wall_av (uid, type, d, at) VALUES (?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET type = excluded.type, d = excluded.d, at = excluded.at').bind(me.uid, m[1], bin, now), wallBump(env, day)]);
+    return json(o, { ok: true, at: now });
+  }
   if (path === '/wall/react') {
-    const e = String(d.e || ''); if (!WALL_EMO.includes(e)) return json(o, { error: 'emo' }, 400);
+    const e = String(d.e || ''); if (!okEmo(e)) return json(o, { error: 'emo' }, 400);
     if (!(await env.DB.prepare('SELECT id FROM wall WHERE id = ? AND day = ?').bind(String(d.id || ''), day).first())) return json(o, { error: 'gone', msg: 'Ce post a disparu du Fil.' }, 404);
     const has = await env.DB.prepare('SELECT e FROM wall_react WHERE pid = ? AND uid = ? AND e = ?').bind(String(d.id), me.uid, e).first();
     await env.DB.batch([has ? env.DB.prepare('DELETE FROM wall_react WHERE pid = ? AND uid = ? AND e = ?').bind(String(d.id), me.uid, e)
