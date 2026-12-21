@@ -97,6 +97,7 @@ export default {
     if (url.pathname === '/otp/send' || url.pathname === '/otp/verify') { await schema(env); return otp(env, o, url.pathname, d); }
     if (url.pathname.startsWith('/wall/')) { await schema(env); await wallSchema(env); return wall(env, o, url.pathname, d); }
     if (url.pathname === '/gif/search') return gifSearch(env, o, d);
+    if (url.pathname === '/member' || url.pathname === '/member/join') { await schema(env); await memberSchema(env); return member(env, o, url.pathname, d); }
     if (!okId(d.id) || !okId(d.secret)) return json(o, { error: 'bad id' }, 400);
     await schema(env);
     const row = await env.DB.prepare('SELECT secret FROM devices WHERE id = ?').bind(d.id).first();
@@ -173,6 +174,7 @@ async function otp(env, o, path, d) {
     const day = Math.floor(now / 86400000), cnt = await env.DB.prepare("SELECT v FROM kv WHERE k = 'mails-' || ?").bind(day).first();
     if (cnt && +cnt.v >= 280) return json(o, { error: 'quota', msg: 'Trop de codes envoyés aujourd’hui. Utilise Google ou réessaie demain.' }, 429);
     if (d.mode === 'login' && !(await fbLookup(env, email))) return json(o, { error: 'nouser', msg: 'Aucun compte avec cette adresse. Touche « Créer un compte ».' }, 404);
+    if (d.mode !== 'login' && !(await fbLookup(env, email))) { await memberSchema(env); const inv = await inviteOk(env, d.invite); if (!inv) return json(o, inviteErr(), 403); }
     const c = code8();
     const sent = await sendMail(env, email, `${c} est ton code Plume`, mailHtml(c), `Ton code Plume : ${c}\nIl est valable 10 minutes. Si tu n’as rien demandé, ignore ce mail.`);
     if (!sent) return json(o, { error: 'send', msg: 'Le mail n’a pas pu partir. Réessaie dans un instant.' }, 502);
@@ -189,7 +191,8 @@ async function otp(env, o, path, d) {
   }
   await env.DB.prepare('UPDATE otp SET h = NULL WHERE email = ?').bind(email).run();
   let uid = await fbLookup(env, email);
-  if (!uid) uid = await fbCreate(env, email);
+  if (!uid) { await memberSchema(env); const inv = await inviteOk(env, d.invite); if (!inv) return json(o, inviteErr(), 403);
+    uid = await fbCreate(env, email); await env.DB.prepare('INSERT OR IGNORE INTO members (uid, email, code, by_uid, at) VALUES (?, ?, NULL, ?, ?)').bind(uid, email, inv.uid, Date.now()).run(); }
   return json(o, { ok: true, token: await customToken(env, uid) });
 }
 
@@ -383,6 +386,7 @@ async function wallMedia(env, url) {
 async function wall(env, o, path, d) {
   const me = await fbUser(env, d.tok);
   if (!me) return json(o, { error: 'auth', msg: 'Reconnecte‑toi pour voir le Fil.' }, 401);
+  await memberSchema(env); if (!(await memberOf(env, me))) return json(o, { error: 'member', msg: 'Il faut un code de parrainage pour rejoindre Plume.' }, 403);
   const day = parisDay(), admin = WALL_ADMINS.includes(me.email);
   if (path === '/wall/feed') {
     const v = await env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind('wallv-' + day).first(), ver = day + ':' + (v ? v.v : 0);
@@ -451,6 +455,7 @@ const gifCache = new Map();
 async function gifSearch(env, o, d) {
   const me = await fbUser(env, d.tok);
   if (!me) return json(o, { error: 'auth', msg: 'Reconnecte‑toi pour chercher des GIF.' }, 401);
+  await memberSchema(env); if (!(await memberOf(env, me))) return json(o, { error: 'member', msg: 'Il faut un code de parrainage pour rejoindre Plume.' }, 403);
   if (!env.GIPHY_KEY) return json(o, { error: 'nokey', msg: 'La recherche de GIF arrive très vite.' }, 503);
   const q = String(d.q || '').trim().slice(0, 60), off = Math.max(0, Math.min(4900, +d.offset || 0));
   const k = q + '|' + off, c = gifCache.get(k);
@@ -466,4 +471,48 @@ async function gifSearch(env, o, d) {
     gifCache.set(k, { items, exp: Date.now() + 600000 });
     return json(o, { ok: true, items });
   } catch (e) { return json(o, { error: 'giphy', msg: 'GIPHY ne répond pas pour le moment.' }, 502); }
+}
+
+// ---------- parrainage : Plume est privée, on la rejoint avec le code à 6 chiffres d'un membre ----------
+const FOUNDERS_BEFORE = Date.parse('2026-12-21T02:00:00+01:00'); // les comptes créés avant restent membres et reçoivent un code
+async function memberSchema(env) {
+  await env.DB.batch([env.DB.prepare('CREATE TABLE IF NOT EXISTS members (uid TEXT PRIMARY KEY, email TEXT, code TEXT UNIQUE, by_uid TEXT, at INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS invite_fail (h INTEGER PRIMARY KEY, n INTEGER)')]);
+}
+const inviteErr = () => ({ error: 'invite', msg: 'Plume est privée. Il faut le code de parrainage à 6 chiffres d’une personne déjà inscrite.' });
+async function newCode(env) {
+  for (let i = 0; i < 30; i++) { const a = new Uint32Array(1); crypto.getRandomValues(a); const c = String(100000 + a[0] % 900000);
+    if (!(await env.DB.prepare('SELECT uid FROM members WHERE code = ?').bind(c).first())) return c; }
+  throw new Error('code');
+}
+async function memberOf(env, me) {
+  const row = await env.DB.prepare('SELECT uid, code FROM members WHERE uid = ?').bind(me.uid).first();
+  if (row) return row;
+  let u = null; try { const r = await idt(env, 'accounts:lookup', { localId: [me.uid] }); u = r.users && r.users[0]; } catch (e) {}
+  if (u && +u.createdAt < FOUNDERS_BEFORE) {
+    const code = await newCode(env);
+    await env.DB.prepare('INSERT OR IGNORE INTO members (uid, email, code, by_uid, at) VALUES (?, ?, ?, NULL, ?)').bind(me.uid, me.email || u.email || '', code, Date.now()).run();
+    return env.DB.prepare('SELECT uid, code FROM members WHERE uid = ?').bind(me.uid).first();
+  }
+  return null;
+}
+async function inviteOk(env, code) {
+  const h = Math.floor(Date.now() / 3600000), f = await env.DB.prepare('SELECT n FROM invite_fail WHERE h = ?').bind(h).first();
+  if (f && f.n >= 30) return null;
+  const c = String(code || '').replace(/\D/g, '');
+  const row = /^\d{6}$/.test(c) ? await env.DB.prepare('SELECT uid FROM members WHERE code = ?').bind(c).first() : null;
+  if (!row) await env.DB.batch([env.DB.prepare("INSERT INTO invite_fail (h, n) VALUES (?, 1) ON CONFLICT(h) DO UPDATE SET n = n + 1").bind(h), env.DB.prepare('DELETE FROM invite_fail WHERE h < ?').bind(h - 48)]);
+  return row;
+}
+async function member(env, o, path, d) {
+  const me = await fbUser(env, d.tok);
+  if (!me) return json(o, { error: 'auth' }, 401);
+  let m = await memberOf(env, me);
+  if (path === '/member/join' && !m) {
+    const inv = await inviteOk(env, d.code);
+    if (!inv) return json(o, inviteErr(), 403);
+    await env.DB.prepare('INSERT OR IGNORE INTO members (uid, email, code, by_uid, at) VALUES (?, ?, NULL, ?, ?)').bind(me.uid, me.email, inv.uid, Date.now()).run();
+    m = await memberOf(env, me);
+  }
+  return json(o, { ok: true, member: !!m, code: m && m.code || null });
 }
