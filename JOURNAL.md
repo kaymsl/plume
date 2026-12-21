@@ -63,3 +63,9 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 - Recherche de GIF dans l'app via le Worker (/gif/search, clé GIPHY_KEY à ajouter en secret Cloudflare).
 - Page d'accueil : téléphone lisible en mode sombre, aurore animée derrière le haut, section Fil animée, gestes animés.
 - Le serveur (worker.js) avec /wall/* et /gif/search est dans le dépôt, il reste à le déployer sur Cloudflare.
+
+## Version 2.13 · 21 déc. 2026
+- Fil sans sauts : mise à jour post par post (wPostHTML, wHash), la page garde sa place, les médias déjà chargés sont réutilisés, images en 4:5, retour à la même place à la fermeture d'une fenêtre.
+- Photos de profil dans le Fil (route /wall/av et /wall/a/<uid> du Worker, envoi automatique de st.avatar en 128 px).
+- Réactions : 16 émojis plus une ligne de 12 chats ; le serveur accepte tout émoji.
+- Worker déployé à la main par Marion (copier-coller dans l'éditeur Cloudflare) ; clé GIPHY_KEY ajoutée en secret.

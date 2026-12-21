@@ -1,5 +1,16 @@
 [
  {
+  "v": "2.13",
+  "d": "21 décembre 2026",
+  "t": "Photos, réactions et GIF",
+  "items": [
+   "Les photos de profil s’affichent dans le Fil",
+   "Plein de nouvelles réactions, dont une ligne de chats 😻",
+   "Recherche de GIF directement dans l’app",
+   "Le Fil ne saute plus quand on aime, ouvre une publication ou défile"
+  ]
+ },
+ {
   "v": "2.12",
   "d": "20 décembre 2026",
   "t": "Le Fil façon Threads",

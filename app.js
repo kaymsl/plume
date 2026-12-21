@@ -712,18 +712,21 @@ function wall(){const el=$('wall');if(!el)return;const L=(st.notes||[]).slice().
  el.onclick=e=>{const b=e.target.closest('.wcard');if(b)wvOpen(+b.dataset.i)};
  if(!PW.init){PW.init=1;new MutationObserver(wTab).observe(document.body,{attributes:true,attributeFilter:['data-tab']});if(wOK())wFetch()}}
 /* mur public : en direct avec toutes les comptes Plume, effacé chaque nuit à minuit */
-const PW={v:'',posts:[],reacts:[],me:'',admin:false,t:null,err:'',seen:'',newDot:false,open:null,load:false};
-const WEMO=['❤️','😂','😮','😢','🔥','👏'],WMAX=1400000;
+const PW={av:{},v:'',posts:[],reacts:[],me:'',admin:false,t:null,err:'',seen:'',newDot:false,open:null,load:false};
+const WEMO=['❤️','😍','😂','😯','😭','🥳','🔥','👏','🥺','😘','🤍','✨','💯','🙏','🤯','😢'],WCATS=['😺','😸','😹','😻','😼','😽','🙀','😿','😾','🐱','🐈','🐈‍⬛'],WMAX=1400000;
 const wApi=()=>((window.PLUME_PUSH&&window.PLUME_PUSH.url)||'').replace(/\/$/,'');
 const wOK=()=>!!(wApi()&&window.PLUME_IDTOKEN);
 const isFeed=()=>document.body.dataset.tab==='feed';
 const wHide=()=>{try{return JSON.parse(localStorage.getItem('plume-whide')||'[]')}catch(e){return[]}};
 async function wCall(path,body){const tok=await window.PLUME_IDTOKEN();const r=await fetch(wApi()+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,tok})});let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error(d.msg||'Le Fil ne répond pas.'),{d});return d}
+let wAvBusy=false;async function wAvSync(){if(wAvBusy||!st.avatar||!wOK())return;const h=String(wHash(st.avatar));try{if(localStorage.getItem('plume-wav')===h)return}catch(e){}
+ wAvBusy=true;try{const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=st.avatar});const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),k=Math.max(128/im.width,128/im.height);g.drawImage(im,(128-im.width*k)/2,(128-im.height*k)/2,im.width*k,im.height*k);
+  await wCall('/wall/av',{d:c.toDataURL('image/jpeg',.82)});try{localStorage.setItem('plume-wav',h)}catch(e){}}catch(e){}wAvBusy=false}
 function wSchedule(){clearTimeout(PW.t);if(!wOK())return;const vis=document.visibilityState!=='hidden';PW.t=setTimeout(()=>wFetch(),!vis?60000:isFeed()?5000:60000)}
 async function wFetch(force){if(!wOK()){wSchedule();return}
  if(document.visibilityState==='hidden'&&!force){wSchedule();return}
  try{const d=await wCall('/wall/feed',{v:force?'':PW.v});PW.err='';PW.me=d.me;PW.admin=d.admin;
-  if(!d.same){PW.v=d.v;PW.posts=d.posts||[];PW.reacts=d.reacts||[];PW.load=true;if(isFeed()){PW.seen=PW.v;pubRender()}else{PW.newDot=PW.seen&&PW.seen!==PW.v&&PW.posts.some(p=>p.uid!==PW.me);wDot()}}
+  if(!d.same){PW.v=d.v;PW.posts=d.posts||[];PW.reacts=d.reacts||[];PW.av=d.av||{};wAvSync();PW.load=true;if(isFeed()){PW.seen=PW.v;pubRender()}else{PW.newDot=PW.seen&&PW.seen!==PW.v&&PW.posts.some(p=>p.uid!==PW.me);wDot()}}
   else if(isFeed()&&!PW.load){PW.load=true;pubRender()}}
  catch(e){PW.err=navigator.onLine?(e.message||'Le Fil ne répond pas.'):'Hors ligne. Le Fil se met à jour dès que le réseau revient.';if(isFeed())pubRender()}
  wSchedule()}
@@ -734,38 +737,47 @@ function wGoFeed(){const b=document.querySelector('#tabs [data-t=feed]');if(b&&!
 const wAgo=at=>{const m=Math.floor((Date.now()-at)/60000);return m<1?'à l’instant':m<60?'il y a '+m+' min':'il y a '+Math.floor(m/60)+' h'};
 const wLeft=()=>{const n=new Date(),z=new Date(n);z.setHours(24,0,0,0);const m=Math.max(1,Math.round((z-n)/60000));return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
 const wHue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
-const wAv=(uid,name)=>`<span class="wav" style="background:hsl(${wHue(uid)} 70% 86%);color:hsl(${wHue(uid)} 45% 32%)">${esc((name||'?').trim().charAt(0).toUpperCase()||'?')}</span>`;
+const wAvSrc=uid=>uid===PW.me&&st.avatar?st.avatar:PW.av&&PW.av[uid]?wApi()+'/wall/a/'+encodeURIComponent(uid)+'?v='+PW.av[uid]:'';
+const wAv=(uid,name)=>wAvSrc(uid)?`<span class="wav wimg" data-i="${esc((name||'?').trim().charAt(0).toUpperCase()||'?')}"><img alt="" src="${esc(wAvSrc(uid))}" loading="lazy" onerror="this.parentNode.classList.remove('wimg');this.parentNode.textContent=this.parentNode.dataset.i"></span>`:`<span class="wav" style="background:hsl(${wHue(uid)} 70% 86%);color:hsl(${wHue(uid)} 45% 32%)">${esc((name||'?').trim().charAt(0).toUpperCase()||'?')}</span>`;
 const wMediaSrc=p=>p.murl||(p.mid?wApi()+'/wall/m/'+p.mid:'');
 function wMediaHTML(p,small){const u=wMediaSrc(p);if(!u)return'';
  if((p.mtype||'').startsWith('video/'))return `<video class="wmed" src="${esc(u)}#t=0.1" controls playsinline preload="metadata"${small?' muted':''}></video>`;
  return `<img class="wmed" alt="" src="${esc(u)}" loading="lazy">`}
 function wReacts(pid){const R={};for(const r of PW.reacts)if(r.pid===pid){(R[r.e]=R[r.e]||{n:0,me:false}).n++;if(r.uid===PW.me)R[r.e].me=true}return R}
+function wPostHTML(p,R,K){return `<article class="wpost th" data-id="${p.id}"><div class="wpl">${wAv(p.uid,p.name)}<i></i></div><div class="wpb"><header><b>${esc(p.name||'Quelqu’une')}</b><small>${wHM(p.at)}</small><span class="sp"></span><button class="ib wmore" data-more="${p.id}" aria-label="Options">⋯</button></header>
+  ${wMediaHTML(p)}${p.t?`<p class="wptx${p.col?' hc':''}${p.col&&!p.mid&&!p.murl?' big':''}" style="${wFont(p.font)}${p.col?'background:'+esc(p.col)+';color:'+wInk(p.col)+';':''}">${esc(p.t)}</p>`:''}${p.emo?`<i class="wpemo">${esc(p.emo)}</i>`:''}
+  <div class="wact"><button class="wa wlike${R['❤️']&&R['❤️'].me?' on':''}" data-r="❤️" aria-label="J’aime">${WIC.heart}${R['❤️']?`<span>${R['❤️'].n}</span>`:''}</button><button class="wa" data-c="${p.id}" aria-label="Répondre">${WIC.com}${K.length?`<span>${K.length}</span>`:''}</button><button class="wa" data-emo="${p.id}" aria-label="Réagir">${WIC.emo}</button>${Object.keys(R).filter(e=>e!=='❤️').map(e=>`<button class="wchip${R[e].me?' on':''}" data-r="${e}">${e}<span>${R[e].n}</span></button>`).join('')}</div>
+  <div class="wemos" data-for="${p.id}" hidden><div>${WEMO.slice(1).map(e=>`<button data-r="${e}">${e}</button>`).join('')}</div><div class="wcats">${WCATS.map(e=>`<button data-r="${e}">${e}</button>`).join('')}</div></div>
+  ${K.length?`<div class="wkids" data-c="${p.id}">${K.slice(-2).map(k=>`<div class="wkid">${wAv(k.uid,k.name)}<div><b>${esc(k.name||'')}</b> <span class="wkt">${esc(k.t||'')}</span>${k.mid||k.murl?`<span class="wkm">${(k.mtype||'').startsWith('video/')?'🎥 vidéo':'🖼️ image'}</span>`:''}</div></div>`).join('')}${K.length>2?`<small>+${K.length-2}</small>`:''}</div>`:''}</div></article>`}
 function pubRender(){const el=$('pubW');if(!el||!isFeed())return;wFontsLoad();
  if(!wOK()){el.innerHTML='<p class="wempty">Le Fil vit dans l’app Plume. Ouvre plume-note.web.app pour voir les posts de tout le monde en direct.</p>';return}
  const hide=wHide(),all=PW.posts.filter(p=>!hide.includes(p.uid)),top=all.filter(p=>!p.parent),kids=pid=>all.filter(p=>p.parent===pid).sort((a,b)=>a.at-b.at);
- const keep=document.activeElement&&el.contains(document.activeElement);
- const playing=[...el.querySelectorAll('video')].some(v=>!v.paused);if(playing&&!PW.force){PW.pend=true;return}PW.pend=false;
- let h=`<div class="wtop"><div class="wfhr"><h2 class="wfh">Le Fil</h2><span class="wclose"><i class="wlive"></i>Ferme à 00h00</span></div><button class="wnew" id="wNew">${wAv(PW.me||'moi',st.name||'Moi')}<span>Quoi de neuf ?</span><label class="wsnap" title="Photo du jour" aria-label="Photo du jour"><input type="file" accept="image/*" capture="environment" id="wSnap" hidden>${WI.cam}</label></button>
- ${PW.err?`<p class="werr">${esc(PW.err)}</p>`:''}</div>`;
- if(!PW.load&&!PW.err)h+='<div class="wsk"><i></i><i></i><i></i></div>';
- else if(!top.length)h+='<p class="wempty">Sois la première aujourd’hui ✨</p>';
- h+=top.map(p=>{const R=wReacts(p.id),K=kids(p.id),mine=p.uid===PW.me;
-  return `<article class="wpost th" data-id="${p.id}"><div class="wpl">${wAv(p.uid,p.name)}<i></i></div><div class="wpb"><header><b>${esc(p.name||'Quelqu’une')}</b><small>${wHM(p.at)}</small><span class="sp"></span><button class="ib wmore" data-more="${p.id}" aria-label="Options">⋯</button></header>
-  ${wMediaHTML(p)}${p.t?`<p class="wptx${p.col?' hc':''}${p.col&&!p.mid&&!p.murl?' big':''}" style="${wFont(p.font)}${p.col?'background:'+esc(p.col)+';color:'+wInk(p.col)+';':''}"></p>`:''}${p.emo?`<i class="wpemo">${esc(p.emo)}</i>`:''}
-  <div class="wact"><button class="wa wlike${R['❤️']&&R['❤️'].me?' on':''}" data-r="❤️" aria-label="J’aime">${WIC.heart}${R['❤️']?`<span>${R['❤️'].n}</span>`:''}</button><button class="wa" data-c="${p.id}" aria-label="Répondre">${WIC.com}${K.length?`<span>${K.length}</span>`:''}</button><button class="wa" data-emo="${p.id}" aria-label="Réagir">${WIC.emo}</button>${WEMO.slice(1).filter(e=>R[e]).map(e=>`<button class="wchip${R[e].me?' on':''}" data-r="${e}">${e}<span>${R[e].n}</span></button>`).join('')}</div>
-  <div class="wemos" data-for="${p.id}" hidden>${WEMO.slice(1).map(e=>`<button data-r="${e}">${e}</button>`).join('')}</div>
-  ${K.length?`<div class="wkids" data-c="${p.id}">${K.slice(-2).map(k=>`<div class="wkid">${wAv(k.uid,k.name)}<div><b>${esc(k.name||'')}</b> <span class="wkt"></span>${k.mid||k.murl?`<span class="wkm">${(k.mtype||'').startsWith('video/')?'🎥 vidéo':'🖼️ image'}</span>`:''}</div></div>`).join('')}${K.length>2?`<small>+${K.length-2}</small>`:''}</div>`:''}</div></article>`}).join('');
- el.innerHTML=h;
- el.querySelectorAll('.wpost').forEach(a=>{const p=all.find(x=>x.id===a.dataset.id);const t=a.querySelector('.wptx');if(t)t.textContent=p.t;const K=kids(p.id).slice(-2);a.querySelectorAll('.wkt').forEach((x,i)=>x.textContent=K[i].t||'')});
- el.onclick=async e=>{if(e.target.closest('.wsnap'))return;const n=e.target.closest('#wNew');if(n){wCompose();return}
-  const r=e.target.closest('[data-r]');if(r){const id=r.closest('.wpost').dataset.id,me=PW.me,em=r.dataset.r,i=PW.reacts.findIndex(x=>x.pid===id&&x.uid===me&&x.e===em);
-   if(i>=0)PW.reacts.splice(i,1);else PW.reacts.push({pid:id,uid:me,e:em});PW.force=true;pubRender();PW.force=false;
-   try{await wCall('/wall/react',{id,e:em})}catch(x){toast(x.message)}wFetch(true);return}
-  const em=e.target.closest('[data-emo]');if(em){const t=el.querySelector(`.wemos[data-for="${em.dataset.emo}"]`);if(t)t.hidden=!t.hidden;return}
-  const c=e.target.closest('[data-c]');if(c){wThread(c.dataset.c);return}
-  const m=e.target.closest('[data-more]');if(m){wMore(m.dataset.more)}};
- const sn=el.querySelector('#wSnap');if(sn)sn.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const m=await wPickImage(f);wCompose(null,{media:m})}catch(x){toast(x.message||'Image illisible')}};
- el.querySelectorAll('video').forEach(v=>v.onpause=v.onended=()=>{if(PW.pend)setTimeout(pubRender,50)})}
+ if(!el.querySelector('#wList')){
+  el.innerHTML=`<div class="wtop"><div class="wfhr"><h2 class="wfh">Le Fil</h2><span class="wclose"><i class="wlive"></i>Ferme à 00h00</span></div><button class="wnew" id="wNew">${wAv(PW.me||'moi',st.name||'Moi')}<span>Quoi de neuf ?</span><label class="wsnap" title="Photo du jour" aria-label="Photo du jour"><input type="file" accept="image/*" capture="environment" id="wSnap" hidden>${WI.cam}</label></button><p class="werr" id="wErr" hidden></p></div><div id="wState"></div><div id="wList"></div>`;
+  el.onclick=async e=>{if(e.target.closest('.wsnap'))return;const n=e.target.closest('#wNew');if(n){wCompose();return}
+   const r=e.target.closest('[data-r]');if(r){const id=r.closest('.wpost').dataset.id,me=PW.me,em=r.dataset.r,i=PW.reacts.findIndex(x=>x.pid===id&&x.uid===me&&x.e===em);
+    if(i>=0)PW.reacts.splice(i,1);else PW.reacts.push({pid:id,uid:me,e:em});const tr=r.closest('.wemos');if(tr)tr.hidden=true;pubRender();
+    try{await wCall('/wall/react',{id,e:em})}catch(x){toast(x.message)}wFetch(true);return}
+   const em=e.target.closest('[data-emo]');if(em){const t=el.querySelector(`.wemos[data-for="${em.dataset.emo}"]`);if(t)t.hidden=!t.hidden;return}
+   const c=e.target.closest('[data-c]');if(c){wThread(c.dataset.c);return}
+   const m=e.target.closest('[data-more]');if(m){wMore(m.dataset.more)}};
+  const sn=el.querySelector('#wSnap');sn.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const m=await wPickImage(f);wCompose(null,{media:m})}catch(x){toast(x.message||'Image illisible')}}}
+ const er=el.querySelector('#wErr');er.hidden=!PW.err;er.textContent=PW.err||'';
+ el.querySelector('#wState').innerHTML=!PW.load&&!PW.err?'<div class="wsk"><i></i><i></i><i></i></div>':PW.load&&!top.length?'<p class="wempty">Sois la première aujourd’hui ✨</p>':'';
+ /* mise à jour post par post : rien ne bouge sauf ce qui a changé, et la page garde sa place */
+ const list=el.querySelector('#wList'),old=new Map([...list.children].map(a=>[a.dataset.id,a]));
+ let anchor=null,aTop=0;for(const a of list.children){const r=a.getBoundingClientRect();if(r.bottom>70){anchor=a;aTop=r.top;break}}
+ let prev=null;
+ for(const p of top){const R=wReacts(p.id),K=kids(p.id),h=wPostHTML(p,R,K);let a=old.get(p.id);
+  if(a){old.delete(p.id);if(a.dataset.h!==String(h.length)+':'+wHash(h)){const tmp=document.createElement('div');tmp.innerHTML=h;const n=tmp.firstElementChild;
+    const om=a.querySelector('.wmed'),nm=n.querySelector('.wmed');if(om&&nm&&om.getAttribute('src')===nm.getAttribute('src'))nm.replaceWith(om);
+    
+    n.dataset.h=String(h.length)+':'+wHash(h);a.replaceWith(n);a=n}}
+  else{const tmp=document.createElement('div');tmp.innerHTML=h;a=tmp.firstElementChild;a.dataset.h=String(h.length)+':'+wHash(h);a.classList.add('wnewp')}
+  const want=prev?prev.nextElementSibling:list.firstElementChild;if(want!==a)list.insertBefore(a,want);prev=a}
+ old.forEach(a=>a.remove());
+ if(anchor&&anchor.isConnected){const d=anchor.getBoundingClientRect().top-aTop;if(Math.abs(d)>1&&scrollY>40)scrollBy(0,d)}}
+function wHash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h}
 function wMore(id){const p=PW.posts.find(x=>x.id===id);if(!p)return;const mine=p.uid===PW.me;
  sheet(`<h3>${mine?'Ton post':'Post de '+esc(p.name||'')}</h3><div class="acts" style="flex-direction:column;align-items:stretch">${mine||PW.admin?'<button class="btn" id="wDel" style="color:var(--acc)">Retirer du Fil</button>':''}${mine?'':`<button class="btn" id="wHide">Masquer les posts de ${esc(p.name||'cette personne')}</button>`}${wHide().length?'<button class="btn" id="wUnhide">Revoir toutes les personnes masquées</button>':''}<button class="btn" id="wX">Fermer</button></div>`,s=>{
   s.querySelector('#wX').onclick=close;
@@ -1007,8 +1019,8 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest('.night span[dat
 addEventListener('pointermove',e=>{if(!sdrag)return;const H=hp();let v=sdrag.v0+Math.round((e.clientY-sdrag.y)/H*60/15)*15;v=sdrag.f==='w'?Math.max(START*60+15,clampW(v)):Math.min(END*60-15,clampB(v));if(v===sdrag.v)return;sdrag.v=v;const z=sdrag.band;
  if(sdrag.f==='w'){z.style.height=(v-START*60)/60*H+'px';z.querySelector('span').textContent='Réveil '+fm(v)}else{z.style.top=(v-START*60)/60*H+'px';z.style.height=(END*60-v)/60*H+'px';z.querySelector('span').textContent='Coucher '+fm(v)}});
 addEventListener('pointerup',()=>{if(!sdrag)return;const d=sdrag;sdrag=null;d.band.classList.remove('drag');if(d.v==null||d.v===d.v0){UNDO.pop?.();return}slSet(d.k,d.f,d.v);save();render();toast((d.f==='w'?'Réveil':'Coucher')+' à '+fm(d.v)+' '+(d.k===dkey(new Date())?'aujourd’hui':DN[wd(pd(d.k))]),'',true)});
-function sheet(html,fn){const W=$('sheet');W.classList.remove('setw','wide');delete W.dataset.sec;W.scrollTop=0;W.innerHTML=html;$('dlg').classList.add('open');fn&&fn($('sheet'))}
-const close=()=>{dpClose();$('dlg').classList.remove('open');$('sheet').classList.remove('wide')};
+function sheet(html,fn){if(!$('dlg').classList.contains('open'))sheet.y=scrollY;const W=$('sheet');W.classList.remove('setw','wide');delete W.dataset.sec;W.scrollTop=0;W.innerHTML=html;$('dlg').classList.add('open');fn&&fn($('sheet'))}
+const close=()=>{dpClose();$('dlg').classList.remove('open');$('sheet').classList.remove('wide');if(isFeed()&&sheet.y!=null&&Math.abs(scrollY-sheet.y)>2)scrollTo({top:sheet.y,behavior:'instant'})};
 $('dlg').addEventListener('pointerdown',e=>{if(e.target.id==='dlg')close()});
 const UNDO=[],REDO=[];const cap_=()=>JSON.stringify({ev:st.ev,posts:st.posts,gains:st.gains||[],cats:st.cats,sl:st.sl,sleep:st.sleep,hab:st.hab,goals:st.goals,notes:st.notes,journal:st.journal,shop:st.shop});
 function snap(){UNDO.push(cap_());if(UNDO.length>60)UNDO.shift();REDO.length=0;histUI()}
@@ -1807,7 +1819,7 @@ function shopKey(){const S=shopSt();if(!S.key){const a=crypto.getRandomValues(ne
 function shopTotals(){const L=shopSt().items.filter(x=>x.cart);let all=0,left=0,unk=0;const by={};L.forEach(x=>{const v=(x.p||0)*(x.q||1);if(x.p==null&&!x.got)unk++;all+=v;if(!x.got){left+=v;by[x.s||'Autre']=(by[x.s||'Autre']||0)+v}});return{all,left,unk,by,n:L.filter(x=>!x.got).reduce((a,x)=>a+(x.q||1),0)}}
 let shopQ='',shopNew=null,shopRank=null;
 const shopOrd=(a,b)=>a==='DM'?-1:b==='DM'?1:a.localeCompare(b,'fr');
-const APPVER={n:'2.12',d:'20 déc. 2026, 18h33'};
+const APPVER={n:'2.13',d:'21 déc. 2026, 1h01'};
 const SIMC=new Map();
 const shopPic=x=>x.img?`<img alt="" src="${esc(x.img)}" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'noimg',textContent:'🛍️'}))">`:'<i class="noimg">🛍️</i>';
 function shopRow(x){return `<li class="sitem${x.got?' got':''}${shopNew===x.id?' snew':''}" data-i="${x.id}"><button class="sck" data-a="got" aria-label="${x.got?'Remettre dans le panier':'Marquer acheté'}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><div class="spic" data-a="edit">${shopPic(x)}</div><div class="sinfo" data-a="edit"><b>${esc(x.n)}</b><small>${x.p!=null?sEur(x.p)+' l’unité':'prix à compléter'}</small></div><div class="sctl">${x.got?'':`<div class="sqty"><button data-a="minus" aria-label="${(x.q||1)<=1?'Retirer du panier':'Un de moins'}">−</button><span>${x.q||1}</span><button data-a="plus" aria-label="Un de plus">+</button></div>`}<b class="ssum">${x.p!=null?sEur(x.p*(x.q||1)):'–'}</b></div></li>`}
