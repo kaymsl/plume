@@ -91,7 +91,7 @@ export default {
     if (req.method === 'GET' && url.pathname === '/') { await schema(env); return json(o, { ok: true, service: 'plume', key: (await getVapid(env)).pub, otp: !!(env.SA && (await gmailReady(env) || (env.BREVO_KEY && env.SENDER))), mail: (await gmailReady(env)) ? 'gmail' : 'brevo'}); }
     if (req.method === 'GET' && url.pathname.startsWith('/gmail/')) { await schema(env); return gmailRoute(env, url); }
     if (req.method === 'POST' && (url.pathname === '/shop/add' || url.pathname === '/shop/take')) { await schema(env); return shop(env, o, url.pathname, req); }
-    if (req.method === 'GET' && (url.pathname.startsWith('/wall/m/') || url.pathname.startsWith('/wall/a/'))) { try { await schema(env); await wallSchema(env); } catch (e) {} return wallMedia(env, url); }
+    if (req.method === 'GET' && (url.pathname.startsWith('/wall/m/') || url.pathname.startsWith('/wall/a/'))) { try { await schema(env); await wallSchema(env); } catch (e) {} return wallMedia(env, url, req); }
     if (req.method !== 'POST' || !ORIGINS.includes(o)) return json(o, { error: 'forbidden' }, 403);
     let d; try { d = await req.json(); } catch (e) { return json(o, { error: 'bad json' }, 400); }
     if (url.pathname === '/otp/send' || url.pathname === '/otp/verify') { await schema(env); return otp(env, o, url.pathname, d); }
@@ -355,6 +355,7 @@ async function fbUser(env, tok) {
     return ok ? { uid: c.sub, email: (c.email || '').toLowerCase() } : null;
   } catch (e) { return null; }
 }
+let wallDur = false; // colonne « dur » : durée des vocaux, ajoutée une fois
 async function wallSchema(env) {
   await env.DB.batch([
     env.DB.prepare('CREATE TABLE IF NOT EXISTS wall (id TEXT PRIMARY KEY, day TEXT NOT NULL, uid TEXT NOT NULL, name TEXT, at INTEGER NOT NULL, parent TEXT, t TEXT, emo TEXT, font TEXT, col TEXT, mid TEXT, mtype TEXT, murl TEXT)'),
@@ -362,15 +363,17 @@ async function wallSchema(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS wall_media (id TEXT PRIMARY KEY, day TEXT NOT NULL, type TEXT NOT NULL, d BLOB NOT NULL)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS wall_react (pid TEXT NOT NULL, uid TEXT NOT NULL, e TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (pid, uid, e))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS wall_av (uid TEXT PRIMARY KEY, type TEXT NOT NULL, d BLOB NOT NULL, at INTEGER NOT NULL)')]);
+  if (!wallDur) { try { await env.DB.prepare('ALTER TABLE wall ADD COLUMN dur INTEGER').run(); } catch (e) {} wallDur = true; }
 }
+const WALL_KEEP = 30; // jours d’archives du Fil
 async function wallClean(env) {
-  const d = parisDay();
+  const d = parisDay(Date.now() - WALL_KEEP * 864e5);
   await env.DB.batch([env.DB.prepare('DELETE FROM wall WHERE day < ?').bind(d), env.DB.prepare('DELETE FROM wall_media WHERE day < ?').bind(d),
     env.DB.prepare('DELETE FROM wall_react WHERE day < ?').bind(d), env.DB.prepare("DELETE FROM kv WHERE k LIKE 'wallv-%' AND k < ?").bind('wallv-' + d)]);
 }
 const wallBump = (env, day) => env.DB.prepare("INSERT INTO kv (k, v) VALUES (?, '1') ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1").bind('wallv-' + day);
 const okGif = u => { try { const x = new URL(u); return x.protocol === 'https:' && /^(media\d*\.giphy\.com|i\.giphy\.com|media\d*\.tenor\.com|c\.tenor\.com)$/.test(x.hostname) && u.length < 400; } catch (e) { return false; } };
-async function wallMedia(env, url) {
+async function wallMedia(env, url, req) {
   const id = url.pathname.slice(8);
   if (url.pathname.startsWith('/wall/a/')) {
     if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return new Response('', { status: 404 });
@@ -381,17 +384,37 @@ async function wallMedia(env, url) {
   if (!/^[A-Za-z0-9_-]{16,40}$/.test(id)) return new Response('', { status: 404 });
   const r = await env.DB.prepare('SELECT type, d FROM wall_media WHERE id = ?').bind(id).first();
   if (!r) return new Response('', { status: 404, headers: { 'Access-Control-Allow-Origin': '*' } });
-  return new Response(new Uint8Array(r.d), { headers: { 'Content-Type': r.type, 'Cache-Control': 'private, max-age=86400, immutable', 'Access-Control-Allow-Origin': '*' } });
+  const b = new Uint8Array(r.d), h = { 'Content-Type': r.type, 'Cache-Control': 'private, max-age=86400, immutable', 'Access-Control-Allow-Origin': '*', 'Accept-Ranges': 'bytes' };
+  const g = /^bytes=(\d*)-(\d*)$/.exec((req && req.headers.get('Range')) || '');
+  if (g && (g[1] || g[2])) { // l’iPhone lit vidéos et vocaux par morceaux
+    let a = g[1] ? +g[1] : Math.max(0, b.length - +g[2]), z = g[1] && g[2] ? Math.min(+g[2], b.length - 1) : b.length - 1;
+    if (a >= b.length || a > z) return new Response('', { status: 416, headers: { ...h, 'Content-Range': 'bytes */' + b.length } });
+    return new Response(b.slice(a, z + 1), { status: 206, headers: { ...h, 'Content-Range': `bytes ${a}-${z}/${b.length}`, 'Content-Length': String(z - a + 1) } });
+  }
+  return new Response(b, { headers: h });
 }
 async function wall(env, o, path, d) {
   const me = await fbUser(env, d.tok);
   if (!me) return json(o, { error: 'auth', msg: 'Reconnecte‑toi pour voir le Fil.' }, 401);
   await memberSchema(env); if (!(await memberOf(env, me))) return json(o, { error: 'member', msg: 'Il faut un code de parrainage pour rejoindre Plume.' }, 403);
   const day = parisDay(), admin = WALL_ADMINS.includes(me.email);
+  if (path === '/wall/days') {
+    const r = await env.DB.prepare('SELECT day, COUNT(*) AS n FROM wall WHERE day < ? AND parent IS NULL GROUP BY day ORDER BY day DESC LIMIT 40').bind(day).all();
+    return json(o, { ok: true, days: r.results || [] });
+  }
+  if (path === '/wall/feed' && d.day && d.day !== day) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d.day)) || d.day > day) return json(o, { error: 'day', msg: 'Ce jour n’existe pas.' }, 400);
+    const k = String(d.day);
+    const [p, r] = await env.DB.batch([env.DB.prepare('SELECT id, uid, name, at, parent, t, emo, font, col, mid, mtype, murl, dur FROM wall WHERE day = ? ORDER BY at DESC LIMIT 400').bind(k),
+      env.DB.prepare('SELECT pid, uid, e FROM wall_react WHERE day = ?').bind(k)]);
+    const uids = [...new Set((p.results || []).map(x => x.uid))], av = {};
+    if (uids.length) { const a = await env.DB.prepare(`SELECT uid, at FROM wall_av WHERE uid IN (${uids.map(() => '?').join(',')})`).bind(...uids).all(); for (const x of a.results || []) av[x.uid] = x.at; }
+    return json(o, { ok: true, v: 'arch:' + k, day: k, archive: true, me: me.uid, admin, posts: p.results || [], reacts: r.results || [], av });
+  }
   if (path === '/wall/feed') {
     const v = await env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind('wallv-' + day).first(), ver = day + ':' + (v ? v.v : 0);
     if (d.v === ver) return json(o, { ok: true, same: true, v: ver, me: me.uid, admin });
-    const [p, r] = await env.DB.batch([env.DB.prepare('SELECT id, uid, name, at, parent, t, emo, font, col, mid, mtype, murl FROM wall WHERE day = ? ORDER BY at DESC LIMIT 400').bind(day),
+    const [p, r] = await env.DB.batch([env.DB.prepare('SELECT id, uid, name, at, parent, t, emo, font, col, mid, mtype, murl, dur FROM wall WHERE day = ? ORDER BY at DESC LIMIT 400').bind(day),
       env.DB.prepare('SELECT pid, uid, e FROM wall_react WHERE day = ?').bind(day)]);
     const uids = [...new Set((p.results || []).map(x => x.uid))], av = {};
     if (uids.length) { const a = await env.DB.prepare(`SELECT uid, at FROM wall_av WHERE uid IN (${uids.map(() => '?').join(',')})`).bind(...uids).all(); for (const x of a.results || []) av[x.uid] = x.at; }
@@ -404,7 +427,7 @@ async function wall(env, o, path, d) {
     if (cnt && cnt.n >= 120) return json(o, { error: 'many', msg: 'Tu as beaucoup posté aujourd’hui. Le Fil repart à zéro à minuit.' }, 429);
     let mid = null, mtype = null, murl = null; const st = [];
     if (d.media && d.media.d) {
-      const m = /^data:((?:image|video)\/[a-z0-9.+-]+)(?:;[^,]*)?;base64,([A-Za-z0-9+/=]+)$/.exec(String(d.media.d));
+      const m = /^data:((?:image|video|audio)\/[a-z0-9.+-]+)(?:;[^,]*)?;base64,([A-Za-z0-9+/=]+)$/.exec(String(d.media.d));
       if (!m) return json(o, { error: 'media', msg: 'Ce fichier n’est pas pris en charge.' }, 400);
       const bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
       if (bin.length > WALL_MAX) return json(o, { error: 'big', msg: 'Ce fichier est trop lourd pour le Fil.' }, 413);
@@ -414,8 +437,9 @@ async function wall(env, o, path, d) {
     if (!t && !mid && !murl) return json(o, { error: 'empty', msg: 'Écris quelque chose ou ajoute une image.' }, 400);
     const id = b64u(crypto.getRandomValues(new Uint8Array(12))), now = Date.now();
     const name = String(d.name || '').replace(/\s+/g, ' ').trim().slice(0, 30) || (me.email.split('@')[0] || 'Quelqu’une').slice(0, 30);
-    st.push(env.DB.prepare('INSERT INTO wall (id, day, uid, name, at, parent, t, emo, font, col, mid, mtype, murl) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(id, day, me.uid, name, now, parent, t, String(d.emo || '').slice(0, 16), String(d.font || '').slice(0, 12), /^#[0-9a-f]{3,8}$/i.test(d.col || '') ? d.col : '', mid, mtype, murl), wallBump(env, day));
+    const dur = mtype && mtype.startsWith('audio/') ? Math.max(1, Math.min(60, Math.round(+(d.media && d.media.sec) || 0) || 1)) : null;
+    st.push(env.DB.prepare('INSERT INTO wall (id, day, uid, name, at, parent, t, emo, font, col, mid, mtype, murl, dur) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(id, day, me.uid, name, now, parent, t, String(d.emo || '').slice(0, 16), String(d.font || '').slice(0, 12), /^#[0-9a-f]{3,8}$/i.test(d.col || '') ? d.col : '', mid, mtype, murl, dur), wallBump(env, day));
     await env.DB.batch(st);
     if (Math.random() < 0.2) await wallClean(env);
     return json(o, { ok: true, id, at: now });
