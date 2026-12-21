@@ -46,7 +46,7 @@ $('gMsg').textContent = HINT.login;
 const HINT_CODE = { login: 'Tu reçois un code à 8 chiffres par mail. Pas de mot de passe à retenir.', new: 'Écris ton adresse mail. Tu reçois un code à 8 chiffres pour créer ton compte.' };
 if (API0) fetch(API0).then(r => r.json()).then(d => { if (d && d.otp) { API = API0; Object.assign(HINT, HINT_CODE); $('gSend').textContent = 'Recevoir mon code'; if ($('gStep2').hidden) say(HINT[mode]); } }).catch(() => {});
 $('gSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m;
-  [...$('gSeg').children].forEach(x => x.classList.toggle('on', x === b)); $('gVerify').textContent = mode === 'new' ? 'Créer mon compte' : 'Me connecter';
+  [...$('gSeg').children].forEach(x => x.classList.toggle('on', x === b)); $('gVerify').textContent = mode === 'new' ? 'Créer mon compte' : 'Me connecter'; $('gInvW').hidden = mode !== 'new';
   if (!$('gStep2').hidden) return; say(HINT[mode]); };
 const step = n => { $('gStep1').hidden = n !== 1; $('gStep2').hidden = n !== 2; if (n === 2) setTimeout(() => $('gCode').focus(), 50); else $('gMail').focus(); };
 const cool = sec => { const b = $('gResend'); clearInterval(resendT); let t = sec; b.disabled = true; b.textContent = `Renvoyer dans ${t} s`;
@@ -62,17 +62,20 @@ async function sendCode() {
     catch (x) { say('Envoi impossible pour le moment. Vérifie l’adresse et ta connexion.', 'err'); }
     $('gSend').disabled = false; return; }
   $('gSend').disabled = true; say('Envoi du code…');
-  try { const { ok, d } = await call('/otp/send', { email: mail, mode });
+  const invite = ($('gInv').value || '').replace(/\D/g, '');
+  if (mode === 'new' && invite.length !== 6) { say('Écris le code de parrainage à 6 chiffres d’une personne inscrite.', 'err'); $('gInv').focus(); $('gSend').disabled = false; return; }
+  try { const { ok, d } = await call('/otp/send', { email: mail, mode, invite });
     if (ok) { curMail = mail; $('gTo').innerHTML = 'Envoyé à <b></b>. Regarde aussi dans les indésirables.'; $('gTo').querySelector('b').textContent = mail; $('gCode').value = ''; step(2); cool(60); say('Le code est valable 10 minutes.', 'ok'); }
-    else { if (d.error === 'nouser') { $('gSeg').children[1].click(); } if (d.wait && curMail === mail) { step(2); cool(d.wait); } say(d.msg || 'Envoi impossible pour le moment.', 'err'); }
+    else { if (d.error === 'nouser') { $('gSeg').children[1].click(); setTimeout(() => $('gInv').focus(), 60); } if (d.wait && curMail === mail) { step(2); cool(d.wait); } say(d.msg || 'Envoi impossible pour le moment.', 'err'); }
   } catch (x) { say('Pas de réseau pour le moment. Réessaie dans un instant.', 'err'); }
   $('gSend').disabled = false;
 }
+$('gInv').oninput = () => { const v = $('gInv').value.replace(/\D/g, '').slice(0, 6); $('gInv').value = v.length > 3 ? v.slice(0, 3) + ' ' + v.slice(3) : v; };
 $('gStep1').onsubmit = e => { e.preventDefault(); sendCode(); };
 $('gCode').oninput = () => { const v = $('gCode').value.replace(/\D/g, '').slice(0, 8); $('gCode').value = v.length > 4 ? v.slice(0, 4) + ' ' + v.slice(4) : v; if (v.length === 8) $('gStep2').requestSubmit(); };
 $('gStep2').onsubmit = async e => { e.preventDefault(); const code = $('gCode').value.replace(/\D/g, ''); if (code.length !== 8) { say('Le code a 8 chiffres.', 'err'); return; }
   $('gVerify').disabled = true; say('Vérification…');
-  try { const { ok, d } = await call('/otp/verify', { email: curMail, code });
+  try { const { ok, d } = await call('/otp/verify', { email: curMail, code, invite: ($('gInv').value || '').replace(/\D/g, '') });
     if (ok && d.token) { await signInWithCustomToken(auth, d.token); say('C’est bon, bienvenue.', 'ok'); }
     else { say(d.msg || 'Ce code ne fonctionne pas.', 'err'); $('gCode').select(); }
   } catch (x) { say('Connexion impossible pour le moment. Réessaie.', 'err'); }
@@ -128,6 +131,33 @@ function bridge(user) {
   }
 }
 
+// Plume est privée : un nouveau compte doit donner le code de parrainage d'une personne inscrite
+async function memberGate(user) {
+  const API_M = (window.PLUME_PUSH && window.PLUME_PUSH.url || '').replace(/\/$/, ''), K = 'plume-member-' + user.uid;
+  if (!API_M) return true;
+  let ok = false; try { ok = localStorage.getItem(K) === '1'; } catch (e) {}
+  const ask = async (path, body) => { const r = await fetch(API_M + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, tok: await user.getIdToken() }) }); let d = {}; try { d = await r.json(); } catch (e) {} return d; };
+  if (ok) { ask('/member', {}).then(d => { if (d && d.ok && !d.member) { try { localStorage.removeItem(K); } catch (e) {} location.reload(); } }).catch(() => {}); return true; }
+  let d = null; try { d = await ask('/member', {}); } catch (e) {}
+  if (d && d.member) { try { localStorage.setItem(K, '1'); } catch (e) {} return true; }
+  if (d && !('member' in d) && d.error !== 'auth') return true; // ancien serveur : on ne bloque pas les comptes existants
+  $('gLoad').hidden = true; $('gForm').hidden = true; $('gJoin').hidden = false;
+  if (window.PLUME_LAND) window.PLUME_LAND.auth && document.getElementById('gate').classList.remove('landing');
+  const m = $('gJoinM'); m.textContent = d ? '' : 'Pas de réseau pour le moment. Réessaie dans un instant.';
+  $('gJoinC').oninput = () => { const v = $('gJoinC').value.replace(/\D/g, '').slice(0, 6); $('gJoinC').value = v.length > 3 ? v.slice(0, 3) + ' ' + v.slice(3) : v; };
+  setTimeout(() => $('gJoinC').focus(), 100);
+  return new Promise(res => {
+    $('gJoinOut').onclick = async () => { $('gJoin').hidden = true; started = false; await signOut(auth); showForm(true); res(false); };
+    $('gJoin').onsubmit = async e => { e.preventDefault(); const c = $('gJoinC').value.replace(/\D/g, '');
+      if (c.length !== 6) { m.textContent = 'Le code a 6 chiffres.'; return; }
+      $('gJoinB').disabled = true; m.textContent = '';
+      try { const r = await ask('/member/join', { code: c });
+        if (r && r.member) { try { localStorage.setItem(K, '1'); } catch (e) {} $('gJoin').hidden = true; $('gLoad').hidden = false; res(true); }
+        else m.textContent = (r && r.msg) || 'Ce code ne fonctionne pas.'; }
+      catch (x) { m.textContent = 'Pas de réseau pour le moment. Réessaie.'; }
+      $('gJoinB').disabled = false; };
+  });
+}
 let started = false;
 onAuthStateChanged(auth, async user => {
   if (!user) { if (!pendingLink) showForm(); return; }
@@ -136,6 +166,7 @@ onAuthStateChanged(auth, async user => {
   try { await getDoc(doc(fs, 'data/users/' + user.uid + '/agenda3')); }
   catch (e) { if (e.code === 'permission-denied') { started = false; await signOut(auth); showForm(true);
     say('Cette adresse n’a pas encore accès à Plume. Demande à Marion de l’ajouter.', 'err'); return; } }
+  if (!(await memberGate(user))) return;
   bridge(user);
   const s = document.createElement('script'); s.src = 'app.js' + (window.PLUME_APPV ? '?v=' + window.PLUME_APPV : '');
   s.onload = () => { gate.classList.add('out'); setTimeout(() => gate.remove(), 600); };

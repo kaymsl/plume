@@ -1,5 +1,18 @@
 [
  {
+  "v": "2.16",
+  "d": "21 décembre 2026",
+  "t": "Plume privée, vocaux et archives",
+  "items": [
+   "On rejoint Plume avec le code de parrainage à 6 chiffres d’une personne déjà inscrite",
+   "Messages vocaux d’une minute dans le Fil",
+   "Le Fil de chaque jour est archivé 30 jours",
+   "Touche une photo de profil pour la voir en grand",
+   "Fermer un post se fait en douceur, sans saut",
+   "Nouveau tutoriel pas à pas, qui montre chaque outil et chaque réglage"
+  ]
+ },
+ {
   "v": "2.13",
   "d": "21 décembre 2026",
   "t": "Photos, réactions et GIF",

@@ -72,3 +72,10 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 
 ## Version 2.14 · 21 déc. 2026
 - GIF : la liste défile enfin (conteneur de défilement séparé des colonnes) et charge la suite en bas.
+
+## 2.16 (21 décembre 2026)
+- Plume privée : inscription seulement avec le code de parrainage à 6 chiffres d’une personne déjà inscrite (KAY et JENN ont chacune leur code dans Paramètres › Profil). 30 essais ratés par heure au plus.
+- Fil : messages vocaux (1 min), archives des 30 derniers jours, photo de profil en grand au toucher, fermeture des fenêtres en douceur sans saut de la page.
+- Serveur : lecture par morceaux (Range) pour les vidéos et vocaux sur iPhone, colonne dur, routes /member, /member/join, /wall/days.
+- Tutoriel de l’agenda refait : il marche sur téléphone, montre la boîte à outils, les couleurs, puis chaque réglage d’un moment.
+- Tests : t42 (16), t43 (8), t44 (24), tutoriel téléphone et ordinateur, t8, t11, t28, t38, t40, t41, qa 147.

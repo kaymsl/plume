@@ -7,7 +7,7 @@
    <h1>Ta semaine,<br><em>douce et claire.</em></h1>
    <p class="lsub">Plume réunit ton agenda, tes tâches, tes objectifs, ton sommeil, ton carnet et un Fil en direct avec tes amies. Belle, simple, gratuite et sans publicité.</p>
    <div class="lcta"><button type="button" class="lbtn big" data-go="new">Créer mon compte</button><button type="button" class="lbtn ghost big" data-go="login">J’ai déjà un compte</button></div>
-   <p class="lmini">Pas de mot de passe, un code arrive par mail.</p>
+   <p class="lmini">Plume est privée, on la rejoint avec le code de parrainage d’une amie. Pas de mot de passe.</p>
   </div>
   <div class="lphone" aria-hidden="true"><div class="lscreen">
    <div class="lph"><b>Bonjour Léa</b><small>Lundi 21 décembre</small></div>
@@ -63,11 +63,15 @@
   <h1>Plume</h1>
   <p class="gsub">Ton agenda doux, ton carnet, tes objectifs.</p>
   <div id="gLoad" class="gload"><i></i><i></i><i></i></div>
+  <form class="gjoin" id="gJoin" hidden novalidate><h2 class="gjt">Plume est privée</h2><p class="gmsg2">Pour entrer, il faut le code de parrainage à 6 chiffres d’une personne déjà inscrite.</p>
+   <input id="gJoinC" inputmode="numeric" autocomplete="off" pattern="[0-9]*" maxlength="7" placeholder="000 000" class="ginv big" aria-label="Code de parrainage">
+   <button class="gbtn gpri" id="gJoinB" type="submit">Rejoindre Plume</button><p class="gjmsg" id="gJoinM" role="status"></p><button type="button" class="glink" id="gJoinOut">Utiliser une autre adresse</button></form>
   <div id="gForm" hidden>
    <button class="gbtn ggoogle" id="gGoogle"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuer avec Google</button>
    <div class="gor"><span>ou</span></div>
    <div class="gseg" id="gSeg" role="tablist"><button type="button" data-m="login" class="on" role="tab">Se connecter</button><button type="button" data-m="new" role="tab">Créer un compte</button></div>
    <form id="gStep1" class="gstep" novalidate>
+    <div id="gInvW" hidden><label class="glab" for="gInv">Code de parrainage</label><input id="gInv" inputmode="numeric" autocomplete="off" pattern="[0-9]*" maxlength="7" placeholder="6 chiffres" class="ginv"></div>
     <label class="glab" for="gMail">Adresse mail</label>
     <input type="email" id="gMail" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="prenom@exemple.fr">
     <button class="gbtn gpri" type="submit" id="gSend">Recevoir mon code</button>
