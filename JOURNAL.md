@@ -79,3 +79,9 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 - Serveur : lecture par morceaux (Range) pour les vidéos et vocaux sur iPhone, colonne dur, routes /member, /member/join, /wall/days.
 - Tutoriel de l’agenda refait : il marche sur téléphone, montre la boîte à outils, les couleurs, puis chaque réglage d’un moment.
 - Tests : t42 (16), t43 (8), t44 (24), tutoriel téléphone et ordinateur, t8, t11, t28, t38, t40, t41, qa 147.
+
+## 2.17 (22 décembre 2026)
+- Menu d’un moment (appui long) en 4 icônes rondes : modifier, copier, dupliquer, supprimer.
+- Sommeil : le bouton réglages ouvre une fenêtre (coucher, réveil, week‑end, affichage dans l’agenda) ; toucher Coucher ou Réveil l’ouvre aussi. L’ancien panneau caché en bas de la carte est retiré.
+- Image Instagram : éditeur avec aperçu en direct, styles Grain, Photo, Nuit, Note (grain sur l’image), texte modifiable, date au choix, Story ou Post, bouton Partager.
+- Tests : sl (9), t45 (3), lift, t41, qa 147.
