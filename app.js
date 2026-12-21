@@ -878,9 +878,9 @@ function wCompose(parent,from){wFontsLoad();const M={media:null,gif:'',font:from
   look();if(!from)setTimeout(()=>T.focus(),80)})}
 /* recherche de GIF (GIPHY), via le serveur Plume */
 let gifReq=0;
-function wGifPanel(el,pick){el.innerHTML=`<div class="wgs"><input type="search" id="wgQ" placeholder="Rechercher un GIF" autocomplete="off" enterkeyhint="search"><div class="wgg" id="wgG"></div><p class="wgp">Propulsé par GIPHY</p></div>`;
- const Q=el.querySelector('#wgQ'),G=el.querySelector('#wgG');let off=0,q='',busy=false,end=false,tm;
- const load=async(reset)=>{if(busy&&!reset)return;if(reset){off=0;end=false;G.innerHTML='<p class="hint">Chargement…</p>'}if(end)return;busy=true;const my=++gifReq;
+function wGifPanel(el,pick){el.innerHTML=`<div class="wgs"><input type="search" id="wgQ" placeholder="Rechercher un GIF" autocomplete="off" enterkeyhint="search"><div class="wgg" id="wgS"><div class="wggc" id="wgG"></div><p class="wgend" id="wgE" hidden>…</p></div><p class="wgp">Propulsé par GIPHY</p></div>`;
+ const Q=el.querySelector('#wgQ'),G=el.querySelector('#wgG'),S=el.querySelector('#wgS');let off=0,q='',busy=false,end=false,tm;
+ const load=async(reset)=>{if(busy&&!reset)return;if(reset){off=0;end=false;S.scrollTop=0;G.innerHTML='<p class="hint">Chargement…</p>'}if(end)return;busy=true;const my=++gifReq;
   try{const d=await wCall('/gif/search',{q,offset:off});if(my!==gifReq)return;if(reset)G.innerHTML='';
    if(!d.items||!d.items.length){if(reset)G.innerHTML='<p class="hint">Aucun GIF trouvé.</p>';end=true}
    else{off+=d.items.length;end=d.items.length<24;G.insertAdjacentHTML('beforeend',d.items.map(x=>`<button class="wgi" data-u="${esc(x.url)}" style="aspect-ratio:${x.w}/${x.h}"><img alt="${esc(x.t||'GIF')}" src="${esc(x.prev)}" loading="lazy"></button>`).join(''))}}
@@ -888,7 +888,7 @@ function wGifPanel(el,pick){el.innerHTML=`<div class="wgs"><input type="search" 
    const L=G.querySelector('#wgL');if(L)L.oninput=()=>{const g=wGif(L.value);if(g)pick(g)}}
   busy=false};
  Q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{q=Q.value.trim();load(true)},280)};
- G.onscroll=()=>{if(G.scrollTop+G.clientHeight>G.scrollHeight-200)load()};
+ S.onscroll=()=>{if(S.scrollTop+S.clientHeight>S.scrollHeight-300)load()};
  G.onclick=e=>{const b=e.target.closest('[data-u]');if(b)pick(b.dataset.u)};
  load(true);setTimeout(()=>Q.focus({preventScroll:true}),60)}
 /* mode dessin */
@@ -1819,7 +1819,7 @@ function shopKey(){const S=shopSt();if(!S.key){const a=crypto.getRandomValues(ne
 function shopTotals(){const L=shopSt().items.filter(x=>x.cart);let all=0,left=0,unk=0;const by={};L.forEach(x=>{const v=(x.p||0)*(x.q||1);if(x.p==null&&!x.got)unk++;all+=v;if(!x.got){left+=v;by[x.s||'Autre']=(by[x.s||'Autre']||0)+v}});return{all,left,unk,by,n:L.filter(x=>!x.got).reduce((a,x)=>a+(x.q||1),0)}}
 let shopQ='',shopNew=null,shopRank=null;
 const shopOrd=(a,b)=>a==='DM'?-1:b==='DM'?1:a.localeCompare(b,'fr');
-const APPVER={n:'2.13',d:'21 déc. 2026, 1h01'};
+const APPVER={n:'2.14',d:'21 déc. 2026, 1h08'};
 const SIMC=new Map();
 const shopPic=x=>x.img?`<img alt="" src="${esc(x.img)}" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'noimg',textContent:'🛍️'}))">`:'<i class="noimg">🛍️</i>';
 function shopRow(x){return `<li class="sitem${x.got?' got':''}${shopNew===x.id?' snew':''}" data-i="${x.id}"><button class="sck" data-a="got" aria-label="${x.got?'Remettre dans le panier':'Marquer acheté'}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><div class="spic" data-a="edit">${shopPic(x)}</div><div class="sinfo" data-a="edit"><b>${esc(x.n)}</b><small>${x.p!=null?sEur(x.p)+' l’unité':'prix à compléter'}</small></div><div class="sctl">${x.got?'':`<div class="sqty"><button data-a="minus" aria-label="${(x.q||1)<=1?'Retirer du panier':'Un de moins'}">−</button><span>${x.q||1}</span><button data-a="plus" aria-label="Un de plus">+</button></div>`}<b class="ssum">${x.p!=null?sEur(x.p*(x.q||1)):'–'}</b></div></li>`}

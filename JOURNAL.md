@@ -69,3 +69,6 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 - Photos de profil dans le Fil (route /wall/av et /wall/a/<uid> du Worker, envoi automatique de st.avatar en 128 px).
 - Réactions : 16 émojis plus une ligne de 12 chats ; le serveur accepte tout émoji.
 - Worker déployé à la main par Marion (copier-coller dans l'éditeur Cloudflare) ; clé GIPHY_KEY ajoutée en secret.
+
+## Version 2.14 · 21 déc. 2026
+- GIF : la liste défile enfin (conteneur de défilement séparé des colonnes) et charge la suite en bas.

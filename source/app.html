@@ -712,7 +712,7 @@ body.clip-on #cal .col{cursor:copy}body.clip-on .qa-fab,body.clip-on #qaB{visibi
 .wfonts{display:flex;gap:.4rem;overflow-x:auto}.wfonts button{flex:none;border:0;background:var(--card);border-radius:.8rem;padding:.55rem .9rem;font-size:1rem;color:var(--ink);cursor:var(--hand)}.wfonts .on{box-shadow:0 0 0 2px var(--acc)}
 .wcols{display:flex;flex-wrap:wrap;gap:.5rem}.wcols button{width:2.3rem;height:2.3rem;border-radius:50%;border:0;box-shadow:inset 0 0 0 1px #0002;color:var(--mut);font-weight:900;cursor:var(--hand)}.wcols .on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--acc)}
 .wgs input{width:100%;border:0;border-radius:99px;padding:.65rem 1rem;background:var(--card);font:inherit;font-size:1rem;color:var(--ink)}
-.wgg{columns:3 7rem;column-gap:.35rem;max-height:42vh;overflow-y:auto;margin-top:.5rem;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.wgg{max-height:46vh;overflow-y:auto;margin-top:.5rem;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border-radius:.8rem}.wggc{columns:3 7rem;column-gap:.35rem}.wgend{text-align:center;color:var(--mut);margin:.4rem 0}
 .wgi{display:block;width:100%;margin:0 0 .35rem;padding:0;border:0;border-radius:.7rem;overflow:hidden;background:linear-gradient(135deg,#ffd3e0,#ddd6ff);break-inside:avoid;cursor:var(--hand)}.wgi img{display:block;width:100%;height:100%;object-fit:cover}
 .wgi:active{transform:scale(.96)}.wgg input{width:100%;margin-top:.4rem}
 .wgp{margin:.4rem 0 0;font-size:.7rem;font-weight:800;color:var(--mut);text-align:right}
@@ -1847,9 +1847,9 @@ function wCompose(parent,from){wFontsLoad();const M={media:null,gif:'',font:from
   look();if(!from)setTimeout(()=>T.focus(),80)})}
 /* recherche de GIF (GIPHY), via le serveur Plume */
 let gifReq=0;
-function wGifPanel(el,pick){el.innerHTML=`<div class="wgs"><input type="search" id="wgQ" placeholder="Rechercher un GIF" autocomplete="off" enterkeyhint="search"><div class="wgg" id="wgG"></div><p class="wgp">Propulsé par GIPHY</p></div>`;
- const Q=el.querySelector('#wgQ'),G=el.querySelector('#wgG');let off=0,q='',busy=false,end=false,tm;
- const load=async(reset)=>{if(busy&&!reset)return;if(reset){off=0;end=false;G.innerHTML='<p class="hint">Chargement…</p>'}if(end)return;busy=true;const my=++gifReq;
+function wGifPanel(el,pick){el.innerHTML=`<div class="wgs"><input type="search" id="wgQ" placeholder="Rechercher un GIF" autocomplete="off" enterkeyhint="search"><div class="wgg" id="wgS"><div class="wggc" id="wgG"></div><p class="wgend" id="wgE" hidden>…</p></div><p class="wgp">Propulsé par GIPHY</p></div>`;
+ const Q=el.querySelector('#wgQ'),G=el.querySelector('#wgG'),S=el.querySelector('#wgS');let off=0,q='',busy=false,end=false,tm;
+ const load=async(reset)=>{if(busy&&!reset)return;if(reset){off=0;end=false;S.scrollTop=0;G.innerHTML='<p class="hint">Chargement…</p>'}if(end)return;busy=true;const my=++gifReq;
   try{const d=await wCall('/gif/search',{q,offset:off});if(my!==gifReq)return;if(reset)G.innerHTML='';
    if(!d.items||!d.items.length){if(reset)G.innerHTML='<p class="hint">Aucun GIF trouvé.</p>';end=true}
    else{off+=d.items.length;end=d.items.length<24;G.insertAdjacentHTML('beforeend',d.items.map(x=>`<button class="wgi" data-u="${esc(x.url)}" style="aspect-ratio:${x.w}/${x.h}"><img alt="${esc(x.t||'GIF')}" src="${esc(x.prev)}" loading="lazy"></button>`).join(''))}}
@@ -1857,7 +1857,7 @@ function wGifPanel(el,pick){el.innerHTML=`<div class="wgs"><input type="search" 
    const L=G.querySelector('#wgL');if(L)L.oninput=()=>{const g=wGif(L.value);if(g)pick(g)}}
   busy=false};
  Q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{q=Q.value.trim();load(true)},280)};
- G.onscroll=()=>{if(G.scrollTop+G.clientHeight>G.scrollHeight-200)load()};
+ S.onscroll=()=>{if(S.scrollTop+S.clientHeight>S.scrollHeight-300)load()};
  G.onclick=e=>{const b=e.target.closest('[data-u]');if(b)pick(b.dataset.u)};
  load(true);setTimeout(()=>Q.focus({preventScroll:true}),60)}
 /* mode dessin */
