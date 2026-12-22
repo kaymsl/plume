@@ -343,7 +343,7 @@ function pal(){setTimeout(penSync,0);
  const icGum='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h12M5.5 15.5l8-8a2 2 0 0 1 3 0l2.5 2.5a2 2 0 0 1 0 3L13 19H8.5z"/><path d="m9 12 5 5"/></svg>';
  const icSel='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3.5v15l4.2-3.9 2.8 6.3 2.7-1.2-2.7-6.2h5.8z"/></svg>';
  const hint={sel:'',pen:'',dup:'Glisse un moment pour le copier ailleurs, ou touche‑le pour le doubler juste après.',erase:'Gomme les moments, ou trace un cadre pour en effacer plusieurs.'}[tool];
- $('pal').innerHTML=`<button class="tb${tool==='sel'?' on':''}" data-t="sel" title="Flèche, pour sélectionner et naviguer (V)" aria-label="Flèche">${icSel}</button><button class="tb${tool==='pen'?' on':''}" data-t="pen" title="Crayon" aria-label="Crayon">${icPen}</button><button class="tb${tool==='dup'?' on':''}" data-t="dup" title="Dupliquer, ou Alt + glisser" aria-label="Dupliquer">${icDup}</button><button class="tb${tool==='erase'?' on':''}" data-t="erase" title="Gomme" aria-label="Gomme">${icGum}</button>`
+ $('pal').innerHTML=`<button class="tb${tool==='sel'?' on':''}" data-t="sel" title="Flèche, pour sélectionner et naviguer (V)" aria-label="Flèche">${icSel}</button><button class="tb${tool==='pen'?' on':''}" data-t="pen" title="Crayon" aria-label="Crayon">${icPen}</button><button class="tb${tool==='dup'?' on':''}" data-t="dup" title="Dupliquer, ou Alt + glisser" aria-label="Dupliquer">${icDup}</button><button class="tb${tool==='erase'?' on':''}" data-t="erase" title="Gomme" aria-label="Gomme">${icGum}</button><button class="tb tbv" data-t="voice" title="Dis‑le, Plume prépare le moment" aria-label="Dis‑le à Plume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>`
  +`<div class="cols-w${tool==='pen'?'':' hide'}"><span class="sep"></span><button class="swn free${st.cur==='_free'?' on':''}" data-c="_free" title="Éphémère, sans couleur ni catégorie"><i></i><span>Éphémère</span></button>`+st.cats.map(x=>`<button class="swn${st.cur===x.id?' on':''}" data-c="${x.id}" title="${st.cur===x.id?'Touche encore pour modifier '+esc(x.name):esc(x.name)}"><i style="background:${bg(x)}"></i><span>${esc(x.name)}</span></button>`).join('')
  +`<button class="tb" data-t="cats" title="Mes couleurs" aria-label="Mes couleurs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>`
  +(hint?`<span class="thint">${hint}</span>`:'')+(tool==='erase'?`<button class="tb more" data-t="more" title="Plus d’options" aria-label="Plus d’options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>`:'')}
@@ -930,8 +930,9 @@ function wMicPanel(el,done){const mt=window.MediaRecorder?['audio/mp4','audio/we
 const wDayName=k=>{const d=new Date(k+'T12:00:00'),y=new Date();y.setDate(y.getDate()-1);const s=d.toLocaleDateString(LANG==='fr'?'fr-FR':LANG,{weekday:'long',day:'numeric',month:'long'});return d.toDateString()===y.toDateString()?'Hier, '+s:s.charAt(0).toUpperCase()+s.slice(1)};
 function wArchives(){sheet(`<h3>Archives du Fil</h3><p class="hint" style="margin:-4px 0 12px">Chaque soir à minuit, le Fil du jour est rangé ici. On le garde 30 jours.</p><div class="wdays" id="wDays"><div class="wsk"><i></i><i></i></div></div><div class="acts"><button class="btn" id="waX">Fermer</button></div>`,async s=>{
  s.querySelector('#waX').onclick=close;const L=s.querySelector('#wDays');
- try{const d=await wCall('/wall/days',{});L.innerHTML=d.days&&d.days.length?d.days.map(x=>`<button class="wday" data-d="${esc(x.day)}"><b>${esc(wDayName(x.day))}</b><small>${x.n} post${x.n>1?'s':''}</small><span>›</span></button>`).join(''):'<p class="hint">Rien d’archivé pour l’instant. Reviens demain ✨</p>';
-  L.onclick=e=>{const b=e.target.closest('[data-d]');if(b)wArchDay(b.dataset.d)}}
+ try{const d=await wCall('/wall/days',{});L.innerHTML=d.days&&d.days.length?d.days.map(x=>{const dt=new Date(x.day+'T12:00:00'),y=new Date();y.setDate(y.getDate()-1);const hier=dt.toDateString()===y.toDateString(),wdn=dt.toLocaleDateString(LANG==='fr'?'fr-FR':LANG,{weekday:'long'}),mo=dt.toLocaleDateString(LANG==='fr'?'fr-FR':LANG,{month:'short'}).replace('.','');
+  return `<div class="wday" role="button" tabindex="0" data-d="${esc(x.day)}"><span class="wdt"><b>${dt.getDate()}</b><small>${esc(mo)}</small></span><span class="wdl"><b>${hier?'Hier':esc(wdn.charAt(0).toUpperCase()+wdn.slice(1))}</b><small>${x.n} post${x.n>1?'s':''}</small></span><svg class="wdc" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></div>`}).join(''):'<p class="hint">Rien d’archivé pour l’instant. Reviens demain ✨</p>';
+  L.onclick=e=>{const b=e.target.closest('[data-d]');if(b)wArchDay(b.dataset.d)};L.onkeydown=e=>{const b=e.target.closest('[data-d]');if(b&&e.key==='Enter')wArchDay(b.dataset.d)}}
  catch(x){L.innerHTML=`<p class="hint">${esc(x.message||'Archives indisponibles pour le moment')}</p>`}})}
 function wArchDay(k){sheet(`<div class="warch"><header class="wchd th"><button class="ib" id="wadB" aria-label="Retour">‹</button><b>${esc(wDayName(k))}</b><span class="wchs"></span></header><div id="wadL"><div class="wsk"><i></i><i></i><i></i></div></div></div>`,async s=>{
  $('sheet').classList.add('wide');s.querySelector('#wadB').onclick=wArchives;const L=s.querySelector('#wadL');
@@ -989,13 +990,28 @@ function wThread(id){wFontsLoad();const p=PW.posts.find(x=>x.id===id);if(!p){toa
   s.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Sûre ?';return}try{await wCall('/wall/del',{id:b.dataset.del});toast('Réponse retirée')}catch(x){toast(x.message)}await wFetch(true);wThread(id)})})}
 /* partager une phrase en image, format Instagram (story 9:16 ou post 4:5) */
 /* image Instagram : éditeur simple avec aperçu en direct */
-const IGS=[['grain','Grain'],['photo','Photo'],['nuit','Nuit'],['note','Note']];
+/* 8 typographies, comme dans les stories */
+const IGF=[['classic','Classique',"'Satoshi',system-ui,sans-serif",'700'],['moderne','Moderne',"'Clash Display','Satoshi',sans-serif",'600'],['elegante','Élégante',"'Gambetta',Georgia,serif",'500'],
+ ['edito','Éditorial',"'Zodiak',Georgia,serif",'700'],['forte','Forte',"'Cabinet Grotesk','Satoshi',sans-serif",'800'],['machine','Machine',"ui-monospace,'SF Mono','Courier New',monospace",'500'],
+ ['manus','Manuscrite',"'Caveat',cursive",'700'],['neon','Néon',"'Chillax','Satoshi',sans-serif",'600']];
+const IGFD={soft:'classic',hand:'manus',serif:'elegante',mono:'machine',bold:'forte'};let igFL=false;
+function igFontsLoad(){if(igFL)return;igFL=true;try{wFontsLoad()}catch(e){}['zodiak@400,700','chillax@500,600'].forEach(f=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://api.fontshare.com/v2/css?f[]='+f+'&display=swap';document.head.appendChild(l)})}
+const IGS=[['auto','Auto'],['photo','Photo'],['grain','Aurore'],['sable','Sable'],['nuit','Nuit'],['note','Note']];
+/* couleurs d’une photo : 3 teintes dominantes, triées par présence et vivacité */
+const igPalC=new Map();function igPal(img,key){if(igPalC.has(key))return igPalC.get(key);const c=document.createElement('canvas');c.width=c.height=36;const g=c.getContext('2d');g.drawImage(img,0,0,36,36);
+ const d=g.getImageData(0,0,36,36).data,B=new Map();for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),sat=mx?(mx-mn)/mx:0,k=(r>>5)+','+(gg>>5)+','+(b>>5);
+  const o=B.get(k)||{n:0,r:0,g:0,b:0,s:0};o.n++;o.r+=r;o.g+=gg;o.b+=b;o.s+=sat;B.set(k,o)}
+ const L=[...B.values()].map(o=>({r:o.r/o.n,g:o.g/o.n,b:o.b/o.n,w:o.n*(.35+o.s/o.n)})).sort((a,b)=>b.w-a.w),P=[];
+ for(const x of L){if(P.every(p=>Math.abs(p.r-x.r)+Math.abs(p.g-x.g)+Math.abs(p.b-x.b)>90))P.push(x);if(P.length===3)break}while(P.length<3)P.push(P[0]||{r:240,g:200,b:220});
+ const lum=P.reduce((a,p)=>a+(.3*p.r+.59*p.g+.11*p.b),0)/3,res={P,lum};igPalC.set(key,res);return res}
+const igMix=(p,t,k)=>`rgb(${Math.round(p.r+(t-p.r)*k)},${Math.round(p.g+(t-p.g)*k)},${Math.round(p.b+(t-p.b)*k)})`;
 let igNoise=null;function igGrain(){if(igNoise)return igNoise;const c=document.createElement('canvas');c.width=c.height=220;const g=c.getContext('2d'),d=g.createImageData(220,220);
  for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=26}g.putImageData(d,0,0);return igNoise=c}
-function igPick(n){const o={f:'story',st:n.img?'photo':'grain',t:n.t||'',date:true};
+function igPick(n){igFontsLoad();const o={f:'story',st:n.img?'auto':'grain',t:n.t||'',date:true,font:IGFD[n.font]||'classic'};
  sheet(`<div class="igh"><h3>Image</h3><div class="igf" id="igF"><button data-f="story" class="on">Story</button><button data-f="post">Post</button></div></div>
  <div class="igv"><canvas id="igC"></canvas></div>
- <div class="igst" id="igS">${IGS.filter(x=>x[0]!=='photo'||n.img).map(([k,l])=>`<button data-s="${k}" class="${k===o.st?'on':''}"><i class="igs-${k}"></i>${l}</button>`).join('')}</div>
+ <div class="igst" id="igS">${IGS.filter(x=>(x[0]!=='photo'&&x[0]!=='auto')||n.img).map(([k,l])=>`<button data-s="${k}" class="${k===o.st?'on':''}" aria-label="${l}"><i class="igs-${k}"></i><span>${l}</span></button>`).join('')}</div>
+ <div class="igfo" id="igFo">${IGF.map(([k,l,fam,w])=>`<button data-o="${k}" class="${k===o.font?'on':''}" style="font-family:${fam.replace(/"/g,'&quot;')};font-weight:${w}" aria-label="${l}">${k==='forte'?'AA':'Aa'}<small>${l}</small></button>`).join('')}</div>
  <textarea id="igT" rows="2" maxlength="400" placeholder="Ton texte">${esc(o.t)}</textarea>
  <div class="srow ssr"><span>Afficher la date</span><button class="sw3 on" id="igD" role="switch" aria-checked="true" aria-label="Afficher la date"><i></i></button></div>
  <p class="hint igtip">Partager ouvre Instagram, Messages ou Enregistrer l’image.</p><div class="acts"><button class="btn" id="igX">Fermer</button><button class="btn pri" id="igGo">Partager</button></div>`,sh=>{
@@ -1004,45 +1020,53 @@ function igPick(n){const o={f:'story',st:n.img?'photo':'grain',t:n.t||'',date:tr
   const later=()=>{clearTimeout(tm);tm=setTimeout(draw,120)};
   sh.querySelector('#igF').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;o.f=b.dataset.f;sh.querySelectorAll('#igF button').forEach(x=>x.classList.toggle('on',x===b));draw()};
   sh.querySelector('#igS').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;o.st=b.dataset.s;sh.querySelectorAll('#igS button').forEach(x=>x.classList.toggle('on',x===b));draw()};
+  sh.querySelector('#igFo').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;o.font=b.dataset.o;sh.querySelectorAll('#igFo button').forEach(x=>x.classList.toggle('on',x===b));draw();setTimeout(draw,700)};
   sh.querySelector('#igT').oninput=e=>{o.t=e.target.value;later()};
   const D=sh.querySelector('#igD');D.onclick=()=>{o.date=!o.date;D.classList.toggle('on',o.date);D.setAttribute('aria-checked',o.date);draw()};
   const go=async(share,b)=>{b.disabled=true;try{await igShare({...n,t:o.t},o,share)}catch(e){toast('Image impossible pour le moment')}b.disabled=false};
   sh.querySelector('#igGo').onclick=e=>go(true,e.currentTarget);sh.querySelector('#igX').onclick=close;
+  if(n.img){const im=new Image();im.onload=()=>{try{const {P}=igPal(im,n.img),i=sh.querySelector('.igs-auto'),ph=sh.querySelector('.igs-photo');if(ph)ph.style.background=`linear-gradient(#0000 45%,#0008),center/cover url("${n.img}")`;if(i)i.style.background=`radial-gradient(circle at 25% 20%,${igMix(P[0],255,.35)},transparent 65%),radial-gradient(circle at 80% 85%,${igMix(P[1],255,.3)},transparent 65%),${igMix(P[2],255,.55)}`}catch(e){}};im.src=n.img}
   draw()})}
 async function igDraw(c,n,o,k){const f=o.f,W=1080,H=f==='story'?1920:1350;c.width=Math.round(W*k);c.height=Math.round(H*k);const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);
- const st=o.st,dark=st==='nuit'||st==='photo',col=n.col||'';
+ let st=o.st;const col=n.col||'';
  let img=null;if(n.img){img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=n.img})}
- const blob=(x,y,r,cl)=>{const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,cl);rg.addColorStop(1,cl.slice(0,7)+'00');g.fillStyle=rg;g.fillRect(0,0,W,H)};
+ if(st==='auto'&&!img)st='grain';const pal=img?igPal(img,n.img):null,dark=st==='nuit'||st==='photo';
+ const tr0=cl=>cl.startsWith('rgb(')?cl.replace('rgb(','rgba(').replace(')',',0)'):cl.startsWith('rgba(')?cl.replace(/,[^,]*\)$/,',0)'):cl.slice(0,7)+'00';
+ const blob=(x,y,r,cl)=>{const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,cl);rg.addColorStop(1,tr0(cl));g.fillStyle=rg;g.fillRect(0,0,W,H)};
  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
  // fond
  if(st==='photo'&&img){const s=Math.max(W/img.width,H/img.height);g.drawImage(img,(W-img.width*s)/2,(H-img.height*s)/2,img.width*s,img.height*s);
   const gr=g.createLinearGradient(0,H*.35,0,H);gr.addColorStop(0,'#00000000');gr.addColorStop(1,'#000000c0');g.fillStyle=gr;g.fillRect(0,0,W,H)}
  else if(st==='nuit'){g.fillStyle='#17121f';g.fillRect(0,0,W,H);blob(W*.15,H*.1,W*.9,'#5b3f9a99');blob(W*.95,H*.75,W*.9,'#b04f8a77');blob(W*.4,H*1.05,W*.7,'#2f5aa066')}
  else if(st==='note'){g.fillStyle='#f7f3ec';g.fillRect(0,0,W,H)}
+ else if(st==='auto'){const P=pal.P;g.fillStyle=igMix(P[0],255,.82);g.fillRect(0,0,W,H);
+  blob(W*.05,H*.02,W*1.05,igMix(P[0],255,.35)+'');blob(W*1.05,H*.45,W*.95,igMix(P[1],255,.3));blob(W*.1,H*.95,W*1.1,igMix(P[2],255,.4));blob(W*.6,H*.25,W*.5,'rgba(255,255,255,0.55)')}
+ else if(st==='sable'){g.fillStyle='#f3e7da';g.fillRect(0,0,W,H);blob(W*.1,H*.08,W*.9,'#f6d2b8cc');blob(W*.95,H*.7,W*.9,'#e9c9d6bb');blob(W*.4,H*1.05,W*.8,'#fff4e6dd')}
  else{g.fillStyle=col||'#fbeff3';g.fillRect(0,0,W,H);blob(W*.1,H*.05,W*.85,col?'#ffffff99':'#ffc2d4cc');blob(W*.95,H*.55,W*.8,'#c9bfffaa');blob(W*.3,H*1.02,W*.8,'#bfe6ffaa')}
  const pad=f==='story'?110:96,cw=W-pad*2;
- const fam=(FONTS.find(x=>x[0]===n.font)||FONTS[0])[2].replace('inherit','"SF Pro Rounded",ui-rounded,Nunito,system-ui,sans-serif'),bold=n.font==='bold'?'900 ':n.font==='hand'?'600 ':'700 ';
- const t=(n.t||'').trim();
+ const FO=IGF.find(x=>x[0]===(o.font||IGFD[n.font]||'classic'))||IGF[0],fk=FO[0],fam=FO[2],bold=FO[3]+' ';
+ let t=(n.t||'').trim();if(fk==='forte')t=t.toUpperCase();
  const wrap=(size,w)=>{g.font=bold+size+'px '+fam;const L=[];for(const para of t.split('\n')){let line='';for(const x of para.split(' ')){const tr=line?line+' '+x:x;if(g.measureText(tr).width>w&&line){L.push(line);line=x}else line=tr}L.push(line)}return L.filter((l,i,a)=>l||a.length>1)};
- try{await document.fonts.load(bold+'60px '+fam)}catch(e){}
+ try{await Promise.race([document.fonts.load(bold+'60px '+fam),new Promise(r=>setTimeout(r,1500))])}catch(e){}
  const d=pd(n.day||dkey(new Date())),dl=(n.kind==='week'?'Semaine du '+d.getDate()+' '+MN[d.getMonth()]:cap(DN[wd(d)])+' '+d.getDate()+' '+MN[d.getMonth()]),dtx=(n.emo?n.emo+'  ':'')+(typeof tr1==='function'?tr1(dl):dl);
- const ink=dark?'#ffffff':'#2b2232',mut=dark?'#ffffffb0':'#857a88';
+ const ink=dark?'#ffffff':st==='auto'?igMix(pal.P[0],18,.86):st==='sable'?'#3a2a22':'#2b2232',mut=dark?'#ffffffb0':st==='auto'?igMix(pal.P[0],60,.6):st==='sable'?'#8d7566':'#857a88';
  if(st==='note'){ // capture d’écran d’une note
   g.font='600 34px "SF Pro Text",system-ui,sans-serif';g.fillStyle='#b48a3c';g.textBaseline='top';g.fillText('‹ Notes',pad-30,f==='story'?150:80);
   let y=f==='story'?260:180;if(o.date){g.font='600 32px "SF Pro Text",system-ui,sans-serif';g.fillStyle='#9a9087';g.fillText(dtx,pad-30,y);y+=70}
-  let fs=n.font==='hand'?86:64,L=wrap(fs,cw+60);const room=H-y-(img?H*.32:0)-200;while(L.length*fs*1.28>room&&fs>32){fs-=4;L=wrap(fs,cw+60)}
+  let fs=fk==='manus'?88:fk==='machine'?52:64,L=wrap(fs,cw+60);const room=H-y-(img?H*.32:0)-200;while(L.length*fs*1.28>room&&fs>32){fs-=4;L=wrap(fs,cw+60)}
   g.fillStyle='#1d1a17';g.font=bold+fs+'px '+fam;L.forEach((l,i)=>g.fillText(l,pad-30,y+i*fs*1.28));y+=L.length*fs*1.28+50;
   if(img){const ih=Math.min(H-y-170,(cw+60)*img.height/img.width),iw=ih*img.width/img.height;g.save();rr(pad-30,y,iw,ih,28);g.clip();g.drawImage(img,pad-30,y,iw,ih);g.restore()}
  }else{
   const showImg=img&&st!=='photo',imgH=showImg?Math.min(H*.4,cw*img.height/img.width):0;
-  let fs=n.font==='hand'?100:78,L=wrap(fs,cw);const room=H*(f==='story'?.5:.42)-(showImg?H*.08:0);while(L.length*fs*1.25>room&&fs>34){fs-=4;L=wrap(fs,cw)}
+  let fs=fk==='manus'?104:fk==='machine'?62:78,L=wrap(fs,cw);const room=H*(f==='story'?.5:.42)-(showImg?H*.08:0);while(L.length*fs*1.25>room&&fs>34){fs-=4;L=wrap(fs,cw)}
   const th=t?L.length*fs*1.25:0,gap=showImg&&t?70:0,dh=o.date?90:0,total=imgH+gap+th+dh;
   let y=st==='photo'?H-(f==='story'?300:170)-th-dh:(H-total)/2;
-  if(showImg){const iw=cw,ih=imgH;g.save();g.shadowColor='#3b234055';g.shadowBlur=70;g.shadowOffsetY=28;rr(pad,y,iw,ih,46);g.fillStyle='#fff';g.fill();g.restore();
+  if(showImg){const iw=cw,ih=imgH;g.save();g.shadowColor=pal&&!dark?igMix(pal.P[0],0,.45).replace('rgb(','rgba(').replace(')',',0.45)'):'#00000066';g.shadowBlur=90;g.shadowOffsetY=34;rr(pad-6,y-6,iw+12,ih+12,52);g.fillStyle=dark?'#ffffff22':'#ffffffd9';g.fill();g.restore();
    g.save();rr(pad,y,iw,ih,46);g.clip();const s=Math.max(iw/img.width,ih/img.height);g.drawImage(img,pad+(iw-img.width*s)/2,y+(ih-img.height*s)/2,img.width*s,img.height*s);g.restore();y+=ih+gap}
   g.textBaseline='top';g.textAlign=st==='photo'?'left':'center';const x=st==='photo'?pad:W/2;
   if(st==='photo'){g.shadowColor='#0008';g.shadowBlur=24}
-  g.fillStyle=ink;g.font=bold+fs+'px '+fam;L.forEach((l,i)=>g.fillText(l,x,y+i*fs*1.25));g.shadowBlur=0;y+=th;
+  if(fk==='neon'){const gl=pal?igMix(pal.P[0],255,-.1):'#ff5fa2';g.shadowColor=dark?'#ff7ac0':gl;g.shadowBlur=34;g.fillStyle=dark?'#fff':'#ffffff';g.font=bold+fs+'px '+fam;for(let k2=0;k2<2;k2++)L.forEach((l,i)=>g.fillText(l,x,y+i*fs*1.25));g.shadowBlur=0;if(!dark){g.lineWidth=3;g.strokeStyle=gl;L.forEach((l,i)=>g.strokeText(l,x,y+i*fs*1.25))}}
+  else{g.fillStyle=ink;g.font=bold+fs+'px '+fam;L.forEach((l,i)=>g.fillText(l,x,y+i*fs*1.25))}g.shadowBlur=0;y+=th;
   if(o.date){g.font='700 38px "SF Pro Rounded",ui-rounded,system-ui,sans-serif';g.fillStyle=mut;g.fillText(dtx,x,y+40)}
  }
  // grain sur tout
@@ -1359,7 +1383,7 @@ $('cal').addEventListener('contextmenu',e=>{const el=e.target.closest('.ev,.mve'
  const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.min(e.clientX,innerWidth-w-8)+'px';m.style.top=Math.max(8,Math.min(e.clientY,innerHeight-h-8))+'px'});
 $('pal').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-c]');if(!b)return;e.preventDefault();catsDlg(b.dataset.c)});
 $('pal').addEventListener('dblclick',e=>{const b=e.target.closest('[data-c]');if(b)catsDlg(b.dataset.c)});
-$('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='pen'&&!st.cats.length){tool='pen';pal();return catsDlg()}if(b.dataset.c&&b.dataset.c!=='_free'&&st.cur===b.dataset.c&&tool==='pen'&&penArmed)return catsDlg(b.dataset.c);if(b.dataset.c){st.cur=b.dataset.c;tool='pen';penArmed=true}else if(['sel','pen','dup','erase'].includes(b.dataset.t)){if(b.dataset.t==='pen')penArmed=true;tool=b.dataset.t;if(tool!=='sel')clearSel()}else if(b.dataset.t==='more'){dpClose();const m=document.createElement('div');m.className='dp sp cmenu';document.body.appendChild(m);DP={el:m,inp:null,btn:b};m.innerHTML=`<button class="spo del" data-w>${st.view==='day'?'Vider ce jour…':'Vider cette semaine…'}</button>`;m.onclick=()=>{dpClose();wipeAsk()};const r=b.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-m.offsetWidth-8)+'px';m.style.top=(r.bottom+6)+'px';return}else return catsDlg();save();pal();header()};
+$('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='voice')return listen();if(b.dataset.t==='pen'&&!st.cats.length){tool='pen';pal();return catsDlg()}if(b.dataset.c&&b.dataset.c!=='_free'&&st.cur===b.dataset.c&&tool==='pen'&&penArmed)return catsDlg(b.dataset.c);if(b.dataset.c){st.cur=b.dataset.c;tool='pen';penArmed=true}else if(['sel','pen','dup','erase'].includes(b.dataset.t)){if(b.dataset.t==='pen')penArmed=true;tool=b.dataset.t;if(tool!=='sel')clearSel()}else if(b.dataset.t==='more'){dpClose();const m=document.createElement('div');m.className='dp sp cmenu';document.body.appendChild(m);DP={el:m,inp:null,btn:b};m.innerHTML=`<button class="spo del" data-w>${st.view==='day'?'Vider ce jour…':'Vider cette semaine…'}</button>`;m.onclick=()=>{dpClose();wipeAsk()};const r=b.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-m.offsetWidth-8)+'px';m.style.top=(r.bottom+6)+'px';return}else return catsDlg();save();pal();header()};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase(),inF=e.target.closest('input,textarea,[contenteditable]');if((e.metaKey||e.ctrlKey)&&!inF&&((k==='z'&&e.shiftKey)||(k==='y'&&e.ctrlKey&&!e.metaKey))){e.preventDefault();redo();return}
  if((e.metaKey||e.ctrlKey)&&!inF&&k===','){e.preventDefault();profile();return}
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!(e.target.closest('input,textarea,[contenteditable]')&&!(e.target.id==='qa'&&!e.target.value))){e.preventDefault();undo();return}
@@ -1531,6 +1555,23 @@ function qaAdd(){const v=$('qa').value.trim();if(!v){$('qa').focus();return}cons
  snap();let nid,r=rs[0];rs.forEach((x,i)=>{const id=uid();if(!i)nid=id;st.ev.push({id,date:x.date,s:x.s,e:x.e,c:x.c,t:x.t,n:'',links:[],rem:st.defRem||0,rep:x.rep,ex:[],more:x.more&&x.more.length?x.more:undefined})});save();
  const d=pd(r.date);if(!days().some(x=>dkey(x)===r.date)){dir=d>anchor?1:-1;anchor=d}render();$('qa').value='';qaPreview();if(MOB()){document.body.classList.remove('qa-open');$('qa').blur()}chime('bulle');toast(rs.length>1?rs.length+' moments posés':r.more&&r.more.length?'Posé du '+d.getDate()+' au '+pd(r.more.at(-1)).getDate()+' '+MN[pd(r.more.at(-1)).getMonth()]:'Posé '+DN[wd(d)]+' à '+fm(r.s),'',true);requestAnimationFrame(()=>{const el=document.querySelector(`.ev[data-id="${nid}"]`);el&&el.classList.add('flash')})}
 
+/* Plume m’écoute : j’écris ou je dicte, Plume prépare, je valide */
+function listen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,on=false;
+ sheet(`<h3>Dis‑le à Plume</h3><p class="hint" style="margin:-4px 0 12px">Par exemple « Sport jeudi 18h », « Dentiste le 8 janvier à 10h30 » ou « Cours lundi et mercredi 9h‑12h ».</p>
+ <div class="lsn"><textarea id="lsT" rows="2" placeholder="Ce que tu veux poser…"></textarea>${SR?'<button class="lsm" id="lsM" aria-label="Dicter">'+WI.mic+'</button>':''}</div>${SR?'':'<p class="hint lsk">Pour dicter, touche le micro de ton clavier.</p>'}
+ <div class="lsp" id="lsP"></div>
+ <div class="acts"><button class="btn" id="lsX">Annuler</button><button class="btn pri" id="lsOk" disabled>Valider</button></div>`,sh=>{
+  const T=sh.querySelector('#lsT'),P=sh.querySelector('#lsP'),OK=sh.querySelector('#lsOk'),M=sh.querySelector('#lsM');let force=false;
+  const show=()=>{const v=T.value.trim();force=false;if(!v){P.innerHTML='';OK.disabled=true;OK.textContent='Valider';return}
+   const rs=qSplit(v).map(parseQuick),H=rs.length===1?qaHelp(rs[0],v):{msg:[],bad:false};
+   P.innerHTML=rs.map(r=>{const c=cat(r.c),d=pd(r.date),ov=overlaps(r.date,r.s,r.e,null);return `<div class="lsc"><span class="dot" style="background:${bg(c)}"></span><div><b>${esc(r.t||c.name)}</b><small>${cap(DN[wd(d)])} ${d.getDate()} ${MN[d.getMonth()]} · ${fm(r.s)} à ${fm(r.e)}${r.rep?' · '+esc(repText(r.rep,r.date).toLowerCase()):''}</small>${ov?`<em>Déjà pris par ${esc(ov[2].t||cat(ov[2].c).name)}</em>`:''}</div></div>`}).join('')+(H.msg.length?`<p class="qmsg">${H.msg.join(' ')}</p>`:'');
+   OK.disabled=rs.some(r=>overlaps(r.date,r.s,r.e,null));OK.textContent=rs.length>1?'Valider les '+rs.length+' moments':'Valider';force=H.bad};
+  T.oninput=show;setTimeout(()=>T.focus(),250);
+  if(M&&SR){M.onclick=()=>{if(on){rec&&rec.stop();return}try{rec=new SR();rec.lang=({fr:'fr-FR',en:'en-US',es:'es-ES',de:'de-DE'})[LANG]||'fr-FR';rec.interimResults=true;rec.continuous=false;
+    const base=T.value.trim();rec.onresult=e=>{let x='';for(const r of e.results)x+=r[0].transcript;T.value=(base?base+' ':'')+x;show()};rec.onend=()=>{on=false;M.classList.remove('on')};rec.onerror=ev=>{on=false;M.classList.remove('on');if(ev.error==='not-allowed')toast('Autorise le micro pour dicter.')};
+    rec.start();on=true;M.classList.add('on')}catch(x){toast('La dictée n’est pas disponible ici, utilise le micro du clavier.')}}}
+  sh.querySelector('#lsX').onclick=()=>{try{rec&&rec.abort()}catch(x){}close()};
+  OK.onclick=()=>{const v=T.value.trim();if(!v)return;try{rec&&rec.abort()}catch(x){}close();$('qa').value=v;qaBad=force?v:'';qaAdd()}})}
 /* minuteur de concentration */
 let FO=null;
 function focusStart(o,min){const total=min*60;FO={title:o.t||cat(o.c).name,col:bg(cat(o.c)),total,left:total,run:true,last:Date.now()};
@@ -1944,7 +1985,7 @@ function shopKey(){const S=shopSt();if(!S.key){const a=crypto.getRandomValues(ne
 function shopTotals(){const L=shopSt().items.filter(x=>x.cart);let all=0,left=0,unk=0;const by={};L.forEach(x=>{const v=(x.p||0)*(x.q||1);if(x.p==null&&!x.got)unk++;all+=v;if(!x.got){left+=v;by[x.s||'Autre']=(by[x.s||'Autre']||0)+v}});return{all,left,unk,by,n:L.filter(x=>!x.got).reduce((a,x)=>a+(x.q||1),0)}}
 let shopQ='',shopNew=null,shopRank=null;
 const shopOrd=(a,b)=>a==='DM'?-1:b==='DM'?1:a.localeCompare(b,'fr');
-const APPVER={n:'2.17',d:'22 déc. 2026, 0h04'};
+const APPVER={n:'2.18',d:'22 déc. 2026, 4h55'};
 const SIMC=new Map();
 const shopPic=x=>x.img?`<img alt="" src="${esc(x.img)}" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'noimg',textContent:'🛍️'}))">`:'<i class="noimg">🛍️</i>';
 function shopRow(x){return `<li class="sitem${x.got?' got':''}${shopNew===x.id?' snew':''}" data-i="${x.id}"><button class="sck" data-a="got" aria-label="${x.got?'Remettre dans le panier':'Marquer acheté'}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><div class="spic" data-a="edit">${shopPic(x)}</div><div class="sinfo" data-a="edit"><b>${esc(x.n)}</b><small>${x.p!=null?sEur(x.p)+' l’unité':'prix à compléter'}</small></div><div class="sctl">${x.got?'':`<div class="sqty"><button data-a="minus" aria-label="${(x.q||1)<=1?'Retirer du panier':'Un de moins'}">−</button><span>${x.q||1}</span><button data-a="plus" aria-label="Un de plus">+</button></div>`}<b class="ssum">${x.p!=null?sEur(x.p*(x.q||1)):'–'}</b></div></li>`}

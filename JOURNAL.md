@@ -85,3 +85,10 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 - Sommeil : le bouton réglages ouvre une fenêtre (coucher, réveil, week‑end, affichage dans l’agenda) ; toucher Coucher ou Réveil l’ouvre aussi. L’ancien panneau caché en bas de la carte est retiré.
 - Image Instagram : éditeur avec aperçu en direct, styles Grain, Photo, Nuit, Note (grain sur l’image), texte modifiable, date au choix, Story ou Post, bouton Partager.
 - Tests : sl (9), t45 (3), lift, t41, qa 147.
+
+## 2.18 (22 décembre 2026)
+- Boîte à outils : bouton micro « Dis‑le à Plume ». On écrit ou on dicte (dictée du navigateur si disponible, sinon micro du clavier), Plume montre le ou les moments prévus avec date, heure et conflits, puis on valide.
+- Image Instagram : 6 fonds en ronds (Auto aux couleurs de la photo, Photo, Aurore, Sable, Nuit, Note), 8 typographies (Classique, Moderne, Élégante, Éditorial, Forte, Machine, Manuscrite, Néon).
+- Archives du Fil : chaque jour en carte (date, Hier ou jour de la semaine, nombre de posts).
+- Accueil et connexion : fond soyeux WebGL (Soie en clair, Soie nuit sur la connexion), qui suit le doigt ; l’ancien dessin reste en secours.
+- Tests : ls (5), t45 (4), t46, t35, qa 147.
