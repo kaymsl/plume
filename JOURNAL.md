@@ -92,3 +92,7 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 - Archives du Fil : chaque jour en carte (date, Hier ou jour de la semaine, nombre de posts).
 - Accueil et connexion : fond soyeux WebGL (Soie en clair, Soie nuit sur la connexion), qui suit le doigt ; l’ancien dessin reste en secours.
 - Tests : ls (5), t45 (4), t46, t35, qa 147.
+
+## 2.19 (22 décembre 2026)
+- Matière « Verre liquide » par défaut : fond pastel fixe (teinté par la couleur de l’app), cartes, onglets, segments, fenêtres et boutons translucides avec flou, reflets et liseré clair ; version sombre. Réglage Paramètres › Apparence › Matière (Verre liquide ou Classique).
+- Tests : glass (clair, sombre), sl, qa 147.
