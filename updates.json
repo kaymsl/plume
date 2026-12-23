@@ -1,5 +1,16 @@
 [
  {
+  "v": "2.20",
+  "d": "23 décembre 2026",
+  "t": "Plus net",
+  "items": [
+   "Les heures de l’agenda ne sont plus coupées, même en grand texte",
+   "Le choix de l’heure glisse sans sauter",
+   "Des textes plus courts dans toute l’app",
+   "Sur l’accueil, essaie Plume en écrivant un moment"
+  ]
+ },
+ {
   "v": "2.19",
   "d": "22 décembre 2026",
   "t": "Verre liquide",

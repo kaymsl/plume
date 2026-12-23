@@ -7,7 +7,7 @@
 <title>Plume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script>window.PLUME_APPV="3dfdbe32";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
+<script>window.PLUME_APPV="0ac0d16d";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbf4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141016" media="(prefers-color-scheme: dark)">
@@ -18,7 +18,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Plume">
-<link rel="stylesheet" href="login.css?v=7e90ba87">
+<link rel="stylesheet" href="login.css?v=3bd393c6">
 <style>
 /* VOICE everyday, doux, calme, une app qu'on a envie d'ouvrir chaque matin
    IDEA un agenda papier pastel, post-its collés à côté de la semaine
@@ -510,7 +510,7 @@ input[type=color]{width:2.9333rem;height:2.8rem;border:0;border-radius:0.8rem;ba
 .dp.tp{width:13.3333rem}.tcols{display:grid;grid-template-columns:1fr 1fr;gap:0.5333rem}
 .tcol{max-height:14.6667rem;overflow-y:auto;display:flex;flex-direction:column;gap:0.2rem;padding:0 0.1333rem 0.2667rem;scrollbar-width:none;scroll-behavior:smooth}.tcol::-webkit-scrollbar{display:none}
 .tcol>i{position:sticky;top:0;background:var(--card);font-style:normal;font-size:0.7333rem;font-weight:800;color:var(--mut);text-align:center;padding:0.2rem 0 0.4rem;z-index:1}
-.tcol .md{width:100%;aspect-ratio:auto;max-height:none;min-height:2.2667rem;flex-shrink:0;border-radius:0.8rem;font-weight:700;transform:none!important}
+.tcol .md{transition:background .2s,color .2s;width:100%;aspect-ratio:auto;max-height:none;min-height:2.2667rem;flex-shrink:0;border-radius:0.8rem;font-weight:700;transform:none!important}
 .cloc{display:flex;align-items:center;gap:0.4rem;margin:0.4rem 0 0 3.2rem;color:var(--mut)}.cloc input{flex:1;border:0;background:var(--card);border-radius:0.6667rem;padding:0.4rem 0.6rem;font:inherit;font-size:0.8667rem;color:var(--ink)}
 .eloc{display:flex;gap:0.5333rem}.eloc input{flex:1}.igo{display:inline-flex;align-items:center;gap:0.4rem;text-decoration:none;white-space:nowrap;color:var(--acc);font-weight:800}.igo[hidden]{display:none!important}
 .nxgo{margin-top:0.6667rem;background:var(--glass);min-height:2.2667rem;padding:0.4rem 0.8rem}
@@ -526,7 +526,8 @@ main.card{container-type:inline-size;container-name:cal}
 .bar .wk{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 @container cal (max-width:64rem){#view button{padding:0.4667rem 0.6667rem}.bar .wk{font-size:1.2rem}.bar .wk .wn{display:none}}
 @container cal (max-width:50rem){.bar #todayB{padding-left:0.6667rem;padding-right:0.6667rem}}
-#cal .ev{font-size:calc(0.8333rem * var(--fs,1))}#cal .ev:not(.xs) b{font-size:calc(0.8667rem * var(--fs,1))}#cal .hours div{font-size:calc(0.8rem * var(--fs,1))}#cal .dh b{font-size:calc(1.1333rem * var(--fs,1))}
+#cal .ev{font-size:calc(0.8333rem * var(--fs,1))}#cal .ev:not(.xs) b{font-size:calc(0.8667rem * var(--fs,1))}#cal .hours div{font-size:calc(0.8rem * var(--fs,1))}
+#cal .hours div{white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}@media (max-width:640px){#cal .hours div{right:.3rem}}#cal .dh b{font-size:calc(1.1333rem * var(--fs,1))}
 .zoomb[hidden]{display:none!important}
 .pal .tb.more{opacity:.55}.pal .tb.more:hover{opacity:1}.pal .tb.more svg{width:18px;height:18px}
 .wipe{text-align:center}.wipe .wico{width:3.7333rem;height:3.7333rem;border-radius:50%;display:grid;place-items:center;margin:0.2667rem auto 0.8rem;background:#c2324f14;color:#c2324f}.wipe .wico svg{width:28px;height:28px}.wipe .hint{margin:0.4rem auto 0;max-width:24rem}.wipe .acts{justify-content:center}
@@ -1069,6 +1070,12 @@ body.calm *{animation:none!important;transition:none!important}
    <div class="lqa"><span>✨</span><span class="ltype" data-t="Ciné samedi 20h30"></span><i class="lcar"></i></div>
   </div></div>
  </section>
+ <section class="lsec ltry" id="essaie"><div class="ltryt"><span class="lkick">Essaie</span><h2>Écris ta semaine,<br>Plume la range.</h2><p>Tape un moment comme tu le dirais. Touche une idée si tu veux.</p>
+  <div class="ltin"><input id="tryI" type="text" autocomplete="off" enterkeyhint="done" placeholder="Sport jeudi 18h" aria-label="Écris un moment"><button type="button" id="tryB" aria-label="Poser">↑</button></div>
+  <div class="ltpv" id="tryP" aria-live="polite"></div>
+  <div class="ltsug" id="tryS"><button type="button">Sport jeudi 18h</button><button type="button">Dentiste demain 10h30</button><button type="button">Cinéma samedi 20h-22h</button></div></div>
+  <div class="ltg" aria-hidden="true"><div class="lthd" id="tryH"></div><div class="ltgr" id="tryG"></div></div>
+ </section>
  <section class="lsec lfil">
   <div class="lfiltxt">
    <p class="lkick">Le Fil</p>
@@ -1135,7 +1142,7 @@ body.calm *{animation:none!important;transition:none!important}
  </div>
 </div>
 </div>
-<script src="land.js?v=cfa92a59"></script>
+<script src="land.js?v=173f917f"></script>
 <script type="module" src="boot.js?v=57b78b97"></script>
 
 </body>

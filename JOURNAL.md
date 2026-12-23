@@ -96,3 +96,10 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 ## 2.19 (22 décembre 2026)
 - Matière « Verre liquide » par défaut : fond pastel fixe (teinté par la couleur de l’app), cartes, onglets, segments, fenêtres et boutons translucides avec flou, reflets et liseré clair ; version sombre. Réglage Paramètres › Apparence › Matière (Verre liquide ou Classique).
 - Tests : glass (clair, sombre), sl, qa 147.
+
+## 2.20 (23 décembre 2026)
+- Agenda : la colonne des heures s’élargit avec la taille du texte (32, 37, 42 px sur téléphone), libellés sans retour à la ligne ; plus d’heures coupées (« l1h »).
+- Choix de l’heure : toucher une heure ne redessine plus la fenêtre, la colonne glisse en douceur ; ouverture centrée sans animation.
+- 62 textes d’aide raccourcis dans toute l’app (style plus direct).
+- Accueil du site : démo à toucher « Écris ta semaine, Plume la range » (analyse jour et heure, pose le moment dans une semaine miniature).
+- Tests : hl2 (6 cas), tp, t46, tut3, ls, t31, sl, qa 147.
