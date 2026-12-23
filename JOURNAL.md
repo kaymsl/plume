@@ -103,3 +103,8 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 - 62 textes d’aide raccourcis dans toute l’app (style plus direct).
 - Accueil du site : démo à toucher « Écris ta semaine, Plume la range » (analyse jour et heure, pose le moment dans une semaine miniature).
 - Tests : hl2 (6 cas), tp, t46, tut3, ls, t31, sl, qa 147.
+
+## 2.21 (23 décembre 2026)
+- Journal des connexions (admin seulement, Paramètres › Profil) : ouverture de l’app (une fois par personne et par jour), code envoyé, mauvais code, adresse inconnue, refus sans parrainage, inscription, trop d’essais. Table auth_log, gardée 30 jours, route /admin/log réservée à l’admin.
+- Page confidentialité : paragraphe « Connexions ».
+- Tests : t47 (8), t48 (3), t42 (16), qa 147.

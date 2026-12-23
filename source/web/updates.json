@@ -1,5 +1,13 @@
 [
  {
+  "v": "2.21",
+  "d": "23 décembre 2026",
+  "t": "Plus sûre",
+  "items": [
+   "Chaque connexion est notée pour la sécurité de Plume, effacée au bout de 30 jours"
+  ]
+ },
+ {
   "v": "2.20",
   "d": "23 décembre 2026",
   "t": "Plus net",

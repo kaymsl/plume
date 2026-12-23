@@ -97,6 +97,7 @@ export default {
     if (url.pathname === '/otp/send' || url.pathname === '/otp/verify') { await schema(env); return otp(env, o, url.pathname, d); }
     if (url.pathname.startsWith('/wall/')) { await schema(env); await wallSchema(env); return wall(env, o, url.pathname, d); }
     if (url.pathname === '/gif/search') return gifSearch(env, o, d);
+    if (url.pathname === '/admin/log') { await schema(env); return adminLog(env, o, d); }
     if (url.pathname === '/member' || url.pathname === '/member/join') { await schema(env); await memberSchema(env); return member(env, o, url.pathname, d); }
     if (!okId(d.id) || !okId(d.secret)) return json(o, { error: 'bad id' }, 400);
     await schema(env);
@@ -170,29 +171,32 @@ async function otp(env, o, path, d) {
   if (path === '/otp/send') {
     if (row && now - row.sent < 60000) return json(o, { error: 'wait', msg: 'Un code vient de partir. Patiente une minute avant d’en demander un autre.', wait: Math.ceil((60000 - (now - row.sent)) / 1000) }, 429);
     const hour = Math.floor(now / 3600000), nhour = row && row.hour === hour ? row.nhour + 1 : 1;
-    if (nhour > 5) return json(o, { error: 'many', msg: 'Trop de codes demandés. Réessaie dans une heure.' }, 429);
+    if (nhour > 5) { await alog(env, email, 'limite'); return json(o, { error: 'many', msg: 'Trop de codes demandés. Réessaie dans une heure.' }, 429); }
     const day = Math.floor(now / 86400000), cnt = await env.DB.prepare("SELECT v FROM kv WHERE k = 'mails-' || ?").bind(day).first();
     if (cnt && +cnt.v >= 280) return json(o, { error: 'quota', msg: 'Trop de codes envoyés aujourd’hui. Utilise Google ou réessaie demain.' }, 429);
-    if (d.mode === 'login' && !(await fbLookup(env, email))) return json(o, { error: 'nouser', msg: 'Aucun compte avec cette adresse. Touche « Créer un compte ».' }, 404);
-    if (d.mode !== 'login' && !(await fbLookup(env, email))) { await memberSchema(env); const inv = await inviteOk(env, d.invite); if (!inv) return json(o, inviteErr(), 403); }
+    if (d.mode === 'login' && !(await fbLookup(env, email))) return (await alog(env, email, 'inconnu'), json(o, { error: 'nouser', msg: 'Aucun compte avec cette adresse. Touche « Créer un compte ».' }, 404));
+    if (d.mode !== 'login' && !(await fbLookup(env, email))) { await memberSchema(env); const inv = await inviteOk(env, d.invite); if (!inv) { await alog(env, email, 'refus', 'sans parrainage'); return json(o, inviteErr(), 403); } }
     const c = code8();
     const sent = await sendMail(env, email, `${c} est ton code Plume`, mailHtml(c), `Ton code Plume : ${c}\nIl est valable 10 minutes. Si tu n’as rien demandé, ignore ce mail.`);
     if (!sent) return json(o, { error: 'send', msg: 'Le mail n’a pas pu partir. Réessaie dans un instant.' }, 502);
     await env.DB.batch([env.DB.prepare('INSERT OR REPLACE INTO otp (email, h, exp, tries, sent, hour, nhour) VALUES (?, ?, ?, 0, ?, ?, ?)').bind(email, await sha(P + email + c), now + 600000, now, hour, nhour),
       env.DB.prepare("INSERT INTO kv (k, v) VALUES ('mails-' || ?, '1') ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1").bind(day)]);
+    await alog(env, email, 'code', d.mode === 'login' ? 'connexion' : 'inscription');
     return json(o, { ok: true });
   }
   const c = String(d.code || '').replace(/\D/g, '');
   if (!row || !row.h || row.exp < now) return json(o, { error: 'expired', msg: 'Ce code a expiré. Demande un nouveau code.' }, 400);
   if (row.tries >= 5) return json(o, { error: 'locked', msg: 'Trop d’essais. Demande un nouveau code.' }, 429);
   if (c.length !== 8 || !same(await sha(P + email + c), row.h)) {
-    await env.DB.prepare('UPDATE otp SET tries = tries + 1 WHERE email = ?').bind(email).run();
+    await env.DB.prepare('UPDATE otp SET tries = tries + 1 WHERE email = ?').bind(email).run(); await alog(env, email, 'mauvais code');
     return json(o, { error: 'code', msg: `Ce code ne correspond pas. Il te reste ${4 - row.tries} essai${4 - row.tries > 1 ? 's' : ''}.` }, 400);
   }
   await env.DB.prepare('UPDATE otp SET h = NULL WHERE email = ?').bind(email).run();
   let uid = await fbLookup(env, email);
-  if (!uid) { await memberSchema(env); const inv = await inviteOk(env, d.invite); if (!inv) return json(o, inviteErr(), 403);
-    uid = await fbCreate(env, email); await env.DB.prepare('INSERT OR IGNORE INTO members (uid, email, code, by_uid, at) VALUES (?, ?, NULL, ?, ?)').bind(uid, email, inv.uid, Date.now()).run(); }
+  let isNew = false;
+  if (!uid) { await memberSchema(env); const inv = await inviteOk(env, d.invite); if (!inv) { await alog(env, email, 'refus', 'sans parrainage'); return json(o, inviteErr(), 403); }
+    uid = await fbCreate(env, email); isNew = true; await env.DB.prepare('INSERT OR IGNORE INTO members (uid, email, code, by_uid, at) VALUES (?, ?, NULL, ?, ?)').bind(uid, email, inv.uid, Date.now()).run(); }
+  await alog(env, email, isNew ? 'inscrite' : 'connectée', 'code mail');
   return json(o, { ok: true, token: await customToken(env, uid) });
 }
 
@@ -520,6 +524,24 @@ async function memberOf(env, me) {
   }
   return null;
 }
+/* Journal des connexions : visible seulement par l’admin, gardé 30 jours */
+let alogT = false;
+async function alogSchema(env) { if (!alogT) { await env.DB.prepare('CREATE TABLE IF NOT EXISTS auth_log (at INTEGER NOT NULL, email TEXT, ev TEXT NOT NULL, x TEXT)').run(); alogT = true; } }
+async function alog(env, email, ev, x) {
+  try {
+    await alogSchema(env);
+    const now = Date.now(); await env.DB.prepare('INSERT INTO auth_log (at, email, ev, x) VALUES (?, ?, ?, ?)').bind(now, String(email || '').slice(0, 120), ev, x ? String(x).slice(0, 60) : null).run();
+    if (Math.random() < .05) await env.DB.prepare('DELETE FROM auth_log WHERE at < ?').bind(now - 30 * 864e5).run();
+  } catch (e) {}
+}
+async function adminLog(env, o, d) {
+  const me = await fbUser(env, d.tok);
+  if (!me) return json(o, { error: 'auth' }, 401);
+  if (!WALL_ADMINS.includes(me.email)) return json(o, { error: 'forbidden' }, 403);
+  await alogSchema(env);
+  const r = await env.DB.prepare("SELECT at, email, ev, x FROM auth_log WHERE at > ? ORDER BY at DESC LIMIT 400").bind(Date.now() - 30 * 864e5).all();
+  return json(o, { ok: true, log: r.results || [] });
+}
 async function inviteOk(env, code) {
   const h = Math.floor(Date.now() / 3600000), f = await env.DB.prepare('SELECT n FROM invite_fail WHERE h = ?').bind(h).first();
   if (f && f.n >= 30) return null;
@@ -534,9 +556,15 @@ async function member(env, o, path, d) {
   let m = await memberOf(env, me);
   if (path === '/member/join' && !m) {
     const inv = await inviteOk(env, d.code);
-    if (!inv) return json(o, inviteErr(), 403);
+    if (!inv) { await alog(env, me.email, 'refus', 'mauvais parrainage'); return json(o, inviteErr(), 403); }
+    await alog(env, me.email, 'inscrite', 'parrainage');
     await env.DB.prepare('INSERT OR IGNORE INTO members (uid, email, code, by_uid, at) VALUES (?, ?, NULL, ?, ?)').bind(me.uid, me.email, inv.uid, Date.now()).run();
     m = await memberOf(env, me);
   }
+  if (path === '/member') { try { // une ligne « ouverture » par personne et par jour
+    const t0 = Date.parse(parisDay() + 'T00:00:00+01:00'); await alogSchema(env);
+    const seen = await env.DB.prepare("SELECT 1 FROM auth_log WHERE email = ? AND ev IN ('ouverture','non membre') AND at >= ?").bind(me.email, t0).first();
+    if (!seen) await alog(env, me.email, m ? 'ouverture' : 'non membre');
+  } catch (e) {} }
   return json(o, { ok: true, member: !!m, code: m && m.code || null });
 }
