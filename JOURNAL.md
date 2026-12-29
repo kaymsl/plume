@@ -120,3 +120,7 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 - Brouillon : la fiche ouverte est gardée (localStorage plume-edraft) et rouverte si l’iPhone recharge Plume, effacée à la fermeture.
 - Lieu : un lien Google Maps (ou Apple Maps, Waze) est accepté, l’itinéraire et « Voir sur Maps » l’utilisent, le nom du lieu s’affiche à la place du lien.
 - Tests : ed (16), tut3, qa 147.
+
+## 2.24 (29 décembre 2026)
+- Début de l’agenda dynamique (adjStart) : une heure avant le réveil le plus tôt des jours affichés, ou au premier moment plus matinal ; jamais plus tard que l’heure de début réglée. Vue globale de la semaine alignée.
+- Tests : wk (6 cas), ed, hl2, qa 147.

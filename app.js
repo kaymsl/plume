@@ -382,7 +382,7 @@ function tightMap(k,H){const ks=Array.isArray(k)?k:[k],L=ks.flatMap(x=>occ(x)),t
  if(!wkg){a=START*60;b=END*60}
  else{/* vue globale de la semaine : du réveil le plus tôt au coucher le plus tard, sans couper un moment */
   let w0=1e9,b1=-1;ks.forEach(x=>{const d=pd(x);try{const w=wakeOf(d),be=bedOf(d);if(w!=null)w0=Math.min(w0,w);if(be!=null)b1=Math.max(b1,be>=1440?1440:be)}catch(e){}});
-  if(w0>=1e9)w0=7*60;if(b1<0)b1=23*60;a=Math.max(START*60,Math.floor(Math.min(w0,a0<1e9?a0:w0)/60)*60);b=Math.min(END*60,Math.ceil(Math.max(b1,b0>=0?b0:b1)/60)*60)}
+  if(w0>=1e9)w0=7*60;if(b1<0)b1=23*60;a=Math.max(START*60,Math.min(Math.floor(w0/60)*60-60,a0<1e9?Math.floor(a0/60)*60:1e9));b=Math.min(END*60,Math.ceil(Math.max(b1,b0>=0?b0:b1)/60)*60)}
  const MIN=6*60;while(b-a<MIN&&(a>START*60||b<END*60)){if(a>START*60)a-=60;if(b-a<MIN&&b<END*60)b+=60}
  const hrs=(b-a)/60,T=Math.max(360,innerHeight-(wkg?150:190)),ph=Math.max(wkg?32:26,Math.min(96,Math.floor(T/hrs)));
  const y=m=>(Math.max(a,Math.min(b,m))-a)/60*ph;const inv=py=>a+Math.max(0,Math.min(b-a,py/ph*60));
@@ -398,7 +398,9 @@ function fitEvs(){document.querySelectorAll('#cal .cg .ev:not(.ghost)').forEach(
  if(xs&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){const sp=el.querySelector('span');if(sp)sp.style.display='none'}
  el.title=(el.querySelector('b')||{}).textContent+' · '+((el.querySelector('span')||{}).textContent||'')})}
 function cal(){const y0=scrollY,r=calDraw();try{fitEvs()}catch(e){}if(Math.abs(scrollY-y0)>1)scrollTo(0,y0);requestAnimationFrame(()=>{if(Math.abs(scrollY-y0)>1)scrollTo(0,y0)});return r}
-function calDraw(){if(st.view==='month')return monthCal();if(st.view==='year')return yearCal();if(MOB()&&st.view==='week'&&st.ui.wkList===true)return weekList();const ds=days(),H=hp(),tk=dkey(new Date());YMAP=(MOB()&&st.view==='day'&&st.ui.tight!==false)?tightMap(dkey(ds[0]),H):(MOB()&&st.view==='week')?tightMap(ds.map(dkey),H):null;
+/* l’agenda commence une heure avant le réveil le plus tôt des jours affichés (et avant un moment plus matinal) */
+function adjStart(ds){let s0=+st.ui.start||7;try{ds.forEach(d=>{if(st.ui.sleepCal!==false){const w=wakeOf(d);if(w!=null&&w<1440)s0=Math.min(s0,Math.floor(w/60)-1)}occ(dkey(d)).forEach(e=>{if(e.s!=null)s0=Math.min(s0,Math.floor(e.s/60))})})}catch(e){}START=Math.max(0,Math.min(23,s0))}
+function calDraw(){if(st.view==='month')return monthCal();if(st.view==='year')return yearCal();if(MOB()&&st.view==='week'&&st.ui.wkList===true)return weekList();const ds=days();adjStart(ds);const H=hp(),tk=dkey(new Date());YMAP=(MOB()&&st.view==='day'&&st.ui.tight!==false)?tightMap(dkey(ds[0]),H):(MOB()&&st.view==='week')?tightMap(ds.map(dkey),H):null;
  const g=document.createElement('div');g.className='cg'+(st.view==='day'?' day':MOB()?' wkg':'')+(YMAP?' tight':'')+(dir>0?' in-l':dir<0?' in-r':'');dir=0;
  g.style.gridTemplateColumns=`${Math.round((MOB()&&ds.length>1?32:46)*Math.max(1,+(st.ui&&st.ui.fs)||1))}px repeat(${ds.length},minmax(0,1fr))`;
  let h='<div></div>'+ds.map(d=>{const k=dkey(d),pins=st.posts.filter(p=>p.due===k&&!p.done).length;const inf=dayInfo(k);return `<button class="dh${k===tk?' today':''}${inf.fer?' fer':''}" data-k="${k}" title="${esc([inf.fer,inf.key].filter(Boolean).join(' · '))}"><small>${DN[wd(d)].slice(0,3)}</small><b>${d.getDate()}</b>${inf.fer||inf.key?`<em class="hl ${inf.fer?'f':'k'}">${esc(inf.fer||inf.key)}</em>`:'<em class="hl" style="visibility:hidden">.</em>'}<span class="pin">${'<i></i>'.repeat(Math.min(pins,3))}</span></button>`}).join('');
@@ -2032,7 +2034,7 @@ function shopKey(){const S=shopSt();if(!S.key){const a=crypto.getRandomValues(ne
 function shopTotals(){const L=shopSt().items.filter(x=>x.cart);let all=0,left=0,unk=0;const by={};L.forEach(x=>{const v=(x.p||0)*(x.q||1);if(x.p==null&&!x.got)unk++;all+=v;if(!x.got){left+=v;by[x.s||'Autre']=(by[x.s||'Autre']||0)+v}});return{all,left,unk,by,n:L.filter(x=>!x.got).reduce((a,x)=>a+(x.q||1),0)}}
 let shopQ='',shopNew=null,shopRank=null;
 const shopOrd=(a,b)=>a==='DM'?-1:b==='DM'?1:a.localeCompare(b,'fr');
-const APPVER={n:'2.23',d:'29 déc. 2026, 16h42'};
+const APPVER={n:'2.24',d:'29 déc. 2026, 17h05'};
 const SIMC=new Map();
 const shopPic=x=>x.img?`<img alt="" src="${esc(x.img)}" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'noimg',textContent:'🛍️'}))">`:'<i class="noimg">🛍️</i>';
 function shopRow(x){return `<li class="sitem${x.got?' got':''}${shopNew===x.id?' snew':''}" data-i="${x.id}"><button class="sck" data-a="got" aria-label="${x.got?'Remettre dans le panier':'Marquer acheté'}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><div class="spic" data-a="edit">${shopPic(x)}</div><div class="sinfo" data-a="edit"><b>${esc(x.n)}</b><small>${x.p!=null?sEur(x.p)+' l’unité':'prix à compléter'}</small></div><div class="sctl">${x.got?'':`<div class="sqty"><button data-a="minus" aria-label="${(x.q||1)<=1?'Retirer du panier':'Un de moins'}">−</button><span>${x.q||1}</span><button data-a="plus" aria-label="Un de plus">+</button></div>`}<b class="ssum">${x.p!=null?sEur(x.p*(x.q||1)):'–'}</b></div></li>`}

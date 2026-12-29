@@ -1,5 +1,13 @@
 [
  {
+  "v": "2.24",
+  "d": "29 décembre 2026",
+  "t": "Ton agenda suit ton réveil",
+  "items": [
+   "L’agenda commence une heure avant ton réveil, en vue Jour et Semaine"
+  ]
+ },
+ {
   "v": "2.23",
   "d": "29 décembre 2026",
   "t": "Une fiche plus simple",
