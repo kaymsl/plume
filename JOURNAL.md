@@ -108,3 +108,8 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 - Journal des connexions (admin seulement, Paramètres › Profil) : ouverture de l’app (une fois par personne et par jour), code envoyé, mauvais code, adresse inconnue, refus sans parrainage, inscription, trop d’essais. Table auth_log, gardée 30 jours, route /admin/log réservée à l’admin.
 - Page confidentialité : paragraphe « Connexions ».
 - Tests : t47 (8), t48 (3), t42 (16), qa 147.
+
+## 2.22 (29 décembre 2026)
+- Vue globale de la semaine (téléphone) : plage du réveil le plus tôt au coucher le plus tard de la semaine (wakeOf, bedOf), élargie aux moments qui dépassent ; auparavant 6 h autour de l’heure actuelle quand la semaine était vide.
+- Lueur d’aube (pêche) la première heure après le réveil et lueur du soir (lilas) la dernière heure avant le coucher, dans toutes les vues horaires.
+- Tests : vg, hl2, tut3, qa 147.
