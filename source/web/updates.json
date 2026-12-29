@@ -1,5 +1,16 @@
 [
  {
+  "v": "2.23",
+  "d": "29 décembre 2026",
+  "t": "Une fiche plus simple",
+  "items": [
+   "Groupe, rappel et répétition en menus repliés",
+   "Les minutes à la minute près, et un clavier complet pour taper l’heure",
+   "Colle un lien Google Maps dans Lieu, l’itinéraire suit",
+   "Ta fiche en cours se rouvre si tu passes sur une autre app"
+  ]
+ },
+ {
   "v": "2.22",
   "d": "29 décembre 2026",
   "t": "Vraie vue globale",

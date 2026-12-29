@@ -113,3 +113,10 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 - Vue globale de la semaine (téléphone) : plage du réveil le plus tôt au coucher le plus tard de la semaine (wakeOf, bedOf), élargie aux moments qui dépassent ; auparavant 6 h autour de l’heure actuelle quand la semaine était vide.
 - Lueur d’aube (pêche) la première heure après le réveil et lueur du soir (lilas) la dernière heure avant le coucher, dans toutes les vues horaires.
 - Tests : vg, hl2, tut3, qa 147.
+
+## 2.23 (29 décembre 2026)
+- Fiche d’un moment : Groupe (avec les couleurs d’Éphémère), Rappel et Répéter deviennent des menus repliés avec résumé du choix et coche ✓ ; le guide pointe ces menus.
+- Choix de l’heure : minutes de 00 à 59, champ « Taper » avec clavier complet.
+- Brouillon : la fiche ouverte est gardée (localStorage plume-edraft) et rouverte si l’iPhone recharge Plume, effacée à la fermeture.
+- Lieu : un lien Google Maps (ou Apple Maps, Waze) est accepté, l’itinéraire et « Voir sur Maps » l’utilisent, le nom du lieu s’affiche à la place du lien.
+- Tests : ed (16), tut3, qa 147.
