@@ -1,5 +1,14 @@
 [
  {
+  "v": "2.25",
+  "d": "29 décembre 2026",
+  "t": "Ta journée, ni plus ni moins",
+  "items": [
+   "L’agenda va d’une heure avant ton réveil à une heure après ton coucher",
+   "Minuit s’affiche après 23h"
+  ]
+ },
+ {
   "v": "2.24",
   "d": "29 décembre 2026",
   "t": "Ton agenda suit ton réveil",

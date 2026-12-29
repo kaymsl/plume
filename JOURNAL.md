@@ -124,3 +124,8 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 ## 2.24 (29 décembre 2026)
 - Début de l’agenda dynamique (adjStart) : une heure avant le réveil le plus tôt des jours affichés, ou au premier moment plus matinal ; jamais plus tard que l’heure de début réglée. Vue globale de la semaine alignée.
 - Tests : wk (6 cas), ed, hl2, qa 147.
+
+## 2.25 (29 décembre 2026)
+- Plage horaire : de 1 h avant le réveil le plus tôt à 1 h après le coucher le plus tard des jours affichés (plafond minuit), élargie aux moments qui dépassent ; plus de limite par l’heure de début réglée. Vue globale de la semaine identique.
+- Fiche : l’enregistrement ne coupe plus un moment aux heures affichées (0 h à 24 h).
+- Tests : wk (8 cas), ed, tut3, qa 147.
