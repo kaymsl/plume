@@ -7,7 +7,7 @@
 <title>Plume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<script>window.PLUME_APPV="48d38895";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
+<script>window.PLUME_APPV="6c33f25c";window.PLUME_PUSH={url:"https://plume.marion-massolin.workers.dev"};</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fbf4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141016" media="(prefers-color-scheme: dark)">
@@ -239,9 +239,9 @@ input[type=text],input[type=url],textarea,[contenteditable]{cursor:text}
 .igs-nuit{background:radial-gradient(circle at 20% 15%,#5b3f9a,transparent 60%),radial-gradient(circle at 90% 80%,#b04f8a,transparent 60%),#17121f}.igs-note{background:linear-gradient(#f7f3ec 0 28%,#efe6d6 28% 31%,#f7f3ec 31%)}
 #igT{width:100%;box-sizing:border-box;border:0;border-radius:1rem;background:var(--soft);color:var(--ink);font:inherit;font-size:16px;padding:.75rem .9rem;resize:none;margin-bottom:.3rem}
 /* ===== Verre liquide : fond pastel vivant, cartes translucides avec reflets ===== */
-:root[data-skin=verre] body::before{content:'';position:fixed;inset:-10%;z-index:-1;pointer-events:none;
- background:radial-gradient(60% 42% at 10% 6%,color-mix(in srgb,#ffb9d0 85%,var(--acc)) 0,transparent 72%),radial-gradient(55% 40% at 100% 42%,color-mix(in srgb,#b9ccff 88%,var(--acc)) 0,transparent 72%),radial-gradient(65% 45% at 20% 100%,color-mix(in srgb,#d4c0ff 88%,var(--acc)) 0,transparent 72%),radial-gradient(40% 30% at 70% 80%,#ffe6d6 0,transparent 70%),var(--bg)}
-:root[data-skin=verre][data-mode=dark] body::before{background:radial-gradient(55% 38% at 12% 8%,color-mix(in srgb,#5a2f55 70%,var(--acc)) 0,transparent 70%),radial-gradient(50% 36% at 95% 40%,color-mix(in srgb,#2c3767 75%,var(--acc)) 0,transparent 70%),radial-gradient(60% 40% at 25% 96%,color-mix(in srgb,#3c2c66 75%,var(--acc)) 0,transparent 70%),var(--bg);opacity:.9}
+:root[data-skin=verre] body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(120% 70% at 50% -10%,color-mix(in srgb,var(--acc) 10%,var(--bg)) 0,transparent 70%),linear-gradient(180deg,var(--bg) 0,color-mix(in srgb,#cdbff5 9%,var(--bg)) 100%)}
+:root[data-skin=verre][data-mode=dark] body::before{background:radial-gradient(120% 70% at 50% -10%,color-mix(in srgb,var(--acc) 14%,var(--bg)) 0,transparent 70%),var(--bg)}
 :root[data-skin=verre] body{background:transparent}
 .dawn,.dusk{position:absolute;left:0;right:0;pointer-events:none;z-index:0}
 .dawn{background:linear-gradient(180deg,rgba(255,186,125,.55),rgba(255,210,165,.22) 55%,transparent)}

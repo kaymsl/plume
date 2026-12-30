@@ -129,3 +129,8 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 - Plage horaire : de 1 h avant le réveil le plus tôt à 1 h après le coucher le plus tard des jours affichés (plafond minuit), élargie aux moments qui dépassent ; plus de limite par l’heure de début réglée. Vue globale de la semaine identique.
 - Fiche : l’enregistrement ne coupe plus un moment aux heures affichées (0 h à 24 h).
 - Tests : wk (8 cas), ed, tut3, qa 147.
+
+## 2.26 (30 déc. 2026)
+- Règle des 30 min : réveil à 6h45 → l’agenda démarre à 6h ; coucher à 22h30 → finit à 23h.
+- Suppression des lueurs lever/coucher (trop chargé).
+- Fond Verre liquide plus calme.

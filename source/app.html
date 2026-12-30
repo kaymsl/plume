@@ -229,9 +229,9 @@ input[type=text],input[type=url],textarea,[contenteditable]{cursor:text}
 .igs-nuit{background:radial-gradient(circle at 20% 15%,#5b3f9a,transparent 60%),radial-gradient(circle at 90% 80%,#b04f8a,transparent 60%),#17121f}.igs-note{background:linear-gradient(#f7f3ec 0 28%,#efe6d6 28% 31%,#f7f3ec 31%)}
 #igT{width:100%;box-sizing:border-box;border:0;border-radius:1rem;background:var(--soft);color:var(--ink);font:inherit;font-size:16px;padding:.75rem .9rem;resize:none;margin-bottom:.3rem}
 /* ===== Verre liquide : fond pastel vivant, cartes translucides avec reflets ===== */
-:root[data-skin=verre] body::before{content:'';position:fixed;inset:-10%;z-index:-1;pointer-events:none;
- background:radial-gradient(60% 42% at 10% 6%,color-mix(in srgb,#ffb9d0 85%,var(--acc)) 0,transparent 72%),radial-gradient(55% 40% at 100% 42%,color-mix(in srgb,#b9ccff 88%,var(--acc)) 0,transparent 72%),radial-gradient(65% 45% at 20% 100%,color-mix(in srgb,#d4c0ff 88%,var(--acc)) 0,transparent 72%),radial-gradient(40% 30% at 70% 80%,#ffe6d6 0,transparent 70%),var(--bg)}
-:root[data-skin=verre][data-mode=dark] body::before{background:radial-gradient(55% 38% at 12% 8%,color-mix(in srgb,#5a2f55 70%,var(--acc)) 0,transparent 70%),radial-gradient(50% 36% at 95% 40%,color-mix(in srgb,#2c3767 75%,var(--acc)) 0,transparent 70%),radial-gradient(60% 40% at 25% 96%,color-mix(in srgb,#3c2c66 75%,var(--acc)) 0,transparent 70%),var(--bg);opacity:.9}
+:root[data-skin=verre] body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(120% 70% at 50% -10%,color-mix(in srgb,var(--acc) 10%,var(--bg)) 0,transparent 70%),linear-gradient(180deg,var(--bg) 0,color-mix(in srgb,#cdbff5 9%,var(--bg)) 100%)}
+:root[data-skin=verre][data-mode=dark] body::before{background:radial-gradient(120% 70% at 50% -10%,color-mix(in srgb,var(--acc) 14%,var(--bg)) 0,transparent 70%),var(--bg)}
 :root[data-skin=verre] body{background:transparent}
 .dawn,.dusk{position:absolute;left:0;right:0;pointer-events:none;z-index:0}
 .dawn{background:linear-gradient(180deg,rgba(255,186,125,.55),rgba(255,210,165,.22) 55%,transparent)}
@@ -1452,7 +1452,7 @@ function fitEvs(){document.querySelectorAll('#cal .cg .ev:not(.ghost)').forEach(
 function cal(){const y0=scrollY,r=calDraw();try{fitEvs()}catch(e){}if(Math.abs(scrollY-y0)>1)scrollTo(0,y0);requestAnimationFrame(()=>{if(Math.abs(scrollY-y0)>1)scrollTo(0,y0)});return r}
 /* l’agenda commence une heure avant le réveil le plus tôt des jours affichés (et avant un moment plus matinal) */
 function adjStart(ds){let s0=1e9,e0=-1;const sl=st.ui.sleepCal!==false;
- try{ds.forEach(d=>{if(sl){const w=wakeOf(d),b0=bedOf(d);if(w!=null){s0=Math.min(s0,Math.floor(w/60)-1);let b=b0==null?1380:b0;if(b<=w)b+=1440;e0=Math.max(e0,Math.ceil(b/60)+1)}}
+ try{ds.forEach(d=>{if(sl){const w=wakeOf(d),b0=bedOf(d);if(w!=null){s0=Math.min(s0,Math.floor((w-30)/60));let b=b0==null?1380:b0;if(b<=w)b+=1440;e0=Math.max(e0,Math.ceil((b+30)/60))}}
   occ(dkey(d)).forEach(e=>{if(e.s!=null){s0=Math.min(s0,Math.floor(e.s/60));e0=Math.max(e0,Math.ceil((e.e||e.s+60)/60))}})})}catch(e){}
  if(s0>=1e9)s0=+st.ui.start||7;if(e0<0)e0=+st.ui.end||24;if(!sl){s0=Math.min(s0,+st.ui.start||7);e0=Math.max(e0,+st.ui.end||24)}
  START=Math.max(0,Math.min(23,s0));END=Math.max(START+1,Math.min(24,e0))}
@@ -1466,9 +1466,7 @@ function calDraw(){if(st.view==='month')return monthCal();if(st.view==='year')re
  ds.forEach(d=>{const k=dkey(d),col=g.querySelector(`.col[data-k="${k}"]`),list=occ(k);
   if(st.ui.sleepCal!==false){const k=dkey(d),w=wakeOf(d),b=bedOf(d),o=(st.sl||{})[k]||{};{const z=document.createElement('div'),hh=Ym(Math.max(w,START*60),H);z.className='night'+(o.w!=null?' moved':'')+(hh<14?' edge':'');z.style.top='0';z.style.height=hh+'px';z.innerHTML='<span data-sl="'+dkey(addD(d,-1))+'"><em>Réveil </em>'+fm(w)+(YMAP&&w<YMAP.a?' ↑':'')+'</span><i class="hd" data-sk="'+k+'" data-sw="w"></i>';col.appendChild(z)}
    {const bb=b<w?b+1440:b,yb=Ym(Math.min(bb,END*60),H),hb=Ym(END*60,H)-yb;const z=document.createElement('div');z.className='night bot'+(o.b!=null?' moved':'')+(hb<14?' edge':'');z.style.top=yb+'px';z.style.height=hb+'px';z.innerHTML='<i class="hd" data-sk="'+k+'" data-sw="b"></i><span data-sl="'+k+'"><em>Coucher </em>'+fm(b)+(YMAP&&bb>YMAP.b?' ↓':'')+'</span>';col.appendChild(z)
-   /* lever et coucher colorés : lueur d’aube après le réveil, lueur du soir avant le coucher */
-   const yw=Ym(Math.max(w,START*60),H),y1=Ym(Math.min(Math.max(w,START*60)+60,END*60),H);if(y1>yw){const g=document.createElement('div');g.className='dawn';g.style.top=yw+'px';g.style.height=(y1-yw)+'px';col.appendChild(g)}
-   const y0=Ym(Math.max(Math.min(bb,END*60)-60,START*60),H);if(yb>y0){const g=document.createElement('div');g.className='dusk';g.style.top=y0+'px';g.style.height=(yb-y0)+'px';col.appendChild(g)}}}
+}}
   trips(list).forEach(t=>{const el=document.createElement('div');el.className='trip';el.dataset.id=t.ev.id;el.dataset.k=t.k;el.dataset.od=k;el.style.top=Ym(t.s,H)+1+'px';el.style.height=Math.max(10,Ym(t.e,H)-Ym(t.s,H)-2)+'px';el.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${t.k==='a'?'<path d="M5 12h14M13 6l6 6-6 6"/>':'<path d="M19 12H5M11 6l-6 6 6 6"/>'}</svg><span>${fd(t.e-t.s)}</span>${st.ui.tripTime?`<em>·${t.k==='a'?fm(t.s):fm(t.e)}</em>`:''}`;el.title=(t.k==='a'?'Départ à '+fm(t.s):'Rentrée vers '+fm(t.e))+', '+fd(t.e-t.s)+'. Touche pour régler.';col.appendChild(el)});
   lanes(list).forEach(([e,i,n])=>col.appendChild(evEl(e,i,n)));
   if(k===tk){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m>=START*60&&(!YMAP||(m>=YMAP.a&&m<=YMAP.b))){const nl=document.createElement('div');nl.className='now';nl.style.top=Ym(m,H)+'px';col.appendChild(nl)}}})}
