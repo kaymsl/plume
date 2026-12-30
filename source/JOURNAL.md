@@ -138,3 +138,8 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 ## 2.27 (30 déc. 2026)
 - Plus aucun dégradé : style Classique par défaut (migration unique sk26), écran de chargement uni.
 - Site : animations de fond retirées, fonds pastel unis, carte de connexion blanche.
+
+## 2.28 (30 déc. 2026)
+- Courses : photo par glisser‑déposer (fiche, tuile, ligne) et par collage (Ctrl+V, bouton Coller iPhone).
+- « Prix à inscrire » cliquable, ouvre la fiche sur le prix.
+- Extension 1.2.0 : prix rempli seulement si sûr (JSON‑LD unique en EUR, méta, DM) ; sinon case vide + suggestion à valider.

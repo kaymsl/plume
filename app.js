@@ -2034,10 +2034,10 @@ function shopKey(){const S=shopSt();if(!S.key){const a=crypto.getRandomValues(ne
 function shopTotals(){const L=shopSt().items.filter(x=>x.cart);let all=0,left=0,unk=0;const by={};L.forEach(x=>{const v=(x.p||0)*(x.q||1);if(x.p==null&&!x.got)unk++;all+=v;if(!x.got){left+=v;by[x.s||'Autre']=(by[x.s||'Autre']||0)+v}});return{all,left,unk,by,n:L.filter(x=>!x.got).reduce((a,x)=>a+(x.q||1),0)}}
 let shopQ='',shopNew=null,shopRank=null;
 const shopOrd=(a,b)=>a==='DM'?-1:b==='DM'?1:a.localeCompare(b,'fr');
-const APPVER={n:'2.27',d:'30 déc. 2026, 16h58'};
+const APPVER={n:'2.28',d:'30 déc. 2026, 17h22'};
 const SIMC=new Map();
 const shopPic=x=>x.img?`<img alt="" src="${esc(x.img)}" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'noimg',textContent:'🛍️'}))">`:'<i class="noimg">🛍️</i>';
-function shopRow(x){return `<li class="sitem${x.got?' got':''}${shopNew===x.id?' snew':''}" data-i="${x.id}"><button class="sck" data-a="got" aria-label="${x.got?'Remettre dans le panier':'Marquer acheté'}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><div class="spic" data-a="edit">${shopPic(x)}</div><div class="sinfo" data-a="edit"><b>${esc(x.n)}</b><small>${x.p!=null?sEur(x.p)+' l’unité':'prix à compléter'}</small></div><div class="sctl">${x.got?'':`<div class="sqty"><button data-a="minus" aria-label="${(x.q||1)<=1?'Retirer du panier':'Un de moins'}">−</button><span>${x.q||1}</span><button data-a="plus" aria-label="Un de plus">+</button></div>`}<b class="ssum">${x.p!=null?sEur(x.p*(x.q||1)):'–'}</b></div></li>`}
+function shopRow(x){return `<li class="sitem${x.got?' got':''}${shopNew===x.id?' snew':''}" data-i="${x.id}"><button class="sck" data-a="got" aria-label="${x.got?'Remettre dans le panier':'Marquer acheté'}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><div class="spic" data-a="edit">${shopPic(x)}</div><div class="sinfo" data-a="edit"><b>${esc(x.n)}</b><small>${x.p!=null?sEur(x.p)+' l’unité':'<span class="sneed" data-a="price">Prix à inscrire</span>'}</small></div><div class="sctl">${x.got?'':`<div class="sqty"><button data-a="minus" aria-label="${(x.q||1)<=1?'Retirer du panier':'Un de moins'}">−</button><span>${x.q||1}</span><button data-a="plus" aria-label="Un de plus">+</button></div>`}<b class="ssum">${x.p!=null?sEur(x.p*(x.q||1)):'–'}</b></div></li>`}
 let shopAnc=null;
 function shopUI(){const C=$('shopC');if(!C)return;const S=shopSt(),on=shopOn();C.hidden=!on;if(!on)return;if((S.seeded||0)<SHOP_BASE.length){shopSeed(S);save()}
  const ancSel=shopAnc;shopAnc=null;const ancEl=ancSel&&C.querySelector(ancSel),ancY=ancEl?ancEl.getBoundingClientRect().top:0;
@@ -2102,15 +2102,30 @@ function shopLiveDraw(){const L=$('shopLive');if(!L)return;const S=shopSt(),all=
  ${stores.length>1?`<div class="lvst">${['',...stores].map(s=>`<button data-lf="${esc(s)}" class="${shopLiveF===s?'on':''}">${s?esc(s):'Tout'}</button>`).join('')}</div>`:''}
  <div class="lvbody"><ul class="lvl">${todo.map(row).join('')}</ul>${!todo.length?`<div class="lvdone"><b>${k===n?'Tout est dans le sac 🎉':'Rien ici'}</b><small>${k===n?'Total payé '+sEur(paid):''}</small>${k===n?'<button class="btn pri" id="lvFin">Courses terminées</button>':''}</div>`:''}${done.length?`<p class="lvdh">Dans le sac · ${done.length}</p><ul class="lvl">${done.map(row).join('')}</ul>`:''}</div>
  <p class="lvtip">Touche pour cocher. L’écran reste allumé.</p>`}
-function shopEdit(x,pre,fromCart){const isNew=!x;x=x||{id:uid(),n:pre||'',p:null,s:shopF||'DM',img:'',u:'',q:1,cart:true,got:false,at:Date.now()};
+/* photo glissée ou collée : fichier, image copiée, ou lien d'image d'un autre site */
+async function imgFrom(dt){if(!dt)return null;try{
+ const fs=[...(dt.files||[])].filter(f=>/^image\//.test(f.type));if(fs[0])return await shrink(fs[0],240);
+ for(const it of [...(dt.items||[])]){if(it.kind==='file'&&/^image\//.test(it.type)){const f=it.getAsFile();if(f)return await shrink(f,240)}}
+ const h=dt.getData&&dt.getData('text/html');if(h){const m=h.match(/<img[^>]+src=["']([^"']+)["']/i);if(m&&/^https:\/\//.test(m[1]))return m[1].replace(/&amp;/g,'&')}
+ const u=((dt.getData&&(dt.getData('text/uri-list')||dt.getData('text/plain')))||'').split(/\s+/).find(x=>/^https:\/\/\S+$/.test(x));if(u)return u}catch(e){}return null}
+async function imgClip(){try{if(!navigator.clipboard||!navigator.clipboard.read)return null;const L=await navigator.clipboard.read();
+ for(const it of L){const t=it.types.find(y=>/^image\//.test(y));if(t){const b=await it.getType(t);return await shrink(new File([b],'p',{type:t}),240)}
+  if(it.types.includes('text/plain')){const u=(await (await it.getType('text/plain')).text()).trim();if(/^https:\/\/\S+$/.test(u))return u}}}catch(e){}return null}
+function shopEdit(x,pre,fromCart,preImg,focP){const isNew=!x;x=x||{id:uid(),n:pre||'',p:null,s:shopF||'DM',img:'',u:'',q:1,cart:true,got:false,at:Date.now()};if(preImg)x={...x,img:preImg};
  const opts=[...new Set(['DM','Lidl','Leclerc','Woolworth','Penny',...shopSt().items.map(i=>i.s).filter(Boolean)])];
- sheet(`<h3>${isNew?'Nouvel article':'Modifier'}</h3><div class="sedp"><button type="button" class="sedi" id="sPic" aria-label="Changer la photo">${x.img?`<img alt="" src="${esc(x.img)}" referrerpolicy="no-referrer">`:'<i class="noimg">📷</i>'}</button><div class="f" style="flex:1;margin:0"><label for="sN">Produit</label><textarea id="sN" rows="2" maxlength="120" placeholder="Ex. Balea shampoing">${esc(x.n)}</textarea></div></div>
- <div class="two"><div class="f"><label for="sP">Prix (€)</label><input type="text" id="sP" inputmode="decimal" value="${x.p!=null?String(x.p).replace('.',','):''}" placeholder="2,45"></div><div class="f"><label>Magasin</label><input type="text" id="sS" maxlength="40" value="${esc(x.s||'')}" autocomplete="off"></div></div>
+ sheet(`<div id="sEdW"><h3>${isNew?'Nouvel article':'Modifier'}</h3><div class="sedp"><button type="button" class="sedi" id="sPic" aria-label="Changer la photo">${x.img?`<img alt="" src="${esc(x.img)}" referrerpolicy="no-referrer">`:'<i class="noimg">📷</i>'}</button><div class="f" style="flex:1;margin:0"><label for="sN">Produit</label><textarea id="sN" rows="2" maxlength="120" placeholder="Ex. Balea shampoing">${esc(x.n)}</textarea></div></div><p class="sedh">Glisse ou colle une photo ici. <button type="button" class="lnkb" id="sPaste">Coller</button></p>
+ <div class="two"><div class="f"><label for="sP">Prix (€)</label><input type="text" id="sP" inputmode="decimal" value="${x.p!=null?String(x.p).replace('.',','):''}" placeholder="À inscrire"${x.p==null&&!isNew?' class="need"':''}></div><div class="f"><label>Magasin</label><input type="text" id="sS" maxlength="40" value="${esc(x.s||'')}" autocomplete="off"></div></div>
  <div class="schips" id="sSc">${opts.map(o=>`<button type="button" data-s="${esc(o)}" class="${(x.s||'')===o?'on':''}">${esc(o)}</button>`).join('')}</div>
  <div class="f"><label for="sU">Lien du produit <span class="hint">facultatif</span></label><input type="url" id="sU" value="${esc(x.u||'')}" placeholder="https://"></div>
- <div class="acts">${isNew?'':fromCart&&x.cart?'<button class="btn l" id="sOut">Retirer du panier</button>':'<button class="btn danger l" id="sDel">Supprimer de mes produits</button>'}${x.u?'<a class="btn" href="'+esc(x.u)+'" target="_blank" rel="noopener">Voir ↗</a>':''}<button class="btn pri" id="sOk">${isNew?'Ajouter au panier':'Enregistrer'}</button></div>`,sh=>{
+ <div class="acts">${isNew?'':fromCart&&x.cart?'<button class="btn l" id="sOut">Retirer du panier</button>':'<button class="btn danger l" id="sDel">Supprimer de mes produits</button>'}${x.u?'<a class="btn" href="'+esc(x.u)+'" target="_blank" rel="noopener">Voir ↗</a>':''}<button class="btn pri" id="sOk">${isNew?'Ajouter au panier':'Enregistrer'}</button></div></div>`,sh=>{
   let img=x.img;const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.onchange=async()=>{const f=fi.files[0];if(!f)return;try{img=await shrink(f,240);sh.querySelector('#sPic').innerHTML=`<img alt="" src="${img}">`}catch(e){toast('Image illisible')}};
   sh.querySelector('#sPic').onclick=()=>fi.click();
+  const setI=v=>{if(!v){toast('Pas de photo à coller');return}img=v;sh.querySelector('#sPic').innerHTML=`<img alt="" src="${esc(v)}" referrerpolicy="no-referrer">`;toast('Photo ajoutée')};
+  sh.querySelector('#sPaste').onclick=async()=>setI(await imgClip());
+  const W=sh.querySelector('#sEdW');W.addEventListener('paste',async e=>{const dt=e.clipboardData;if(!dt)return;const hasImg=[...(dt.items||[])].some(i=>i.kind==='file'&&/^image\//.test(i.type));const t=(dt.getData('text/plain')||'').trim();
+   if(!hasImg&&!(e.target.id!=='sU'&&/^https:\/\/\S+\.(jpe?g|png|webp|gif|avif)(\?\S*)?$/i.test(t)))return;e.preventDefault();setI(await imgFrom(dt))});
+  W.addEventListener('dragover',e=>{e.preventDefault();W.classList.add('sdrop')});W.addEventListener('dragleave',e=>{if(!W.contains(e.relatedTarget))W.classList.remove('sdrop')});
+  W.addEventListener('drop',async e=>{e.preventDefault();W.classList.remove('sdrop');setI(await imgFrom(e.dataTransfer))});
   sh.querySelector('#sSc').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;sh.querySelector('#sS').value=b.dataset.s;sh.querySelectorAll('#sSc button').forEach(y=>y.classList.toggle('on',y===b))};
   sh.querySelector('#sS').oninput=e=>sh.querySelectorAll('#sSc button').forEach(y=>y.classList.toggle('on',y.dataset.s===e.target.value.trim()));
   sh.querySelector('#sN').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sh.querySelector('#sP').focus()}};
@@ -2118,7 +2133,7 @@ function shopEdit(x,pre,fromCart){const isNew=!x;x=x||{id:uid(),n:pre||'',p:null
    snap();Object.assign(x,{n,p:pv===''||isNaN(+pv)?null:Math.round(+pv*100)/100,s:sh.querySelector('#sS').value.trim()||'Autre',u:/^https?:\/\//.test(sh.querySelector('#sU').value.trim())?sh.querySelector('#sU').value.trim():'',img});if(isNew){shopSt().items.unshift(x);shopNew=x.id;shopQ=''}save();close();shopUI();if(isNew){chime('bulle');toast('Ajouté au panier')}};
   const so=sh.querySelector('#sOut');if(so)so.onclick=()=>{snap();x.cart=false;x.got=false;x.q=1;save();close();shopUI();toast(x.n.split(',')[0]+' retiré du panier, il reste dans Mes produits','',true)};
   if(!isNew&&sh.querySelector('#sDel'))sh.querySelector('#sDel').onclick=()=>{snap();const S=shopSt();if(x.u){S.gone=S.gone||[];if(!S.gone.includes(x.u))S.gone.push(x.u)}S.items=S.items.filter(i=>i!==x);save();close();shopUI();toast('Supprimé de Mes produits','',true)};
-  if(isNew)setTimeout(()=>sh.querySelector('#sN').focus(),60)})}
+  if(focP)setTimeout(()=>sh.querySelector('#sP').focus(),80);else if(isNew)setTimeout(()=>sh.querySelector('#sN').focus(),60)})}
 let shopOs=/Mac|iPhone|iPad/.test((navigator.platform||'')+' '+navigator.userAgent)?'mac':'pc';
 function shopExt(){const k=shopKey();
  sheet(`<h3>Ajouter depuis Chrome</h3><p class="hint">Un clic sur n’importe quel site, et le produit arrive dans Mes produits.</p>
@@ -2148,6 +2163,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)shopPull()
   const f=t.closest('[data-f]');if(f){shopF=f.dataset.f;shopUI();return}
   const tile=t.closest('.stile');if(tile){if(lpDone){lpDone=false;return}const x=S.items.find(i=>i.id===tile.dataset.i);if(x){snap();const was=x.cart&&!x.got;if(was){x.cart=false;x.got=false;x.q=1}else{x.cart=true;x.got=false;x.q=1;x.used=(x.used||0)+1;shopNew=x.id;chime('bulle')}save();buzz();shopAnc='.stile[data-i="'+x.id+'"]';shopUI();toast(was?x.n.split(',')[0]+' enlevé du panier':x.n.split(',')[0]+' au panier','',true)}return}
   const li=t.closest('.sitem'),a=t.closest('[data-a]');if(!li||!a)return;const x=S.items.find(i=>i.id===li.dataset.i);if(!x)return;
+  if(a.dataset.a==='price')return shopEdit(x,'',true,null,true);
   if(a.dataset.a==='edit')return shopEdit(x,'',true);
   snap();shopAnc=a.dataset.a==='got'||(a.dataset.a==='minus'&&(x.q||1)<=1)?'.stot':'.sitem[data-i="'+x.id+'"]';
   if(a.dataset.a==='plus'){x.q=Math.min(99,(x.q||1)+1);buzz()}
@@ -2160,7 +2176,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)shopPull()
  let lp=null,lpDone=false,lx=0,ly=0;C.addEventListener('pointerdown',e=>{const tile=e.target.closest('.stile');if(!tile)return;lx=e.clientX;ly=e.clientY;clearTimeout(lp);lp=setTimeout(()=>{lpDone=true;buzz();const x=shopSt().items.find(i=>i.id===tile.dataset.i);if(x)shopEdit(x)},520)});
  C.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lx,e.clientY-ly)>8){clearTimeout(lp);lp=null}});
  ['pointerup','pointercancel'].forEach(k=>C.addEventListener(k,()=>{clearTimeout(lp);lp=null}));
- C.addEventListener('contextmenu',e=>{if(e.target.closest('.stile'))e.preventDefault()})})();
+ C.addEventListener('contextmenu',e=>{if(e.target.closest('.stile'))e.preventDefault()});
+ let dropT=null;const dk=e=>e.target.closest&&e.target.closest('.stile,.sitem'),mark=el=>{if(dropT===el)return;if(dropT)dropT.classList.remove('sdrop');dropT=el;if(el)el.classList.add('sdrop')};
+ C.addEventListener('dragover',e=>{const d=e.dataTransfer;if(!d||![...d.types].some(t=>t==='Files'||t==='text/uri-list'||t==='text/html'))return;e.preventDefault();mark(dk(e));C.classList.add('sdz')});
+ C.addEventListener('dragleave',e=>{if(!C.contains(e.relatedTarget)){mark(null);C.classList.remove('sdz')}});
+ C.addEventListener('drop',async e=>{const d=e.dataTransfer;if(!d)return;e.preventDefault();const el=dk(e);mark(null);C.classList.remove('sdz');const v=await imgFrom(d);if(!v){toast('Je n’ai pas pu lire cette photo');return}
+  const x=el&&shopSt().items.find(i=>i.id===el.dataset.i);if(x){snap();x.img=v;save();shopUI();toast('Photo mise sur '+x.n.split(',')[0])}else shopEdit(null,'',false,v)})})();
 const pushSt=()=>{try{return JSON.parse(localStorage.getItem('plume-push')||'{}')}catch(e){return{}}};
 const pushSet=o=>{try{localStorage.setItem('plume-push',JSON.stringify({...pushSt(),...o}))}catch(e){}};
 const pushOn=()=>!!(PUSH&&pushSt().on&&notifOK());
