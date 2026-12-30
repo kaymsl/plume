@@ -134,3 +134,7 @@ Copier/coller d'un moment (appui long ou clic droit, puis toucher les créneaux,
 - Règle des 30 min : réveil à 6h45 → l’agenda démarre à 6h ; coucher à 22h30 → finit à 23h.
 - Suppression des lueurs lever/coucher (trop chargé).
 - Fond Verre liquide plus calme.
+
+## 2.27 (30 déc. 2026)
+- Plus aucun dégradé : style Classique par défaut (migration unique sk26), écran de chargement uni.
+- Site : animations de fond retirées, fonds pastel unis, carte de connexion blanche.
