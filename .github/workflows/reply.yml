@@ -1,0 +1,27 @@
+name: Mise en ligne FoxFlow Reply
+on:
+  push:
+    branches: [main]
+    paths: ['source/reply/**', '.github/workflows/reply.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency: { group: reply, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/firebase.hosting
+          workload_identity_provider: projects/785413284179/locations/global/workloadIdentityPools/github/providers/github-plume
+          service_account: github-deploy@plume-13a4f.iam.gserviceaccount.com
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node source/reply/deploy.mjs
+        env:
+          GTOKEN: ${{ steps.auth.outputs.access_token }}
