@@ -342,7 +342,7 @@ async function saveDoc(mine){let b=blob;const d=doc;if(mine){$('fnp').textConten
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=d.t.replace(/[’']/g,' ').replace(/[^\p{L}\d %._-]/gu,'')+(mine?' annoté':'')+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2e4);$('add').close()}
 function outs(k){if(!pdf)return;const o=(a,t,x)=>`<button class="btn" data-go2="${a}"><span>${t}<small>${x}</small></span></button>`;N={items:[],edit:1};$('ah').textContent=k==='print'?'Imprimer':'Télécharger';$('ab').innerHTML=`<div class="lst">${k==='print'?o('light','Fond blanc','Moins d’encre, plus lisible sur papier')+o('dark','Fond noir d’origine','Consomme beaucoup d’encre'):o('orig','PDF d’origine','Sans tes annotations')+o('mine','PDF annoté','Avec ton surlignage et tes notes')}</div><p class="note" id="fnp" role="status"></p>`;$('af').hidden=true;$('add').showModal()}
 // Un PDF connu sans vidéo rejoint la vidéo ajoutée qui porte le même nom
-const pair=()=>{for(const p of P)if(p.k&&!p.v.length&&!p.k.startsWith('module')){const a=A.find(a=>norm(a.t).includes(p.k));if(a)p.v=[a.id]}saveP()};
+const pair=()=>{for(const p of P)if(p.k==='protocole 90'&&!p.v.length){const a=A.find(a=>norm(a.t).includes(p.k));if(a)p.v=[a.id]}saveP()};
 // Ajout et réglages d'un PDF
 async function addDocs(fs){let ok=0,bad=0;const fresh=[];toast(fs.length>1?`Ajout de ${fs.length} PDF…`:'Ajout du PDF…');
  for(const f of fs){try{const d=await openPdf(f),g=await d.getPage(1),v=g.getViewport({scale:360/g.getViewport({scale:1}).width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await g.render({canvasContext:c.getContext('2d'),viewport:v}).promise;const im=c.toDataURL('image/jpeg',.8),n=d.numPages;d.destroy();
