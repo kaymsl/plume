@@ -27,4 +27,6 @@ c=Counter(v[1] for v in out);print(len(out),c);print('ecarts',{k:(c[k],d) for k,
 print('flags',Counter(x for v in out for x in v[5]),'doublons',[k for k,q in Counter(v[0] for v in out).items() if q>1])
 print(Counter(p for v in out for p in v[4]).most_common())
 data='[\n'+',\n'.join(json.dumps(v,ensure_ascii=False) for v in out)+'\n]'
-open('site/index.html','w',encoding='utf-8').write(open('template2.html',encoding='utf-8').read().replace('/*DATA*/[]',data.replace('</','<\\/')))
+DU=[int(x) for x in open('durees.txt').read().replace('\n',',').strip(',').split(',')];assert len(DU)==len(out);assert out[DU.index(0)][0]=='NcTH6z3Yj2c'
+TPL=open('template2.html',encoding='utf-8').read().replace('/*DUREES*/','['+','.join(map(str,DU))+']')
+open('site/index.html','w',encoding='utf-8').write(TPL.replace('/*DATA*/[]',data.replace('</','<\\/')))
