@@ -234,12 +234,20 @@ textarea.in{height:auto;min-height:70px;padding:9px 11px;resize:vertical;line-he
 .onl.on::before{background:#5ee08a;box-shadow:0 0 8px #5ee08a99}
 .onl:hover{background:var(--acc-d)}
 .pi.sold .onl{display:none}
+.est{display:grid;gap:8px;padding:11px 12px;border:1px solid #7C9CFF55;border-radius:12px;background:#7C9CFF12}
+.est .et{font-size:12px;font-weight:600;color:var(--acc)}.est .et span{font-weight:400;color:var(--mut);font-size:11px;margin-left:6px}
+.est .er{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+.est .ec{display:grid;gap:1px}.est .ec span{font-size:11px;color:var(--mut)}.est .ec b{font-size:17px;font-weight:600}.est .ec small{font-size:11.5px;color:var(--ok)}
+.est .btn{min-height:36px}
+.est .ew{font-size:12px;color:var(--mut)}.est .ew.low{color:var(--red)}
+.pp b.low{color:var(--red)}
 </style>
 <aside id="postView">
   <div class="ah"><h2>Post-its<span id="pCount"></span></h2><button class="btn sq ghost" id="addPBtn" type="button" aria-label="Ajouter un article" title="Ajouter un article">+</button></div>
   <div class="pfbar" id="pfbar"></div>
   <div class="addp" id="addP">
     <input class="in" id="pName" placeholder="Nom de l’article" maxlength="80" autocomplete="off">
+    <input class="in mono" id="pBuy" placeholder="Prix d’achat (je calcule min et idéal)" inputmode="decimal" autocomplete="off">
     <div class="two"><input class="in mono" id="pMin" placeholder="Prix min" inputmode="decimal" autocomplete="off"><input class="in mono" id="pIdeal" placeholder="Prix idéal" inputmode="decimal" autocomplete="off"></div>
     <button class="btn acc" id="pAdd" type="button">Ajouter l’article</button>
   </div>
@@ -339,6 +347,11 @@ textarea.in{height:auto;min-height:70px;padding:9px 11px;resize:vertical;line-he
       <h3>Bibliothèques</h3>
       <div id="libRows" style="display:grid;gap:6px"></div>
       <div class="wrapb"><button class="btn" id="libAdd" type="button">+ Bibliothèque</button></div>
+    </div>
+    <div class="sec">
+      <h3>Bénéfice minimum</h3>
+      <p>Le bénéfice net minimum (après URSSAF) que l’app vise pour calculer le prix min. Le prix idéal vise plus haut, au moins le double du prix d’achat.</p>
+      <label class="urate" style="font-size:13px"><span>Minimum net par article €</span><input class="in mono" id="minNetI" inputmode="decimal" style="width:90px;height:40px;text-align:right"></label>
     </div>
     <div class="sec">
       <h3>Historique</h3>
@@ -442,7 +455,7 @@ function normalize(d){
   const libraries=(Array.isArray(d.libraries)?d.libraries:[]).filter(x=>x&&x.id&&String(x.name||'').trim()).map(x=>({id:String(x.id),name:String(x.name).trim(),color:hex(x.color)}));
   const ids=new Set(libraries.map(x=>x.id));
   const customMessages=(Array.isArray(d.customMessages)?d.customMessages:[]).filter(x=>x&&x.id&&x.title&&x.content&&ids.has(String(x.library))).map(x=>({id:String(x.id),title:String(x.title),content:String(x.content),library:String(x.library),uses:Number(x.uses)||0,last:Number(x.last)||0}));
-  const items=(Array.isArray(d.items)?d.items:[]).filter(x=>x&&x.id&&String(x.name||'').trim()).map(x=>({id:String(x.id),name:String(x.name).trim(),min:String(x.min||''),ideal:String(x.ideal||''),note:String(x.note||''),sold:!!x.sold,soldPrice:String(x.soldPrice||''),prevId:String(x.prevId||''),img:String(x.img||''),profile:String(x.profile||''),online:!!x.online}));
+  const items=(Array.isArray(d.items)?d.items:[]).filter(x=>x&&x.id&&String(x.name||'').trim()).map(x=>({id:String(x.id),name:String(x.name).trim(),min:String(x.min||''),ideal:String(x.ideal||''),note:String(x.note||''),sold:!!x.sold,soldPrice:String(x.soldPrice||''),prevId:String(x.prevId||''),img:String(x.img||''),profile:String(x.profile||''),online:!!x.online,buy:String(x.buy||'')}));
   /* un 🟢 au début du nom veut dire en ligne : on le transforme en bouton vert */
   items.forEach(x=>{if(/^🟢\s*/u.test(x.name)){x.online=true;x.name=x.name.replace(/^🟢\s*/u,'').trim()||x.name}});
   const profiles=(Array.isArray(d.profiles)?d.profiles:[]).filter(x=>x&&x.id&&String(x.name||'').trim()).map(x=>({id:String(x.id),name:String(x.name).trim().slice(0,40),img:String(x.img||'')}));
@@ -648,7 +661,18 @@ function delMsg(id){const i0=S.customMessages.findIndex(x=>x.id===id);if(i0<0)re
 
 /* ========== post-its ========== */
 let openP=null,showSold=ls.get('ffReplySold')==='1';
-function priceLine(x){const w=document.createElement('div');w.className='pp';const add=(lab,val,cls)=>{if(!val)return;const s=document.createElement('span');s.append(lab+' ');const b=document.createElement('b');b.textContent=val;if(cls)b.className=cls;s.append(b);w.append(s)};add('min',x.min);add('idéal',x.ideal);if(x.sold)add('vendu',x.soldPrice||'?','sp');if(x.note){const n=document.createElement('span');n.className='nt';n.textContent=x.note;w.append(n)}if(!w.childNodes.length){const n=document.createElement('span');n.textContent='prix à définir';w.append(n)}return w}
+/* ========== estimation des prix depuis le prix d'achat ========== */
+const urs=()=>{const r=Number(S.settings.urssafRate);return(isFinite(r)?r:12.3)/100};
+const minNet=()=>{const v=Number(S.settings.minNet);return isFinite(v)&&v>0?v:60};
+const nbr=v=>{const m=String(v||'').replace(/\s/g,'').replace(',','.').match(/\d+(?:\.\d+)?/);return m?parseFloat(m[0]):NaN};
+const netOf=(P,A)=>P*(1-urs())-A;
+const up5=v=>Math.ceil(v/5)*5;
+function estimate(A){if(!(A>0))return null;const r=urs(),mn=minNet();
+  const min=up5((A+mn)/(1-r));
+  const ideal=Math.max(up5(2*A),up5((A+mn*1.6)/(1-r)),min+10);
+  return{min,ideal,nMin:netOf(min,A),nIdeal:netOf(ideal,A)}}
+const eu=n=>Math.round(n).toLocaleString('fr-FR')+' €';
+function priceLine(x){const w=document.createElement('div');w.className='pp';const add=(lab,val,cls)=>{if(!val)return;const s=document.createElement('span');s.append(lab+' ');const b=document.createElement('b');b.textContent=val;if(cls)b.className=cls;s.append(b);w.append(s)};const A=nbr(x.buy);add('achat',x.buy);const withNet=v=>{const P=nbr(v);return isFinite(A)&&isFinite(P)&&v?v+' → '+eu(netOf(P,A)):v};add('min',withNet(x.min),isFinite(A)&&nbr(x.min)&&netOf(nbr(x.min),A)<minNet()?'low':'');add('idéal',withNet(x.ideal));if(x.sold)add('vendu',x.soldPrice||'?','sp');if(x.note){const n=document.createElement('span');n.className='nt';n.textContent=x.note;w.append(n)}if(!w.childNodes.length){const n=document.createElement('span');n.textContent='prix à définir';w.append(n)}return w}
 function renderPosts(){
   renderPfBar();
   const inF=x=>!pfFilter||x.profile===pfFilter;
@@ -676,14 +700,25 @@ function fillList(el,arr){
     const fld=(lab,key,ph,cls,ta)=>{const l=document.createElement('div');l.className='lbl';l.textContent=lab;const i=document.createElement(ta?'textarea':'input');i.className='in'+(cls?' '+cls:'');i.value=x[key];i.placeholder=ph;if(ta)i.rows=2;i.autocomplete='off';i.addEventListener('input',()=>{if(key==='name'&&!i.value.trim())return;x[key]=key==='name'?i.value.trim():i.value.trim();save('Post-it modifié',{typing:true});nm.textContent=x.name;info.replaceChild(priceLine(x),info.lastChild);st.textContent='Enregistré ✓';$('pCount').textContent=S.items.filter(y=>!y.sold).length||''});return[l,i]};
     const st=document.createElement('span');st.className='saved';st.textContent='Enregistrement auto';
     const two=document.createElement('div');two.className='two';
-    const [,mi]=fld('','min','Prix min','mono'),[,id]=fld('','ideal','Prix idéal','mono');two.append(mi,id);
+    const [,mi]=fld('','min','Prix min','mono'),[,id]=fld('','ideal','Prix idéal','mono');two.append(mi,id);mi.inputMode=id.inputMode='decimal';
+    const [bl,bi]=fld('Prix d’achat','buy','Ex. 110','mono');bi.inputMode='decimal';
+    const sg=document.createElement('div');sg.className='est';
+    const drawEst=()=>{sg.textContent='';const A=nbr(x.buy),E=estimate(A);if(!E){sg.hidden=true;return}sg.hidden=false;
+      const t=document.createElement('div');t.className='et';t.innerHTML='Conseil <span class="mono"></span>';t.querySelector('span').textContent='net après URSSAF '+String(Math.round(urs()*1000)/10).replace('.',',')+' %';
+      const row=document.createElement('div');row.className='er';
+      [['Min',E.min,E.nMin],['Idéal',E.ideal,E.nIdeal]].forEach(([l,P,N])=>{const c=document.createElement('div');c.className='ec';c.innerHTML='<span></span><b class="mono"></b><small class="mono"></small>';c.children[0].textContent=l;c.children[1].textContent=P+' €';c.children[2].textContent='+'+eu(N);row.append(c)});
+      const ap=document.createElement('button');ap.type='button';ap.className='btn acc';ap.textContent='Appliquer';ap.onclick=()=>{x.min=String(E.min);x.ideal=String(E.ideal);mi.value=x.min;id.value=x.ideal;save('Prix estimés');info.replaceChild(priceLine(x),info.lastChild);st.textContent='Enregistré ✓';toast('Prix appliqués, ajuste si besoin')};
+      row.append(ap);sg.append(t,row);
+      const cur=nbr(x.min);if(isFinite(cur)&&x.min){const n=netOf(cur,A);const w=document.createElement('div');w.className='ew'+(n<minNet()?' low':'');w.textContent='Ton min actuel '+x.min+' € donne '+eu(n)+' de bénéfice net'+(n<minNet()?', sous ton minimum de '+eu(minNet()):'');sg.append(w)}};
+    bi.addEventListener('input',()=>{const E=estimate(nbr(x.buy));if(E&&!x.min&&!x.ideal){x.min=String(E.min);x.ideal=String(E.ideal);mi.value=x.min;id.value=x.ideal;save('Prix estimés',{typing:true});info.replaceChild(priceLine(x),info.lastChild)}drawEst()});
+    [mi,id].forEach(i=>i.addEventListener('input',drawEst));drawEst();
     e.append(...fld('Nom','name','Nom de l’article'));
     const pz=document.createElement('div');pz.className='pz'+(x.img?' has':'');pz.innerHTML='<img alt=""><span class="pzt"></span><div class="pza"></div>';const pzi=pz.querySelector('img');paintOne(pzi,x);pz.querySelector('.pzt').textContent=x.img?'':'Glisse une photo ici ou touche pour en choisir une';
     const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.hidden=true;fi.onchange=()=>{if(fi.files[0])setImg(x.id,fi.files[0]);fi.value=''};pz.append(fi);
     pz.onclick=ev=>{if(ev.target.closest('.pza button'))return;if(x.img)showImg(x.id);else fi.click()};
     if(x.img){const a=pz.querySelector('.pza');const rb=document.createElement('button');rb.type='button';rb.className='btn';rb.textContent='Changer';rb.onclick=()=>fi.click();const xb=document.createElement('button');xb.type='button';xb.className='btn sq danger';xb.innerHTML='<span aria-hidden="true">✕</span>';xb.title='Retirer la photo';xb.setAttribute('aria-label','Retirer la photo');xb.onclick=()=>confirmBox('Retirer la photo ?','La photo de « '+x.name+' » sera retirée sur tous tes appareils.','Retirer',()=>clearImg(x.id));a.append(rb,xb)}
     e.append(pz);
-    if(S.profiles.length){const pl2=document.createElement('div');pl2.className='lbl';pl2.textContent='Profil';const ps=document.createElement('div');ps.className='pfsel';[{id:'',name:'Aucun'},...S.profiles].forEach(pf=>{const b=document.createElement('button');b.type='button';b.className='chip'+((x.profile||'')===pf.id?' on':'');if(pf.id)b.append(avSpan(pf.id));else b.style.paddingLeft='12px';b.append(pf.name);b.onclick=()=>setProfile(x.id,pf.id);ps.append(b)});e.append(pl2,ps)}const pl=document.createElement('div');pl.className='lbl';pl.textContent='Prix min et idéal';e.append(pl,two,...fld('Annotation','note','État, compte, livraison…','',true));
+    if(S.profiles.length){const pl2=document.createElement('div');pl2.className='lbl';pl2.textContent='Profil';const ps=document.createElement('div');ps.className='pfsel';[{id:'',name:'Aucun'},...S.profiles].forEach(pf=>{const b=document.createElement('button');b.type='button';b.className='chip'+((x.profile||'')===pf.id?' on':'');if(pf.id)b.append(avSpan(pf.id));else b.style.paddingLeft='12px';b.append(pf.name);b.onclick=()=>setProfile(x.id,pf.id);ps.append(b)});e.append(pl2,ps)}const pl=document.createElement('div');pl.className='lbl';pl.textContent='Prix min et idéal';e.append(bl,bi,sg,pl,two,...fld('Annotation','note','État, compte, livraison…','',true));
     if(x.sold)e.append(...fld('Prix vendu','soldPrice','Prix de vente','mono'));
     const row=document.createElement('div');row.className='row';
     const b=(t,fn,cls,ic)=>{const k=document.createElement('button');k.type='button';k.className='btn'+(cls?' '+cls:'');if(ic){k.innerHTML=ic;k.title=t;k.setAttribute('aria-label',t)}else k.textContent=t;k.onclick=fn;row.append(k)};
@@ -762,6 +797,7 @@ function renderPfRows(){
     r.append(a,fi,n,d);w.append(r)});
   if(!S.profiles.length){const e=document.createElement('p');e.textContent='Aucun profil pour le moment.';w.append(e)}
 }
+$('minNetI').addEventListener('input',()=>{const v=nbr($('minNetI').value);if(!(v>0))return;S.settings.minNet=v;save('Bénéfice minimum',{typing:true})});
 $('pfAdd').onclick=()=>{const p={id:uid('pf'),name:'Nouveau profil',img:''};S.profiles.push(p);save('Profil créé');renderPfRows();renderPosts();const ins=$('pfRows').querySelectorAll('input.in');const l=ins[ins.length-1];l.focus();l.select()};
 
 let dragId=null;
@@ -770,8 +806,9 @@ function dupP(id,quick){const i=S.items.findIndex(x=>x.id===id);if(i<0)return;co
 function delP(id){const i0=S.items.findIndex(x=>x.id===id);if(i0<0)return;confirmBox('Supprimer ce post-it ?','« '+S.items[i0].name+' » sera supprimé. Tu pourras encore annuler juste après.','Supprimer',()=>{const i=S.items.findIndex(x=>x.id===id);if(i<0)return;const[x]=S.items.splice(i,1);save('Post-it supprimé');renderPosts();toast('« '+x.name+' » supprimé',()=>{S.items.splice(i,0,x);save('Suppression annulée');renderPosts()})})}
 $('soldToggle').onclick=()=>{showSold=!showSold;ls.set('ffReplySold',showSold?'1':'0');renderPosts()};
 $('addPBtn').onclick=()=>{const a=$('addP'),o=!a.classList.contains('open');a.classList.toggle('open',o);$('addPBtn').classList.toggle('on',o);$('addPBtn').textContent=o?'✕':'+';if(o)$('pName').focus()};
-$('pAdd').onclick=()=>{const name=$('pName').value.trim();if(!name){toast('Ajoute le nom de l’article');$('pName').focus();return}const f=S.items.findIndex(x=>x.sold),x={id:uid('item'),name,min:$('pMin').value.trim(),ideal:$('pIdeal').value.trim(),note:'',sold:false,soldPrice:'',prevId:''};S.items.splice(f<0?S.items.length:f,0,x);['pName','pMin','pIdeal'].forEach(i=>$(i).value='');save('Article ajouté');renderPosts();$('addPBtn').click();toast('Article ajouté')};
-['pName','pMin','pIdeal'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('pAdd').click()}));
+$('pBuy').addEventListener('input',()=>{const E=estimate(nbr($('pBuy').value));$('pMin').placeholder=E?'Min conseillé '+E.min+' (+'+eu(E.nMin)+')':'Prix min';$('pIdeal').placeholder=E?'Idéal conseillé '+E.ideal+' (+'+eu(E.nIdeal)+')':'Prix idéal'});
+$('pAdd').onclick=()=>{const name=$('pName').value.trim();if(!name){toast('Ajoute le nom de l’article');$('pName').focus();return}const f=S.items.findIndex(x=>x.sold),x={id:uid('item'),name,min:$('pMin').value.trim(),ideal:$('pIdeal').value.trim(),buy:$('pBuy').value.trim(),note:'',sold:false,soldPrice:'',prevId:''};{const E=estimate(nbr(x.buy));if(E){if(!x.min)x.min=String(E.min);if(!x.ideal)x.ideal=String(E.ideal)}}S.items.splice(f<0?S.items.length:f,0,x);['pName','pMin','pIdeal','pBuy'].forEach(i=>$(i).value='');save('Article ajouté');renderPosts();$('addPBtn').click();toast('Article ajouté')};
+['pName','pMin','pIdeal','pBuy'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('pAdd').click()}));
 
 /* onglets mobile */
 document.body.dataset.tab=ls.get('ffReplyTab')||'msg';
@@ -795,7 +832,7 @@ function renderLibRows(){
 }
 $('libAdd').onclick=()=>{const l={id:uid('library'),name:'Nouvelle bibliothèque',color:PAL[S.libraries.length%PAL.length]};S.libraries.push(l);save('Bibliothèque créée');renderAll();const ins=$('libRows').querySelectorAll('input.in');const last=ins[ins.length-1];last.focus();last.select()};
 function renderHist(){const h=hist(),w=$('hist');w.textContent='';if(!h.length){const p=document.createElement('p');p.style.padding='10px 11px';p.textContent='Aucune modification pour le moment.';w.append(p);return}h.forEach((e,i)=>{const b=document.createElement('button');b.type='button';const s=document.createElement('span');s.textContent='Avant '+e.l.toLowerCase();const t=document.createElement('time');const d=new Date(e.t);t.textContent=d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});b.append(s,t);b.onclick=()=>confirmBox('Revenir à cet état ?','L’état actuel est gardé dans l’historique, tu peux y revenir.','Revenir',()=>{const hh=hist();hh.splice(0,i+1);ls.set(HKEY,JSON.stringify(hh));restore(e.d,'État restauré');renderHist()});w.append(b)})}
-function openSettings(){$('syncCode').value=Sync.code();Sync.detail();renderPfRows();renderLibRows();renderHist();open('setS')}
+function openSettings(){$('minNetI').value=minNet();$('syncCode').value=Sync.code();Sync.detail();renderPfRows();renderLibRows();renderHist();open('setS')}
 $('setBtn').onclick=openSettings;$('syncPill').onclick=openSettings;
 $('expJ').onclick=()=>{try{const b=new Blob([fullExport()],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='foxflow-reply-donnees-'+new Date().toLocaleDateString('fr-FR').replaceAll('/','-')+'.json';document.body.append(a);a.click();a.remove();toast('Export lancé')}catch{toast('Export bloqué ici, utilise Copier le JSON')}};
 const fullExport=()=>{const im={};S.items.forEach(x=>{const e=IMG.get(x.id);if(x.img&&e)im[x.id]=e});S.profiles.forEach(p=>{const e=IMG.get('pf-'+p.id);if(p.img&&e)im['pf-'+p.id]=e});return JSON.stringify({...S,__imgs:im})};
