@@ -168,8 +168,11 @@ const saveP=()=>{try{localStorage.setItem(KEY+'-doc',JSON.stringify(P));return t
 const KNOWN=[['cookies','Le pot à cookies','David Goggins','Lectures',['jDnjrG5GyzQ']],['dialogue','Le dialogue intérieur','David Goggins','Lectures',['RQO6Iy3A1yE']],['miroir','Le miroir de responsabilité','David Goggins','Lectures',['W2AZUsDt1ig']],['regle des 40','La règle des 40 %','David Goggins','Lectures',['36Z_UqLkUOo']],['taux de conservation','Le taux de conservation','Robert Kiyosaki','Lectures',['NwBolBlnbQU']],['equation','L’équation de la valeur','Alex Hormozi','Lectures',['c0G8aoxygYE']],['premier gramme','Le premier gramme','Robert Kiyosaki','Lectures',['z8Y7N3P74PM']],['createur','Créateur ou manager','Alex Hormozi','Lectures',['eBq20Zxw5M0']],['pourquoi','Trouver son pourquoi','Simon Sinek','Lectures',[]],['masse','Le protocole de masse','Dorian Yates','Protocoles',['JSgSWYpOWts']],['survivant','Le grand protocole du survivant','Elliott Hulse','Protocoles',['y5DSACn3Dvs']],['protocole 90','Protocole 90 minutes','Lucas Hof','Lucid',[]],...[['1 introduction','Le coût invisible'],['2 hydratation','Hydratation'],['3 lumiere','Lumière et rythme ultradien'],['4 tpn','TPN et DMN'],['5 systeme nerveux','Système nerveux'],['6 cafeine','Caféine et sommeil'],['7 mouvement','Mouvement et digestion'],['8 ton protocole','Ton protocole Lucid']].map(([k,t],i)=>['module '+k,`Module ${i+1}, ${t[0].toLowerCase()===t[0]||/^TPN/.test(t)?t:t[0].toLowerCase()+t.slice(1)}`,'L’avantage invisible','Lucid',[]])].map(([k,t,who,cat,v])=>({k,t,who,cat,v}));
 const docsOf=id=>P.filter(p=>p.v.includes(id)),missOf=id=>KNOWN.filter(k=>k.v.includes(id)&&!P.some(p=>p.k===k.k)),hasDoc=v=>v.fl.includes('m')||docsOf(v.id).length>0||KNOWN.some(k=>k.v.includes(v.id));
 let cnt={},WHO=[];
+const MOD0=n=>{const w=norm(n).replace(/[^a-z0-9]+/g,' ');return KNOWN.find(k=>k.k.startsWith('module')&&w.includes(k.k))};
 function build(){
- V=[...A.map(a=>({n:0,mod:0,fl:'',raw:a.t,...a,mine:1})),...BASE];BY=new Map(V.map(v=>[v.id,v]));
+ for(const a of A)if(a.file&&!a.k){const k=MOD0(a.t);if(k){a.k=k.k;if(/^module\s*\d\s+\D|-\d{3}$/i.test(a.t)&&!a.who.length){a.t=k.t;a.who=[k.who]}}}
+ const md=A.filter(a=>a.k?.startsWith('module')).sort((x,y)=>x.k<y.k?-1:1);
+ V=[...[...md,...A.filter(a=>!md.includes(a))].map(a=>({n:0,mod:0,fl:'',raw:a.t,...a,mine:1})),...BASE];BY=new Map(V.map(v=>[v.id,v]));
  HAY=new Map(V.map(v=>[v,norm([title(v),v.raw,...v.who,v.cat].join(' '))]));
  const own=[...new Set([...A,...P].map(a=>a.cat))].filter(c=>!BC.includes(c)&&c!=='Protocoles'&&c!=='Lectures');own.forEach((c,i)=>COL[c]=EXTRA[i%EXTRA.length]);CATS=[...own,...BC];
  cnt={};V.forEach(v=>v.who.forEach(w=>cnt[w]=(cnt[w]||0)+1));WHO=Object.keys(cnt).filter(w=>cnt[w]>1).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'fr'));
@@ -342,7 +345,7 @@ async function saveDoc(mine){let b=blob;const d=doc;if(mine){$('fnp').textConten
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=d.t.replace(/[’']/g,' ').replace(/[^\p{L}\d %._-]/gu,'')+(mine?' annoté':'')+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2e4);$('add').close()}
 function outs(k){if(!pdf)return;const o=(a,t,x)=>`<button class="btn" data-go2="${a}"><span>${t}<small>${x}</small></span></button>`;N={items:[],edit:1};$('ah').textContent=k==='print'?'Imprimer':'Télécharger';$('ab').innerHTML=`<div class="lst">${k==='print'?o('light','Fond blanc','Moins d’encre, plus lisible sur papier')+o('dark','Fond noir d’origine','Consomme beaucoup d’encre'):o('orig','PDF d’origine','Sans tes annotations')+o('mine','PDF annoté','Avec ton surlignage et tes notes')}</div><p class="note" id="fnp" role="status"></p>`;$('af').hidden=true;$('add').showModal()}
 // Un PDF connu sans vidéo rejoint la vidéo ajoutée qui porte le même nom
-const pair=()=>{for(const p of P)if(p.k==='protocole 90'&&!p.v.length){const a=A.find(a=>norm(a.t).includes(p.k));if(a)p.v=[a.id]}saveP()};
+const pair=()=>{for(const p of P)if(p.k==='protocole 90'&&!p.v.length){const a=A.find(a=>norm(a.t).includes(p.k));if(a)p.v=[a.id]}for(const p of P)if(p.k?.startsWith('module')){const a=A.find(a=>a.file&&a.k===p.k);if(a)p.v=[a.id]}saveP()};
 // Ajout et réglages d'un PDF
 async function addDocs(fs){let ok=0,bad=0;const fresh=[];toast(fs.length>1?`Ajout de ${fs.length} PDF…`:'Ajout du PDF…');
  for(const f of fs){try{const d=await openPdf(f),g=await d.getPage(1),v=g.getViewport({scale:360/g.getViewport({scale:1}).width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await g.render({canvasContext:c.getContext('2d'),viewport:v}).promise;const im=c.toDataURL('image/jpeg',.8),n=d.numPages;d.destroy();
@@ -358,7 +361,27 @@ function nav(){const v=location.hash.startsWith('#v-'),was=!$('watch').hidden;if
  const m=v?morph:null;morph=null;if(m)m.style.viewTransitionName='video';const t=document.startViewTransition(()=>{if(m)m.style.viewTransitionName='';if(v)$('screen').style.viewTransitionName='video';route();if(!v&&!was)enter()});t.finished.finally(()=>$('screen').style.viewTransitionName='')}
 
 // Ajouter, modifier, supprimer
-const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),3200)};
+// Le message se place dans la fenêtre ouverte, sinon elle le cache
+const toast=(t,stay)=>{const e=$('toast'),h=document.querySelector('dialog[open]')||document.body;if(e.parentNode!==h)h.append(e);e.textContent=t;e.classList.add('on');clearTimeout(toast.t);if(!stay)toast.t=setTimeout(()=>{e.classList.remove('on');if(jobs.length)jobMsg()},stay===0?7000:3600)};
+const fresh=()=>{try{A=JSON.parse(localStorage.getItem(KEY+'-add'))||[]}catch{}};
+// Fichiers vidéo : allégés si besoin puis enregistrés l'un après l'autre, en arrière-plan
+const MOD=MOD0;
+const jobs=[];let jobN=0,jobP=0,jobHeavy=false;
+const jobMsg=()=>toast(`${jobHeavy?'Allègement de':'Enregistrement de'} la vidéo ${jobN} sur ${jobN+jobs.length-1}${jobHeavy?`, ${Math.round(jobP*100)} %`:''}. Garde cet onglet ouvert.`,1);
+async function lighten(b,d,onp){
+ const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.66.6/dist/bundles/mediabunny.min.mjs'),input=new M.Input({source:new M.BlobSource(b),formats:M.ALL_FORMATS}),v=await input.getPrimaryVideoTrack();if(!v)return null;
+ const target=new M.BufferTarget(),output=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target}),c=await M.Conversion.init({input,output,video:{height:Math.min(1080,v.displayHeight),fit:'contain',codec:'avc',quality:new M.Quality({bitrate:1800000}),frameRate:30,forceTranscode:true},audio:{codec:'aac',quality:new M.Quality({bitrate:128000})}});
+ if(!c.isValid)return null;c.onProgress=onp;await c.execute();return new Blob([target.buffer],{type:'video/mp4'})}
+async function work(){
+ const bad=[];let done=0,last='';
+ while(jobs.length){const x=jobs[0];jobN++;jobP=0;jobHeavy=x.blob.size>25e7||x.blob.size*8/(x.d||600)>8e6;jobMsg();let b=x.blob,why='';
+  if(jobHeavy)try{let t=0;const l=await lighten(b,x.d,p=>{jobP=p;if(Date.now()-t>700){t=Date.now();if(!$('toast').classList.contains('on')||/^Allègement/.test($('toast').textContent))jobMsg()}});if(l&&l.size<b.size)b=l}catch(e){console.warn('allègement',e);why='allègement'}
+  try{await idb('readwrite',o=>o.put(b,x.id));fresh();const r={id:x.id,cat:x.cat,t:x.t,who:x.who,at:x.at||Date.now(),file:1,im:x.im,sz:b.size};if(x.d)r.d=x.d;if(x.k)r.k=x.k;const i=A.findIndex(a=>a.id===x.id);if(i<0)A.unshift(r);else A[i]=r;if(!saveA())throw 0;done++;last=x.cat;pair();build();if(!cur&&!doc&&!document.querySelector('dialog[open]')){const y=scrollY;draw();scrollTo(0,y)}}
+  catch(e){bad.push(x.t+(why?' (vidéo trop lourde, conversion impossible)':''))}
+  jobs.shift()}
+ jobN=0;navigator.storage?.persist?.();
+ if(bad.length)toast(`Pas assez de place pour ${bad.join(', ')}.`,0);else toast(done>1?`${done} vidéos ajoutées dans ${last}`:`Ajoutée dans ${last}`)}
+addEventListener('beforeunload',e=>{if(jobs.length)e.preventDefault()});
 const YTID=/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|embed\/|live\/|v\/))([\w-]{11})(?![\w-])/g,ids=t=>[...new Set([...t.matchAll(YTID)].map(m=>m[1]))];
 let N=null;// ajout en cours : {items:[{id,t,who,file?,blob?,im?}],cat,edit?}
 const meta=async id=>{const u=encodeURIComponent('https://www.youtube.com/watch?v='+id);for(const h of['https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url=']){try{const j=await(await fetch(h+u)).json();if(j.title)return j}catch{}}return null};
@@ -369,7 +392,7 @@ function addUI(){
  $('ab').innerHTML=(N.edit?'':`<label class="fi" style="margin-top:4px">Lien YouTube<input id="yl" type="url" inputmode="url" placeholder="Colle un ou plusieurs liens" autocomplete="off"></label>${n?'':`<button class="drop" data-pick style="margin-top:16px">${ic('d')}<b>Glisse une vidéo ou un PDF ici</b><span>ou touche pour choisir un fichier</span></button>`}<p class="note" id="an" role="status"></p>`)
  +N.items.map((x,i)=>`<div class="pv"><span class="th"><img src="${esc(img(x))}" alt=""></span><div><strong>${esc(x.t||'Titre en cours de lecture…')}</strong><small>${esc(x.who.join(', ')||(x.file?'Fichier vidéo':'YouTube'))}</small></div></div>`).join('')
  +(one?`<label class="fi">Titre<input id="at" value="${esc(one.t)}" autocomplete="off"></label><label class="fi">Intervenant ou chaîne, facultatif<input id="aw" value="${esc(one.who.join(', '))}" autocomplete="off"></label>`:'')
- +(n?`<h3>Section</h3><div class="opts">${CATS.filter(c=>!DUB.includes(c)).map(sec).join('')}</div><h3>Doublages</h3><div class="opts">${DUB.map(sec).join('')}</div><label class="fi">Ou nouvelle section<input id="ac" placeholder="Par exemple Mes pépites" maxlength="40" value="${esc(N.cat&&!CATS.includes(N.cat)?N.cat:'')}" autocomplete="off"></label>${N.items.some(x=>x.file)&&!N.edit?'<p class="note">Le fichier est enregistré sur cet appareil seulement. Un lien YouTube ne prend pas de place.</p>':''}`
+ +(n?`<h3>Section</h3><div class="opts">${CATS.filter(c=>!DUB.includes(c)).map(sec).join('')}</div><h3>Doublages</h3><div class="opts">${DUB.map(sec).join('')}</div><label class="fi">Ou nouvelle section<input id="ac" placeholder="Par exemple Mes pépites" maxlength="40" value="${esc(N.cat&&!CATS.includes(N.cat)?N.cat:'')}" autocomplete="off"></label>${N.items.some(x=>x.file)&&!N.edit?'<p class="note">Les vidéos lourdes sont allégées avant d’être enregistrées sur cet appareil, compte environ une minute par vidéo. Tes fichiers d’origine ne changent pas.</p>':''}`
  :`<h3>Mes ajouts</h3><p class="note" style="margin-top:0">Tes ajouts, favoris et vidéos vues restent sur cet appareil. Pour les retrouver sur un autre, enregistre une copie puis ouvre-la là-bas.</p><button class="lk" data-exp>Enregistrer une copie</button><button class="lk" data-imp>Ouvrir une copie</button>`);
  $('af').hidden=!n;$('af').innerHTML=(N.edit?'<button class="btn" data-del>Supprimer</button>':'')+`<button class="btn pri" data-ok>${N.edit?'Enregistrer':'Ajouter'}</button>`;
 }
@@ -388,15 +411,16 @@ async function files(l){
  const pd=[...l].filter(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name));if(pd.length){if($('add').open)$('add').close();await addDocs(pd);if(pd.length===l.length)return}
  const fs=[...l].filter(f=>f.type.startsWith('video/')||/\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name));openAdd();if(N.edit)return;
  if(!fs.length){$('an').className='note w';$('an').textContent='Ajoute une vidéo ou un PDF.';return}
- hold();for(const f of fs){const x={id:'f-'+crypto.randomUUID().slice(0,8),t:f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim(),who:[],file:1,blob:f};N.items.push(x);x.im=await poster(f,x)}addUI();
+ hold();for(const f of fs){const nm=f.name.replace(/\.[^.]+$/,''),k=MOD(nm),x={id:(k&&A.find(a=>a.file&&a.k===k.k)?.id)||'f-'+crypto.randomUUID().slice(0,8),t:k?k.t:nm.replace(/_+/g,' ').replace(/[-\s]\d{3}$/,'').replace(/\s+/g,' ').trim(),who:k?[k.who]:[],file:1,blob:f};if(k)x.k=k.k;if(N.items.some(y=>y.id===x.id))continue;N.items.push(x);if(k&&!N.cat)N.cat=k.cat;addUI();$('an').className='note';$('an').textContent=`Lecture de ${f.name}…`;x.im=await poster(f,x)}addUI();
 }
 async function commit(){
  hold();const c=N.cat,bad=c&&slug(c)==='doublages'?'Choisis une des sections de Doublages.':!c?'Choisis une section ou donne un nom à la nouvelle.':N.items.length===1&&!N.items[0].t?'Écris un titre pour cette vidéo.':'';
  if(bad){toast(bad);if(!c)$('ac').focus();else $('at').focus();return}
- const known=CATS.find(k=>slug(k)===slug(c)),cat=known||c;$('af').querySelector('[data-ok]').disabled=true;
+ const known=CATS.find(k=>slug(k)===slug(c)),cat=known||c;const fl=N.items.filter(x=>x.blob);
+ if(fl.length){fl.forEach(x=>{x.cat=cat;x.t=x.t||'Vidéo'});N.items=N.items.filter(x=>!x.blob);O.cat=cat;save();const idle=!jobs.length;jobs.push(...fl.sort((a,b)=>(b.k||'')<(a.k||'')?-1:1));if(!N.items.length)$('add').close();if(idle)work();else jobMsg();if(!N.items.length){if(!cur&&!doc){reset();if(CATS.includes(cat))go(slug(cat))}return}}
+ fresh();$('af').querySelector('[data-ok]').disabled=true;
  try{for(const x of N.items){
-   if(x.blob){await idb('readwrite',o=>o.put(x.blob,x.id));navigator.storage?.persist?.()}
-   const r={id:x.id,cat,t:x.t||'Vidéo YouTube',who:x.who,at:x.at||Date.now()};if(x.d)r.d=x.d;if(x.file){r.file=1;r.im=x.im}
+   const r={id:x.id,cat,t:x.t||'Vidéo YouTube',who:x.who,at:x.at||Date.now()};if(x.d)r.d=x.d;if(x.file){r.file=1;r.im=x.im;if(x.sz)r.sz=x.sz}if(x.k)r.k=x.k;
    const i=A.findIndex(a=>a.id===x.id);if(i<0)A.unshift(r);else A[i]=r}
  }catch{build();$('af').querySelector('[data-ok]').disabled=false;toast('Pas assez de place sur cet appareil pour ce fichier.');return}
  if(!saveA()){toast('La mémoire du navigateur est pleine.');return}
@@ -414,7 +438,7 @@ async function lengths(){
  }}catch{}busy=false}
 const edit=id=>{const a=A.find(x=>x.id===id);N={items:[{...a}],cat:a.cat,edit:1};addUI();$('add').showModal()};
 function del(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmer la suppression';return}
- const x=N.items[0];A=A.filter(a=>a.id!==x.id);if(x.file)idb('readwrite',o=>o.delete(x.id)).catch(()=>{});delete S[x.id];save();saveA();const w=cur?.id===x.id;build();$('add').close();toast('Vidéo supprimée');if(w){stop();cur=null;ctx=[]}
+ const x=N.items[0];fresh();A=A.filter(a=>a.id!==x.id);if(x.file)idb('readwrite',o=>o.delete(x.id)).catch(()=>{});delete S[x.id];save();saveA();const w=cur?.id===x.id;build();$('add').close();toast('Vidéo supprimée');if(w){stop();cur=null;ctx=[]}
  const h=CATS.find(c=>slug(c)===(w?back:slug(F.cat)));if(w)go(h?slug(h):isCat(F.cat)||!F.cat?back:'explorer');else if(F.cat&&!isCat(F.cat))go('explorer');else draw()}
 function rename(){$('ah').textContent='Renommer la section';$('ab').innerHTML=`<label class="fi">Nom<input id="rn" maxlength="40" value="${esc(F.cat)}" autocomplete="off"></label>`;$('af').hidden=false;$('af').innerHTML='<button class="btn pri" data-rok>Enregistrer</button>';N={items:[],edit:1};$('add').showModal()}
 function renOk(){const n=$('rn').value.trim(),o=F.cat;if(!n||slug(n)==='doublages')return;const k=CATS.find(c=>c!==o&&slug(c)===slug(n))||n;A.forEach(a=>{if(a.cat===o)a.cat=k});P.forEach(p=>{if(p.cat===o)p.cat=k});saveP();O.cat=k;save();saveA();build();$('add').close();toast('Section renommée');go(slug(k))}
@@ -473,6 +497,6 @@ if(online&&matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('
 // Deux onglets ouverts : l'un reprend ce que l'autre vient d'enregistrer
 addEventListener('storage',e=>{if(!e.key?.startsWith(KEY))return;try{if(e.key===KEY+'-add')A=JSON.parse(e.newValue)||[];else if(e.key===KEY+'-doc'){const n=JSON.parse(e.newValue)||[];P=n.map(p=>doc&&p.id===doc.id?Object.assign(doc,p):p)}else if(e.key===KEY)S=JSON.parse(e.newValue)||{};else return}catch{return}build();if(!cur&&!doc&&!$('add').open&&!$('sheet').open&&e.key!==KEY){const y=scrollY;draw();scrollTo(0,y)}});
 addEventListener('pagehide',keep);document.addEventListener('visibilitychange',()=>document.hidden&&keep());
-addEventListener('hashchange',nav);route();enter();setTimeout(lengths,1200);
+addEventListener('hashchange',nav);pair();build();route();enter();setTimeout(lengths,1200);
 }
 </script></body></html>
