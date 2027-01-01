@@ -259,7 +259,9 @@ function list(){
  shown=0;more();
 }
 // Figures : chaque personne qui parle, avec l'image d'une de ses vidéos
-const figs=vs=>{const m=new Map();for(const v of vs)for(const w of v.who){const f=m.get(w);if(!f)m.set(w,{w,n:1,v});else{f.n++;if(f.v.who.length>1&&v.who.length===1)f.v=v}}return[...m.values()].sort((a,b)=>b.n-a.n||a.w.localeCompare(b.w,'fr'))};
+// Les images des Décryptages montrent le personnage de la chaîne, celles des Doublages la vraie personne
+const face=v=>(DUB.includes(v.cat)?2:0)+(v.who.length===1?1:0);
+const figs=vs=>{const m=new Map();for(const v of vs)for(const w of v.who){const f=m.get(w);if(!f)m.set(w,{w,n:1,v});else{f.n++;if(face(v)>face(f.v))f.v=v}}return[...m.values()].sort((a,b)=>b.n-a.n||a.w.localeCompare(b.w,'fr'))};
 const fig=f=>`<button class="fig" data-who="${esc(f.w)}" aria-pressed="${F.who===f.w}"><span class="av"><img src="${esc(img(f.v))}" alt="" loading="lazy"></span><span>${esc(f.w)}<small>${nb(f.n)}</small></span></button>`;
 const strip=vs=>{const l=figs(vs);if(!l.length)return'';const a=l.slice(0,24),s=F.who&&!a.some(f=>f.w===F.who)&&l.find(f=>f.w===F.who);return`<div class="figs" role="group" aria-label="Qui parle">${`<button class="fig" data-go="figures"><span class="av">${ic('wh')}</span><span>Tous les noms</span></button>`}${(s?[s,...a]:a).map(fig).join('')}</div>`};
 function people(){const w=norm(F.q).split(/\s+/).filter(Boolean),l=figs(V).filter(f=>w.every(x=>norm(f.w).includes(x)));L=[];shown=0;
