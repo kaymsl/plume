@@ -771,7 +771,7 @@ let V=[],BY=new Map();
 const title=v=>{if(v.mine||v.t[0]!=='#')return v.t;const m=v.t.match(/^#(\d+)\s*(.*)/),r=m[2].trim();return(r[0]||'').toUpperCase()+r.slice(1)+`, épisode ${m[1]}`};
 let HAY=new Map();
 const COL={Immersion:'#ffd3df','Décryptages':'#ddd7ff',Discipline:'#cfe6ff','Productivité':'#c9f0dc',Argent:'#ffeab0',Relations:'#ffd8c2',Mental:'#e6d3f7','Corps et esprit':'#cdeeee'};
-const BC=Object.keys(COL),EXTRA=['#ffcfe6','#d5f0b8','#c6ddff','#ffdcae','#d9d0ff','#bfeee0'];let CATS=BC;const GR='Doublages',DUB=BC.slice(2),PRO=BC.slice(0,2),isCat=c=>c===GR||CATS.includes(c);const slug=c=>norm(c).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'section',of=c=>V.filter(v=>c===GR?DUB.includes(v.cat):v.cat===c),started=v=>{const s=S[v.id];return!!s&&!s.s&&s.p>5};
+const BC=Object.keys(COL),EXTRA=['#ffcfe6','#d5f0b8','#c6ddff','#ffdcae','#d9d0ff','#bfeee0'];let CATS=BC;const GR='Doublages',DUB=BC.slice(2),PRO=BC.slice(0,2),CEN='Censurées',inC=(v,c)=>c===GR?DUB.includes(v.cat):c===CEN?DUB.includes(v.cat)&&v.fl.includes('c'):v.cat===c,isCat=c=>c===GR||c===CEN||CATS.includes(c);const slug=c=>norm(c).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'section',of=c=>V.filter(v=>inC(v,c)),started=v=>{const s=S[v.id];return!!s&&!s.s&&s.p>5};
 const img=(v,q='mqdefault')=>v.file?v.im||'icon-512.png':`https://i.ytimg.com/vi/${v.id}/${q}.jpg`;
 const F={cat:'',mod:0,q:'',who:'',st:'',fl:'',so:''};let page='accueil',L=[],shown=0,cur=null,ctx=[],back='accueil',backY=0,morph=null;
 const online=/^https?:$/.test(location.protocol);
@@ -807,7 +807,7 @@ const heart=v=>`<button class="hb ${S[v.id]?.f?'on':''}" data-fav aria-label="Fa
 const card=(v,i=0)=>`<article class="card" style="--i:${Math.min(i%36,14)}" data-id="${v.id}"><button class="th" data-play tabindex="-1" aria-hidden="true"><img src="${img(v)}" alt="" loading="lazy">${over(v)}<span class="pl">${ic('p','f')}</span></button>${v.mine?`<button class="ed" data-edit aria-label="Modifier">${ic('e')}</button>`:''}<div class="inf"><div><button class="t" data-play title="${esc(v.raw)}">${esc(title(v))}</button><div class="m"><span>${esc(v.who.join(', ')||(v.cat==='Immersion'?'Programme Immersion':v.cat))}</span>${marks(v)}</div></div>${heart(v)}</div></article>`;
 const shelf=(h,vs,go,g)=>vs.length?`<section><div class="sh"><h2>${g?`<small>${g}</small>`:''}${esc(h)}</h2>${go?`<button class="all" data-go="${go}">Tout voir</button>`:''}<button class="ib" data-sc="-1" aria-label="Précédentes">${ic('b')}</button><button class="ib" data-sc="1" aria-label="Suivantes">${ic('n')}</button></div><div class="row">${vs.map((v,i)=>card(v,i)).join('')}</div></section>`:'';
 
-const tiles=(h,cs,all)=>cs.length?`<section class="tl"><div class="sh"><h2>${esc(h)}</h2>${all?`<button class="all" data-go="${slug(h)}">Voir les ${of(h).length} vidéos</button>`:''}</div><div class="cats n${cs.length===2?2:3}">${cs.map((c,i)=>{const a=of(c),w=a.filter(v=>S[v.id]?.s).length;return`<button class="cat" style="--c:${COL[c]};--i:${i}" data-go="${slug(c)}"><strong>${esc(c)}</strong><small>${[a.length?w?`${w} vues sur ${a.length}`:nb(a.length):'',P.some(p=>p.cat===c)?P.filter(p=>p.cat===c).length+' PDF':''].filter(Boolean).join(', ')}</small><img src="${a[0]?img(a[0]):esc(P.find(p=>p.cat===c)?.im||'icon-512.png')}" alt="" loading="lazy"></button>`}).join('')}</div></section>`:'';
+const tiles=(h,cs,all)=>cs.length?`<section class="tl"><div class="sh"><h2>${esc(h)}</h2>${all?`<button class="all" data-go="${slug(h)}">Voir les ${of(h).length} vidéos</button>`:''}</div><div class="cats n${cs.length===2?2:3}">${cs.map((c,i)=>{const a=of(c),w=a.filter(v=>S[v.id]?.s).length;return`<button class="cat" style="--c:${COL[c]||'#e3dde6'};--i:${i}" data-go="${slug(c)}"><strong>${esc(c)}</strong><small>${[a.length?w?`${w} vues sur ${a.length}`:nb(a.length):'',P.some(p=>p.cat===c)?P.filter(p=>p.cat===c).length+' PDF':''].filter(Boolean).join(', ')}</small><img src="${a[0]?img(a[0]):esc(P.find(p=>p.cat===c)?.im||'icon-512.png')}" alt="" loading="lazy"></button>`}).join('')}</div></section>`:'';
 function home(){
  const rs=V.filter(started).sort((a,b)=>S[b.id].at-S[a.id].at),d=new Date(),pool=V.filter(v=>!v.fl.includes('c')&&v.cat!=='Immersion'&&!S[v.id]?.s),day=Math.floor((d-d.getTimezoneOffset()*6e4)/864e5);
  const h=rs[0]||pool[(day*37)%(pool.length||1)]||V[0],s=S[h.id]||{},min=rs[0]&&s.d?Math.max(1,Math.round((s.d-s.p)/60)):0;
@@ -815,7 +815,7 @@ function home(){
  $('browse').innerHTML=`<div class="hero" data-id="${h.id}"><img class="bg" src="${img(h)}" alt=""><button class="ph" data-play tabindex="-1" aria-hidden="true"><img src="${img(h,'maxresdefault')}" data-hq alt=""><span class="pl">${ic('p','f')}</span></button><div><p>${rs[0]?'Reprendre':'À voir aujourd’hui'}</p><h1>${esc(title(h))}</h1><p>${esc([...h.who,h.cat].join(', '))}${min?`, encore ${min} min`:dur(h)?`, ${Math.max(1,Math.round(secs(h)/60))} min`:''}</p>${rs[0]?`<div class="pg"><b style="width:${s.p/s.d*100}%"></b></div>`:''}<div class="go"><button class="btn pri" data-play>${ic('p','f')}${rs[0]?'Continuer':'Regarder'}</button><button class="btn ${s.f?'on':''}" data-fav aria-pressed="${!!s.f}">${ic('h')}Favori</button></div></div></div>`
  +shelf('Reprendre la lecture',rs.slice(1,13))
  +`<section><div class="sh"><h2>Qui parle</h2><button class="all" data-go="figures">Tous les noms</button></div><div class="figs" style="margin-top:0">${figs(V).slice(0,20).map(fig).join('')}</div></section>`
- +tiles('Mes sections',CATS.filter(c=>!BC.includes(c)))+tiles('Programmes',PRO)+tiles(GR,DUB,1)
+ +tiles('Mes sections',CATS.filter(c=>!BC.includes(c)))+tiles('Programmes',PRO)+tiles(GR,[...DUB,CEN],1)
  +shelf(nx>0?'Ta suite du programme Immersion':'Programme Immersion',imm,'immersion')+shelf('Décryptages',of('Décryptages').slice(0,12),'decryptages')+CATS.filter(c=>!BC.includes(c)).map(c=>shelf(c,of(c).slice(0,12),slug(c))).join('')
  +DUB.map(c=>shelf(c,of(c).slice(0,12),slug(c),GR)).join('');
  if(P.length)document.querySelectorAll('#browse .tl')[document.querySelectorAll('#browse .tl').length-1].insertAdjacentHTML('afterend',`<section><div class="sh"><h2>Protocoles et lectures</h2><button class="all" data-go="lectures">Tout voir</button><button class="ib" data-sc="-1" aria-label="Précédentes">${ic('b')}</button><button class="ib" data-sc="1" aria-label="Suivantes">${ic('n')}</button></div><div class="row bk">${P.map(book).join('')}</div></section>`);
@@ -824,7 +824,7 @@ function home(){
 function compute(){
  const w=norm(F.q).split(/\s+/).filter(Boolean),wide=page!=='explorer'||!!F.q||!!F.who||F.fl==='mine'||F.fl==='mo'||F.fl==='m'||F.so==='rec'||F.st==='cur'||F.st==='seen';
  L=V.filter(v=>{const s=S[v.id]||{},h=HAY.get(v);
-  return(page!=='favoris'||s.f)&&(v.cat===F.cat||!F.cat&&(wide||v.cat==='Décryptages')||F.cat===GR&&DUB.includes(v.cat))&&(!F.mod||v.mod===F.mod)&&(!F.who||v.who.includes(F.who))
+  return(page!=='favoris'||s.f)&&(F.cat?inC(v,F.cat):wide||v.cat==='Décryptages')&&(!F.mod||v.mod===F.mod)&&(!F.who||v.who.includes(F.who))
   &&(!F.fl||(F.fl==='mine'?v.mine:F.fl==='mo'?!!MO[v.id]?.length:F.fl==='m'?hasDoc(v):F.fl==='-c'?!v.fl.includes('c'):v.fl.includes(F.fl)))&&(!F.st||(F.st==='seen'?s.s:F.st==='cur'?started(v):!s.s&&!started(v)))&&w.every(x=>h.includes(x))});
  if(F.so==='az')L.sort((a,b)=>title(a).localeCompare(title(b),'fr',{numeric:true}));
  if(F.so==='rec')L=L.filter(v=>S[v.id]?.at).sort((a,b)=>S[b.id].at-S[a.id].at);
@@ -832,11 +832,11 @@ function compute(){
 const secDocs=()=>page==='explorer'&&F.cat&&!active().length?P.filter(p=>p.cat===F.cat&&norm(F.q).split(/\s+/).every(w=>norm(p.t+' '+p.who).includes(w))):[];
 const nb=n=>`${n} vidéo${n>1?'s':''}`,active=()=>['who','st','fl','so'].filter(k=>F[k]);
 function list(){
- compute();const sd=secDocs(),dub=page!=='favoris'&&(F.cat===GR||DUB.includes(F.cat));const a=active(),name=page==='favoris'?'Favoris':F.cat==='Immersion'?'Programme Immersion':F.cat||(F.who&&!F.q?F.who:F.q||a.length?'Résultats':'Décryptages');
+ compute();const sd=secDocs(),dub=page!=='favoris'&&(F.cat===GR||F.cat===CEN||DUB.includes(F.cat));const a=active(),name=page==='favoris'?'Favoris':F.cat==='Immersion'?'Programme Immersion':F.cat||(F.who&&!F.q?F.who:F.q||a.length?'Résultats':'Décryptages');
  const left=document.querySelector('.chips')?.scrollLeft||0,fl=document.querySelector('.figs')?.scrollLeft||0,fo=document.activeElement?.dataset?.who;
- $('browse').innerHTML=`<div class="top"><h1>${esc(name)}</h1><p>${DUB.includes(F.cat)&&page!=='favoris'?'Doublages, ':''}${[L.length||!sd.length?nb(L.length):'',sd.length?sd.length+' PDF':''].filter(Boolean).join(', ')}</p>${F.cat&&F.cat!==GR&&!BC.includes(F.cat)?`<button class="btn" data-ren>${ic('e')}Renommer</button>`:''}<button class="btn" data-open>${ic('f')}Filtres${a.length?`<span class="badge">${a.length}</span>`:''}</button></div>`
+ $('browse').innerHTML=`<div class="top"><h1>${esc(name)}</h1><p>${(DUB.includes(F.cat)||F.cat===CEN)&&page!=='favoris'?'Doublages, ':''}${[L.length||!sd.length?nb(L.length):'',sd.length?sd.length+' PDF':''].filter(Boolean).join(', ')}</p>${F.cat&&F.cat!==GR&&F.cat!==CEN&&!BC.includes(F.cat)?`<button class="btn" data-ren>${ic('e')}Renommer</button>`:''}<button class="btn" data-open>${ic('f')}Filtres${a.length?`<span class="badge">${a.length}</span>`:''}</button></div>`
  +(page==='favoris'?'':`<div class="chips"><button class="chip" data-go="explorer" aria-pressed="${!F.cat}">Tout</button>${[...CATS.filter(c=>!DUB.includes(c)),GR].map(c=>`<button class="chip" data-go="${slug(c)}" aria-pressed="${F.cat===c||c===GR&&dub}">${esc(c)}</button>`).join('')}</div>`)
- +(dub?`<div class="chips sub">${[GR,...DUB].map(c=>`<button class="chip" data-go="${slug(c)}" aria-pressed="${F.cat===c}">${c===GR?'Tous les doublages':esc(c)}</button>`).join('')}</div>`:'')
+ +(dub?`<div class="chips sub">${[GR,...DUB,CEN].map(c=>`<button class="chip" data-go="${slug(c)}" aria-pressed="${F.cat===c}">${c===GR?'Tous les doublages':esc(c)}</button>`).join('')}</div>`:'')
  +(F.cat==='Immersion'?`<div class="chips sub">${[0,1,2,3,4].map(m=>`<button class="chip" data-mod="${m}" aria-pressed="${F.mod===m}">${m?'Module '+m:'Tous les modules'}</button>`).join('')}</div>`:'')
  +(page==='favoris'?'':strip(F.cat?of(F.cat):V))
  +`<div class="act">${a.map(k=>`<button class="chip" data-un="${k}" aria-label="Retirer le filtre">${esc(LAB[k]?.[F[k]]||F[k])}${ic('x')}</button>`).join('')}</div><div id="list">`
@@ -956,7 +956,7 @@ function open(v){
 }
 function route(){
  const h=location.hash.slice(1),v=h.startsWith('v-')&&BY.get(h.slice(2)),d=h.startsWith('p-')&&P.find(p=>p.id===h);if(doc&&(!d||d!==doc))shut();if(v)return open(v);if(d)return read(d);const wr=!$('reader').hidden;if(wr){$('reader').hidden=true;$('browse').hidden=false;document.body.classList.remove('rd');document.title='FoxFlow Rise'}
- const was=!$('watch').hidden,c=h==='doublages'?GR:CATS.find(x=>slug(x)===h)||'',p=c||h==='explorer'?'explorer':h==='favoris'||h==='lectures'||h==='figures'?h:'accueil',same=p===page&&c===F.cat;
+ const was=!$('watch').hidden,c=h==='doublages'?GR:h==='censurees'?CEN:CATS.find(x=>slug(x)===h)||'',p=c||h==='explorer'?'explorer':h==='favoris'||h==='lectures'||h==='figures'?h:'accueil',same=p===page&&c===F.cat;
  if(was){if(document.body.classList.contains('focus'))focusMode(false);stop();cur=null;$('watch').hidden=true;$('browse').hidden=false;document.title='FoxFlow Rise'}
  if(!same)F.mod=0;page=p;F.cat=c;const n=shown;draw();
  if(was&&same){while($('grid')&&shown<Math.min(n,L.length)){$('grid').insertAdjacentHTML('beforeend',L.slice(shown,shown+36).map((v,i)=>card(v,i)).join(''));shown+=36}scrollTo(0,backY)}else scrollTo(0,0);
@@ -1131,7 +1131,7 @@ async function files(l){
  hold();for(const f of fs){const nm=f.name.replace(/\.[^.]+$/,''),k=MOD(nm),x={id:(k&&A.find(a=>a.file&&a.k===k.k)?.id)||'f-'+crypto.randomUUID().slice(0,8),t:k?k.t:nm.replace(/_+/g,' ').replace(/[-\s]\d{3}$/,'').replace(/\s+/g,' ').trim(),who:k?[k.who]:[],file:1,blob:f};if(k)x.k=k.k;if(N.items.some(y=>y.id===x.id))continue;N.items.push(x);if(k&&!N.cat)N.cat=k.cat;addUI();$('an').className='note';$('an').textContent=`Lecture de ${f.name}…`;x.im=await poster(f,x)}addUI();
 }
 async function commit(){
- hold();const c=N.cat,bad=c&&slug(c)==='doublages'?'Choisis une des sections de Doublages.':!c?'Choisis une section ou donne un nom à la nouvelle.':N.items.length===1&&!N.items[0].t?'Écris un titre pour cette vidéo.':'';
+ hold();const c=N.cat,bad=c&&['doublages','censurees'].includes(slug(c))?'Choisis une des sections de Doublages.':!c?'Choisis une section ou donne un nom à la nouvelle.':N.items.length===1&&!N.items[0].t?'Écris un titre pour cette vidéo.':'';
  if(bad){toast(bad);if(!c)$('ac').focus();else $('at').focus();return}
  const known=CATS.find(k=>slug(k)===slug(c)),cat=known||c;const fl=N.items.filter(x=>x.blob);
  if(fl.length){fl.forEach(x=>{x.cat=cat;x.t=x.t||'Vidéo'});N.items=N.items.filter(x=>!x.blob);O.cat=cat;save();const idle=!jobs.length;jobs.push(...fl.sort((a,b)=>(b.k||'')<(a.k||'')?-1:1));if(!N.items.length)$('add').close();if(idle)work();else jobMsg();if(!N.items.length){if(!cur&&!doc){reset();if(CATS.includes(cat))go(slug(cat))}return}}
@@ -1158,7 +1158,7 @@ function del(b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmer la
  const x=N.items[0];fresh();A=A.filter(a=>a.id!==x.id);if(x.file)idb('readwrite',o=>o.delete(x.id)).catch(()=>{});delete S[x.id];delete MO[x.id];saveM();save();saveA();const w=cur?.id===x.id;build();$('add').close();toast('Vidéo supprimée');if(w){stop();cur=null;ctx=[]}
  const h=CATS.find(c=>slug(c)===(w?back:slug(F.cat)));if(w)go(h?slug(h):isCat(F.cat)||!F.cat?back:'explorer');else if(F.cat&&!isCat(F.cat))go('explorer');else draw()}
 function rename(){$('ah').textContent='Renommer la section';$('ab').innerHTML=`<label class="fi">Nom<input id="rn" maxlength="40" value="${esc(F.cat)}" autocomplete="off"></label>`;$('af').hidden=false;$('af').innerHTML='<button class="btn pri" data-rok>Enregistrer</button>';N={items:[],edit:1};$('add').showModal()}
-function renOk(){const n=$('rn').value.trim(),o=F.cat;if(!n||slug(n)==='doublages')return;const k=CATS.find(c=>c!==o&&slug(c)===slug(n))||n;A.forEach(a=>{if(a.cat===o)a.cat=k});P.forEach(p=>{if(p.cat===o)p.cat=k});saveP();O.cat=k;save();saveA();build();$('add').close();toast('Section renommée');go(slug(k))}
+function renOk(){const n=$('rn').value.trim(),o=F.cat;if(!n||['doublages','censurees'].includes(slug(n)))return;const k=CATS.find(c=>c!==o&&slug(c)===slug(n))||n;A.forEach(a=>{if(a.cat===o)a.cat=k});P.forEach(p=>{if(p.cat===o)p.cat=k});saveP();O.cat=k;save();saveA();build();$('add').close();toast('Section renommée');go(slug(k))}
 function exp(){const b=new Blob([JSON.stringify({foxflow:1,A:A.filter(a=>!a.file),S,O,MO})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='foxflow-rise.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);toast(A.some(a=>a.file)?'Copie enregistrée, sans les fichiers vidéo':'Copie enregistrée')}
 async function imp(f){try{const j=JSON.parse(await f.text());if(!j.foxflow||!Array.isArray(j.A))throw 0;
   for(const a of j.A)if(/^[\w-]{11}$/.test(a.id)&&!BY.has(a.id))A.push({id:a.id,cat:String(a.cat).slice(0,40),t:String(a.t),who:(a.who||[]).map(String),at:+a.at||Date.now(),d:+a.d||0});
