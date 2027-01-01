@@ -63,7 +63,7 @@ section{margin-top:clamp(36px,4.5vw,60px)}.sh{display:flex;align-items:center;ga
 /* figures : qui parle */
 .figs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:14px calc(-1*var(--g)) 0;padding:6px var(--g)}.figs::-webkit-scrollbar{display:none}
 .fig{flex:none;width:92px;display:grid;justify-items:center;align-content:start;gap:8px;padding:6px 2px;border-radius:18px;text-align:center;font-size:13px;font-weight:700;line-height:1.2}.fig small{display:block;color:var(--mut);font-size:13px;font-weight:600;margin-top:2px}.fig span:last-child{overflow-wrap:break-word;max-width:100%}
-.av{width:68px;height:68px;border-radius:50%;overflow:hidden;background:var(--soft);display:grid;place-items:center;color:var(--acc);transition:transform .4s var(--ease),box-shadow .25s}.av img{width:100%;height:100%;object-fit:cover;object-position:86% 30%;display:block}.av svg{width:24px;height:24px}
+.av{width:68px;height:68px;border-radius:50%;overflow:hidden;background:var(--soft);display:grid;place-items:center;color:var(--acc);transition:transform .4s var(--ease),box-shadow .25s}.av img{width:100%;height:100%;object-fit:cover;object-position:var(--x,12%) 30%;display:block}.av svg{width:24px;height:24px}
 .fig[aria-pressed=true] .av{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--acc)}.fig[aria-pressed=true]{color:var(--acc)}@media(hover:hover){.fig:hover .av{transform:scale(1.06)}.fg .fig:hover .av{transform:none}}
 .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,42vw),1fr));gap:26px 18px;margin-top:28px}.fg .fig{width:100%;justify-items:start;text-align:left;font-size:16px;font-weight:800;padding:0;border-radius:20px}.fg .av{width:100%;height:auto;aspect-ratio:16/9;border-radius:20px}.fg .fig small{font-size:14px}
 button.nm{font-weight:700;color:var(--acc);min-height:32px;border-radius:8px}
@@ -201,6 +201,11 @@ const KNOWN=[['cookies','Le pot à cookies','David Goggins','Lectures',['jDnjrG5
 const docsOf=id=>P.filter(p=>p.v.includes(id)),missOf=id=>KNOWN.filter(k=>k.v.includes(id)&&!P.some(p=>p.k===k.k)),hasDoc=v=>v.fl.includes('m')||docsOf(v.id).length>0||KNOWN.some(k=>k.v.includes(v.id));
 let cnt={},WHO=[];
 const MOD0=n=>{const w=norm(n).replace(/[^a-z0-9]+/g,' ');return KNOWN.find(k=>k.k.startsWith('module')&&w.includes(k.k))};
+// Image fixe par personne, la même dans toutes les sections ; DROITE : visage à droite de l'image
+let FV=new Map();const DROITE=new Set(['David Goggins','Andy Frisella','Robert Kiyosaki','Edmund Hulse','Dorian Yates','Alex Hormozi','Dan Peña','David Icke']);
+// Les images des Décryptages montrent le personnage de la chaîne, celles des Doublages la vraie personne
+const face=v=>(DUB.includes(v.cat)?2:0)+(v.who.length===1?1:0);
+const figs=vs=>{const m=new Map();for(const v of vs)for(const w of v.who){const f=m.get(w);if(!f)m.set(w,{w,n:1,v});else{f.n++;if(face(v)>face(f.v))f.v=v}}return[...m.values()].sort((a,b)=>b.n-a.n||a.w.localeCompare(b.w,'fr'))};
 const AVI='L’avantage invisible';
 function build(){
  for(const x of[...A,...P])if(x.cat==='Lucid'&&(x.k?.startsWith('module')||norm(String(x.who)).includes('avantage invisible')))x.cat=AVI;
@@ -209,7 +214,7 @@ function build(){
  V=[...[...md,...A.filter(a=>!md.includes(a))].map(a=>({n:0,mod:0,fl:'',raw:a.t,...a,mine:1})),...BASE];BY=new Map(V.map(v=>[v.id,v]));
  HAY=new Map(V.map(v=>[v,norm([title(v),v.raw,...v.who,v.cat].join(' '))]));
  const own=[...new Set([...A,...P].map(a=>a.cat))].filter(c=>!BC.includes(c)&&c!=='Protocoles'&&c!=='Lectures');own.forEach((c,i)=>COL[c]=EXTRA[i%EXTRA.length]);CATS=[...own,...BC];
- cnt={};V.forEach(v=>v.who.forEach(w=>cnt[w]=(cnt[w]||0)+1));WHO=Object.keys(cnt).filter(w=>cnt[w]>1).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'fr'));
+ cnt={};V.forEach(v=>v.who.forEach(w=>cnt[w]=(cnt[w]||0)+1));FV=new Map(figs(V).map(f=>[f.w,f.v]));WHO=Object.keys(cnt).filter(w=>cnt[w]>1).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'fr'));
 }
 build();
 
@@ -259,10 +264,7 @@ function list(){
  shown=0;more();
 }
 // Figures : chaque personne qui parle, avec l'image d'une de ses vidéos
-// Les images des Décryptages montrent le personnage de la chaîne, celles des Doublages la vraie personne
-const face=v=>(DUB.includes(v.cat)?2:0)+(v.who.length===1?1:0);
-const figs=vs=>{const m=new Map();for(const v of vs)for(const w of v.who){const f=m.get(w);if(!f)m.set(w,{w,n:1,v});else{f.n++;if(face(v)>face(f.v))f.v=v}}return[...m.values()].sort((a,b)=>b.n-a.n||a.w.localeCompare(b.w,'fr'))};
-const fig=f=>`<button class="fig" data-who="${esc(f.w)}" aria-pressed="${F.who===f.w}"><span class="av"><img src="${esc(img(f.v))}" alt="" loading="lazy"></span><span>${esc(f.w)}<small>${nb(f.n)}</small></span></button>`;
+const fig=f=>`<button class="fig" data-who="${esc(f.w)}" aria-pressed="${F.who===f.w}"><span class="av"${DROITE.has(f.w)?' style="--x:90%"':''}><img src="${esc(img(FV.get(f.w)||f.v))}" alt="" loading="lazy"></span><span>${esc(f.w)}<small>${nb(f.n)}</small></span></button>`;
 const strip=vs=>{const l=figs(vs);if(!l.length)return'';const a=l.slice(0,24),s=F.who&&!a.some(f=>f.w===F.who)&&l.find(f=>f.w===F.who);return`<div class="figs" role="group" aria-label="Qui parle">${`<button class="fig" data-go="figures"><span class="av">${ic('wh')}</span><span>Tous les noms</span></button>`}${(s?[s,...a]:a).map(fig).join('')}</div>`};
 function people(){const w=norm(F.q).split(/\s+/).filter(Boolean),l=figs(V).filter(f=>w.every(x=>norm(f.w).includes(x)));L=[];shown=0;
  $('browse').innerHTML=`<div class="top"><h1>Qui parle</h1><p>${l.length} nom${l.length>1?'s':''}</p></div>`+(l.length?`<div class="fg">${l.map(fig).join('')}</div>`:'<div class="empty"><h2>Aucun nom trouvé</h2><button class="btn" data-reset>Tout effacer</button></div>')}
