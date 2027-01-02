@@ -174,8 +174,10 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 .rfab:active{cursor:grabbing}
 .rwin{position:fixed;z-index:71;width:420px;height:620px;min-width:320px;min-height:360px;max-width:96vw;max-height:94vh;background:var(--bg);border:1px solid var(--bd2);border-radius:16px;overflow:hidden;display:none;flex-direction:column;resize:both;box-shadow:0 24px 70px -16px #000c}
 .rwin.open{display:flex}
-.rwin .hd{height:42px;flex:none;display:flex;align-items:center;gap:9px;padding:0 6px 0 10px;cursor:move;touch-action:none;user-select:none;border-bottom:1px solid var(--bd);background:var(--pn)}
-.rwin .hd img{width:24px;height:24px;border-radius:7px}.rwin .hd b{font-size:13.5px}.rwin .hd .sp{flex:1}
+.rwin .hd .grip{width:36px;height:4px;border-radius:99px;background:var(--bd2);margin-left:calc(50% - 36px)}
+.rwin .hd .ib{width:30px;height:30px}
+.rwin .hd{height:34px;flex:none;display:flex;align-items:center;gap:9px;padding:0 6px 0 10px;cursor:move;touch-action:none;user-select:none;border-bottom:1px solid var(--bd);background:var(--pn)}
+.rwin .hd .sp{flex:1}
 .rwin iframe{flex:1;width:100%;border:0;background:var(--bg)}
 .rwin.drag iframe{pointer-events:none}
 @media (max-width:760px){.rwin{inset:0!important;width:auto!important;height:auto!important;max-width:none;max-height:none;border-radius:0;resize:none}}
@@ -350,7 +352,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 <div class="toast" id="toast"></div>
 <input type="file" id="pick" accept="image/*" multiple hidden>
 <button class="rfab" id="rfab" title="Reply" hidden><img src="/icon-192.png?v=2" alt="Reply"></button>
-<div class="rwin" id="rwin"><div class="hd" id="rhd"><img src="/icon-192.png?v=2" alt=""><b>Reply</b><span class="sp"></span><button class="ib" id="rclose" title="Réduire">–</button></div><iframe id="rfr" title="Reply"></iframe></div>
+<div class="rwin" id="rwin"><div class="hd" id="rhd"><i class="grip"></i><span class="sp"></span><button class="ib" id="rclose" title="Réduire">–</button></div><iframe id="rfr" title="Reply"></iframe></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -1030,7 +1032,7 @@ const FFS = (() => {
   const keep = () => { try { localStorage.setItem(K, JSON.stringify(st)); } catch {} };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const place = () => {
-    const fx = clamp(st.fx ?? innerWidth - 76, 8, innerWidth - 60), fy = clamp(st.fy ?? innerHeight - 96, 8, innerHeight - 60);
+    const fx = clamp(st.fx ?? innerWidth - 66, 8, innerWidth - 60), fy = clamp(st.fy ?? Math.round(innerHeight * 0.42), 8, innerHeight - 60);
     F.style.left = fx + 'px'; F.style.top = fy + 'px';
     if (innerWidth > 760) {
       const w = clamp(st.w || 420, 320, innerWidth - 16), h = clamp(st.h || 620, 360, innerHeight - 16);
@@ -1058,7 +1060,11 @@ const FFS = (() => {
     () => { st.wx = W.offsetLeft; st.wy = W.offsetTop; keep(); });
   new ResizeObserver(() => { if (W.classList.contains('open') && innerWidth > 760) { st.w = W.offsetWidth; st.h = W.offsetHeight; keep(); } }).observe(W);
   function toggle(on) {
-    if (on && !I.src) I.src = '/?mini=1';
+    if (on && !I.src) {
+      /* ce profil n'a pas encore Reply : on le relie avec ton code de synchro, les données arrivent du cloud */
+      try { if (!localStorage.getItem('foxflowSyncCode') && CFG.syncCode) { localStorage.setItem('foxflowSyncCode', CFG.syncCode); localStorage.setItem('ffReplyFresh', '1'); localStorage.setItem('foxflowLastSync', '0'); } } catch {}
+      I.src = '/?mini=1';
+    }
     W.classList.toggle('open', on); F.hidden = on; st.open = on; keep();
   }
   $('rclose').onclick = () => toggle(false);
@@ -1070,7 +1076,7 @@ const FFS = (() => {
 })();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='eef7f3c8';
+window.REPLY_V='239ca2de';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
