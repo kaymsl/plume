@@ -108,6 +108,49 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--pn
 .vcard{display:flex;align-items:center;gap:12px;background:var(--pn2);border-radius:16px;padding:10px 12px;margin-top:8px}
 .vcard .av{width:40px;height:40px;font-size:16px}
 hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
+/* messagerie */
+.nav{display:flex;background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:4px;margin-right:8px}
+.nav button{padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px;color:var(--mu)}
+.nav button.on{background:var(--pn2);color:var(--tx)}
+.wrap.wide{max-width:1180px}
+.mbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.mbar select{width:auto;padding:8px 12px}
+.msg{display:grid;grid-template-columns:340px 1fr;gap:12px;height:calc(100vh - 170px);min-height:480px}
+.list,.thr{background:var(--pn);border:1px solid var(--bd);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.lsc{overflow-y:auto;flex:1}
+.cv{display:flex;gap:11px;padding:11px 14px;border-top:1px solid var(--bd);cursor:pointer;align-items:center}
+.cv:first-child{border-top:0}
+.cv:hover{background:var(--pn2)}.cv.sel{background:var(--pn2);box-shadow:inset 3px 0 0 var(--ac)}
+.cv .av{width:42px;height:42px;font-size:16px}
+.cv .tx{flex:1;min-width:0}
+.cv .tx b{display:flex;gap:6px;align-items:center;font-size:14px}
+.cv .tx b em{font-style:normal;font-weight:500;color:var(--mu);font-size:12px;margin-left:auto}
+.cv .tx span{display:block;font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv.need .tx span{color:var(--tx)}
+.cv .nd{width:9px;height:9px;border-radius:50%;background:var(--ac);flex:0 0 auto}
+.th{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--bd)}
+.th .av{width:40px;height:40px;font-size:16px}
+.itm{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--bd);font-size:14px}
+.itm img{width:36px;height:36px;border-radius:10px;object-fit:cover}
+.bub{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:72%;padding:9px 13px;border-radius:16px;font-size:14px;white-space:pre-wrap;word-wrap:break-word}
+.b small{display:block;font-size:11px;opacity:.6;margin-top:3px;text-align:right}
+.b.them{background:var(--pn2);align-self:flex-start;border-bottom-left-radius:6px}
+.b.me{background:var(--ac);color:#0b1026;align-self:flex-end;border-bottom-right-radius:6px}
+.b.offer{border:2px solid var(--yel)}
+.b.sys{align-self:center;background:none;color:var(--mu);font-size:12.5px;text-align:center;max-width:90%}
+.b.wait{opacity:.55}
+.qk{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0}
+.qk button{flex:0 0 auto;border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:600;color:#1b1f33;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp{display:flex;gap:8px;padding:10px 12px 12px;align-items:flex-end}
+.cmp textarea{flex:1;font:inherit;color:var(--tx);background:var(--pn2);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;resize:none;min-height:44px;max-height:140px;outline:none}
+.cmp textarea:focus{border-color:var(--ac)}
+.send{width:44px;height:44px;border-radius:14px;background:var(--ac);color:#0b1026;font-size:18px;font-weight:700;flex:0 0 auto}
+.offb{background:var(--yel);color:#1b1f33;border-radius:12px;padding:8px 14px;font-weight:700;font-size:14px}
+.ph{flex:1;display:grid;place-items:center;color:var(--mu);text-align:center;padding:20px}
+.back{display:none}
+@media (max-width:560px){.top h1 small{display:none}.top h1{font-size:16px}.top{gap:8px}.nav button{padding:7px 10px;font-size:13px}.ib{width:38px;height:38px}}
+@media (max-width:760px){.msg{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg.open .list{display:none}.msg:not(.open) .thr{display:none}.back{display:grid}}
 /* connexion */
 .login{max-width:380px;margin:14vh auto 0;text-align:center}
 .login img{width:64px;height:64px;border-radius:20px}
@@ -132,9 +175,21 @@ hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
 <section id="vApp" class="wrap" hidden>
   <div class="top">
     <img src="/icon-192.png" alt=""><h1>Reply Pilote<small>FoxFlow Reply, en automatique</small></h1>
-    <span class="sp"></span><button class="ib" id="openSet" title="Réglages">⚙︎</button>
+    <span class="sp"></span><div class="nav"><button id="tHome" class="on">Accueil</button><button id="tMsg">Messagerie</button></div><button class="ib" id="openSet" title="Réglages">⚙︎</button>
   </div>
 
+  <div id="vMsg" hidden>
+    <div class="mbar">
+      <div class="seg"><button id="fNeed" class="on">À répondre</button><button id="fAll">Toutes</button></div>
+      <select id="mAcc"></select><span class="sp"></span><button class="btn" id="mRefresh">↻ Actualiser</button>
+    </div>
+    <div class="msg" id="msgBox">
+      <div class="list"><div class="lsc" id="cvList"></div></div>
+      <div class="thr" id="thr"><div class="ph">Choisis une conversation</div></div>
+    </div>
+  </div>
+
+  <div id="vHome">
   <div class="accs" id="accs"></div>
 
   <div class="ctl">
@@ -149,6 +204,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
   <h2>Aujourd'hui</h2>
   <div class="act" id="act"></div>
   <button class="more" id="more" hidden>Tout voir</button>
+  </div>
 </section>
 
 <div class="scrim" id="scrim"></div>
@@ -244,8 +300,13 @@ auth.onAuthStateChanged(u => {
 function follow() {
   const want = new Set(CFG.accounts || []);
   for (const l of Object.keys(subs)) if (!want.has(l)) { subs[l](); delete subs[l]; delete STS[l]; }
-  for (const l of want) if (!subs[l]) subs[l] = ref('pilote-state-' + l).onSnapshot(s => { STS[l] = parse(s) || {}; merge(); });
-  merge(); toolAcc();
+  for (const l of want) if (!subs[l]) {
+    const a = ref('pilote-state-' + l).onSnapshot(s => { STS[l] = parse(s) || {}; merge(); });
+    const b = ref('pilote-inbox-' + l).onSnapshot(s => { INB[l] = parse(s) || null; paintList(); });
+    const c = ref('pilote-thread-' + l).onSnapshot(s => { THR[l] = parse(s) || null; paintThread(); });
+    subs[l] = () => { a(); b(); c(); delete INB[l]; delete THR[l]; };
+  }
+  merge(); toolAcc(); msgAcc();
 }
 function merge() {
   const all = Object.values(STS);
@@ -256,7 +317,8 @@ function merge() {
     journal: all.flatMap(x => (x.journal || []).map(j => Object.assign({ login: x.login }, j))).sort((a, b) => b.t - a.t),
     accounts: Object.fromEntries(all.filter(x => x.login).map(x => [x.login, { photo: x.photo, seen: x.seen }])),
     templates: (all.find(x => x.templates) || {}).templates || null,
-    posts: Math.max(0, ...all.map(x => x.posts || 0))
+    posts: Math.max(0, ...all.map(x => x.posts || 0)),
+    quick: (all.find(x => x.quick && x.quick.length) || {}).quick || []
   };
   paint(); fillSet();
 }
@@ -420,6 +482,105 @@ function paintSteps() {
     if ((CFG.removed || []).includes(v.login)) { const r = el('button', 'btn pri', 'Remettre dans le pilote'); r.onclick = () => save({ removed: CFG.removed.filter(x => x !== v.login), accounts: [...new Set((CFG.accounts || []).concat(v.login))] }, '@' + v.login + ' relié'); vb.append(el('span', 'sp'), r); }
   } else if (conn) { vb = el('div', 'mu'); vb.textContent = 'Connecte-toi à Vinted dans ce profil Chrome, la coche se valide toute seule.'; }
   step(!!v, conn && !v, 'Compte Vinted relié à Reply Pilote', vb);
+}
+
+/* messagerie, comme chez Bleam */
+const INB = {}, THR = {};
+let VIEW = 'home', FILTER = 'need', SEL = null, PENDING = [], liveT = 0;
+const dayHm = t => { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? hm(t) : d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }); };
+function view(v) {
+  VIEW = v; $('vHome').hidden = v !== 'home'; $('vMsg').hidden = v !== 'msg';
+  $('tHome').className = v === 'home' ? 'on' : ''; $('tMsg').className = v === 'msg' ? 'on' : '';
+  document.querySelector('#vApp').classList.toggle('wide', v === 'msg');
+  clearInterval(liveT);
+  if (v === 'msg') { const beat = () => put('pilote-live', { t: Date.now() }).catch(() => {}); beat(); liveT = setInterval(beat, 45e3); cmd('tick'); paintList(); }
+}
+$('tHome').onclick = () => view('home'); $('tMsg').onclick = () => view('msg');
+function msgAcc() { const sel = $('mAcc'), cur = sel.value; sel.replaceChildren(new Option('Tous les comptes', ''), ...(CFG.accounts || []).map(l => new Option('@' + l, l))); sel.value = cur; }
+$('mAcc').onchange = () => paintList();
+$('fNeed').onclick = () => { FILTER = 'need'; $('fNeed').className = 'on'; $('fAll').className = ''; paintList(); };
+$('fAll').onclick = () => { FILTER = 'all'; $('fAll').className = 'on'; $('fNeed').className = ''; paintList(); };
+$('mRefresh').onclick = async () => { await cmd('tick'); toast('Actualisation demandée'); };
+const avatar = (photo, name, cls = 'av') => { const a = el('div', cls); if (photo) { const i = el('img'); i.src = photo; i.alt = ''; i.onerror = () => { a.textContent = (name || '?')[0].toUpperCase(); }; a.append(i); } else a.textContent = (name || '?')[0].toUpperCase(); return a; };
+function paintList() {
+  if (VIEW !== 'msg') return;
+  const acc = $('mAcc').value;
+  let all = Object.entries(INB).filter(([l, v]) => v && (!acc || l === acc)).flatMap(([l, v]) => v.list.map(c => Object.assign({ login: l }, c)));
+  const needN = all.filter(c => c.need).length;
+  $('fNeed').textContent = 'À répondre · ' + needN;
+  if (FILTER === 'need') all = all.filter(c => c.need);
+  all.sort((a, b) => b.t - a.t);
+  const L = $('cvList'); L.replaceChildren();
+  if (!Object.keys(INB).length || !Object.values(INB).some(Boolean)) { L.append(el('div', 'ph', 'La messagerie arrive dès que l\'extension tourne sur un compte.')); return; }
+  if (!all.length) L.append(el('div', 'ph', FILTER === 'need' ? 'Personne n\'attend de réponse ✨' : 'Aucune conversation'));
+  const many = (CFG.accounts || []).length > 1;
+  all.forEach(c => {
+    const r = el('div', 'cv' + (c.need ? ' need' : '') + (SEL && SEL.id === c.id ? ' sel' : ''));
+    const tx = el('div', 'tx'), b = el('b', '', c.who || 'Conversation');
+    if (many) b.append(el('span', 'mu', '@' + c.login));
+    b.append(el('em', '', dayHm(c.t))); tx.append(b, el('span', '', c.text || ''));
+    r.append(avatar(c.photo, c.who), tx); if (c.need) r.append(el('i', 'nd'));
+    r.onclick = () => openConv(c); L.append(r);
+  });
+}
+async function openConv(c) {
+  SEL = { id: c.id, login: c.login, who: c.who, photo: c.photo }; PENDING = [];
+  $('msgBox').classList.add('open'); paintList(); paintThread();
+  await cmd('thread', { convId: c.id, login: c.login });
+}
+function paintThread() {
+  if (VIEW !== 'msg') return;
+  const T = $('thr'); const hadFocus = document.activeElement && document.activeElement.id === 'ta';
+  if (!SEL) { T.replaceChildren(el('div', 'ph', 'Choisis une conversation')); return; }
+  const d = THR[SEL.login] && String(THR[SEL.login].convId) === String(SEL.id) ? THR[SEL.login] : null;
+  T.replaceChildren();
+  const h = el('div', 'th');
+  const bk = el('button', 'ib back', '←'); bk.onclick = () => { $('msgBox').classList.remove('open'); };
+  const who = el('div', 'sp'); who.append(el('b', '', (d && d.who) || SEL.who || ''), el('div', 'mu', '@' + SEL.login));
+  h.append(bk, avatar((d && d.photo) || SEL.photo, SEL.who), who);
+  if (d && d.txId) { const ob = el('button', 'offb', 'Faire une offre'); ob.onclick = () => makeOffer(d); h.append(ob); }
+  T.append(h);
+  if (d && d.item && d.item.title) {
+    const it = el('div', 'itm'); if (d.item.photo) { const i = el('img'); i.src = d.item.photo; it.append(i); }
+    it.append(el('span', 'sp', d.item.title));
+    if (d.prices) it.append(el('span', 'mu', 'min ' + d.prices.min + ' € · idéal ' + d.prices.ideal + ' €'));
+    if (d.item.price > 0) it.append(el('b', '', d.item.price + ' €'));
+    T.append(it);
+  }
+  const B = el('div', 'bub');
+  if (!d) B.append(el('div', 'ph', 'Chargement de la conversation…'));
+  else (d.messages || []).forEach(m => { const x = el('div', 'b ' + (m.sys ? 'sys' : m.me ? 'me' : 'them') + (m.kind === 'offer' ? ' offer' : ''), m.text); if (!m.sys && m.t) x.append(el('small', '', dayHm(m.t))); B.append(x); });
+  PENDING.filter(p => !d || !(d.messages || []).some(m => m.me && m.text === p.text && m.t >= p.t - 60e3)).forEach(p => { const x = el('div', 'b me wait', p.text); x.append(el('small', '', 'envoi en cours…')); B.append(x); });
+  T.append(B);
+  const quick = ST.quick || [];
+  if (quick.length) {
+    const Q = el('div', 'qk');
+    quick.forEach(q => { const b = el('button', '', q.title || q.content); b.style.background = q.color || 'var(--lav)'; b.title = q.content; b.onclick = () => { const ta = $('ta'); ta.value = fillTpl(q.content, d); ta.focus(); grow(); }; Q.append(b); });
+    T.append(Q);
+  }
+  const C = el('div', 'cmp'), ta = el('textarea'); ta.id = 'ta'; ta.placeholder = 'Répondre'; ta.rows = 1; ta.value = DRAFT[SEL.id] || '';
+  ta.oninput = () => { DRAFT[SEL.id] = ta.value; grow(); };
+  ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendNow(); } };
+  const sb = el('button', 'send', '➤'); sb.onclick = sendNow;
+  C.append(ta, sb); T.append(C);
+  requestAnimationFrame(() => { B.scrollTop = B.scrollHeight; grow(); if (hadFocus) ta.focus(); });
+}
+const DRAFT = {};
+const grow = () => { const ta = $('ta'); if (!ta) return; ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; };
+const whenTxt = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 16 ? "durant l'après midi" : h < 19 ? 'durant la soirée' : 'demain matin'; };
+const fillTpl = (t, d) => String(t).replace(/\{(\w+)\}/g, (m, k) => k === 'date' ? whenTxt() : k === 'prix' ? (d && d.prices ? d.prices.ideal + ' €' : '') : m).replace(/\s{2,}/g, ' ').trim();
+async function sendNow() {
+  const ta = $('ta'); const text = ta.value.trim(); if (!text || !SEL) return;
+  PENDING.push({ text, t: Date.now() }); DRAFT[SEL.id] = ''; ta.value = ''; paintThread();
+  try { await cmd('send', { convId: SEL.id, login: SEL.login, text }); } catch { toast('Envoi impossible'); }
+}
+async function makeOffer(d) {
+  const sug = d.prices ? d.prices.ideal : '';
+  const v = prompt('Montant de l\'offre en €' + (d.prices ? ' (min ' + d.prices.min + ', idéal ' + d.prices.ideal + ')' : ''), sug);
+  const n = Number(String(v || '').replace(',', '.')); if (!(n > 0)) return;
+  if (d.prices && n < d.prices.min && !confirm(n + ' € est sous ton min de ' + d.prices.min + ' €. Envoyer quand même ?')) return;
+  PENDING.push({ text: 'Offre ' + n + ' €', t: Date.now() }); paintThread();
+  await cmd('offer', { convId: SEL.id, login: SEL.login, txId: d.txId, price: n }); toast('Offre à ' + n + ' € en cours d\'envoi');
 }
 
 /* diagnostic */
