@@ -1004,6 +1004,7 @@ function suggest(title) {
   for (const it of POSTS) { if (it.sold) continue; const b = norm(it.name); if (!b.length) continue; const sc = b.filter(w => a.has(w)).length / b.length; if (sc > score) { score = sc; best = it; } }
   return score >= 0.6 ? best : null;
 }
+const pnum = v => { const m = String(v ?? '').replace(',', '.').match(/\d+(\.\d+)?/); return m ? Math.round(Number(m[0])) : '–'; };
 const linkOf = (itemId, title) => { const m = (CFG.map || {})[itemId]; if (m === '') return { none: true }; const p = m && POSTS.find(x => x.id === m); if (p) return { p, ok: true }; const sg = suggest(title); return sg ? { p: sg, sug: true } : {}; };
 async function setLink(itemId, postId) { await save({ map: Object.assign({}, CFG.map || {}, { [itemId]: postId }) }); cmd('reloadReply').catch(() => {}); if (VIEW === 'art') paintArts(); else paintThread(); }
 /* choix du post-it, rangé dans l'ordre de tes post-its */
@@ -1015,7 +1016,7 @@ function pickPost(x, y, itemId) {
     const f = norm(q.value);
     const none = el('button'); none.append(el('span', '', 'Aucun post-it')); none.onclick = () => { P.remove(); setLink(itemId, ''); }; L.append(none);
     POSTS.filter(p => !p.sold && (!f.length || f.every(w => norm(p.name).some(n => n.startsWith(w))))).sort((a, b) => a.order - b.order).forEach(p => {
-      const b = el('button'); b.append(el('span', '', p.name), el('em', '', (p.min || '–') + ' · ' + (p.ideal || '–') + ' €')); b.onclick = () => { P.remove(); setLink(itemId, p.id); }; L.append(b);
+      const b = el('button'); b.append(el('span', '', p.name), el('em', '', pnum(p.min) + ' · ' + pnum(p.ideal) + ' €')); b.onclick = () => { P.remove(); setLink(itemId, p.id); }; L.append(b);
     });
   };
   q.oninput = draw; draw(); P.append(q, L); document.body.append(P);
@@ -1025,7 +1026,7 @@ function pickPost(x, y, itemId) {
 }
 function chip(itemId, title) {
   const L = linkOf(String(itemId), title);
-  const c = el('button', 'lk' + (L.ok ? ' ok' : L.sug ? ' sug' : ''), L.p ? (L.ok ? '✓ ' : '≈ ') + L.p.name + ' · ' + (L.p.min || '–') + ' / ' + (L.p.ideal || '–') + ' €' : 'Relier un post-it');
+  const c = el('button', 'lk' + (L.ok ? ' ok' : L.sug ? ' sug' : ''), L.p ? (L.ok ? '✓ ' : '≈ ') + L.p.name + ' · ' + pnum(L.p.min) + ' / ' + pnum(L.p.ideal) + ' €' : 'Relier un post-it');
   c.title = L.sug ? 'Suggestion, touche pour confirmer ou changer' : 'Changer le post-it';
   c.onclick = e => { e.stopPropagation(); const r = c.getBoundingClientRect(); pickPost(r.left, r.bottom + 6, String(itemId)); };
   return c;
@@ -1035,12 +1036,15 @@ const WRD = {};
 function paintArts() {
   const acc = $('aAcc').value || (CFG.accounts || [])[0];
   const w = WRD[acc], A = $('arts'); A.replaceChildren();
-  if (!w) { A.append(el('div', 'ph', 'Lecture de tes annonces en ligne…')); if (acc && !paintArts.asked) { paintArts.asked = true; cmd('wardrobe', { login: acc }).catch(() => {}); } return; }
+  /* liste absente, ancienne (plus de 6 h) ou sans photos : l'extension la relit */
+  const stale = !w || Date.now() - (w.t || 0) > 6 * 3600e3 || (w.items || []).some(i => !i.photo);
+  if (stale && acc && paintArts.asked !== acc) { paintArts.asked = acc; cmd('wardrobe', { login: acc }).catch(() => {}); }
+  if (!w) { A.append(el('div', 'ph', 'Lecture de tes annonces en ligne…')); return; }
   const items = w.items || [];
   const linked = items.filter(i => linkOf(String(i.id), i.title).ok).length;
   $('aInfo').textContent = linked + ' / ' + items.length + ' reliés';
   items.forEach(i => {
-    const r = el('div', 'art'), im = el('img'); im.src = i.photo || ''; im.alt = ''; im.loading = 'lazy';
+    const r = el('div', 'art'), im = el('img'); im.alt = ''; im.loading = 'lazy'; if (i.photo) im.src = i.photo; else im.style.visibility = 'hidden'; im.onerror = () => { im.style.visibility = 'hidden'; };
     const tx = el('div', 'tx'); tx.append(el('b', '', i.title || ''), el('em', '', (i.price ? i.price + ' €' : '')), document.createElement('br'), chip(i.id, i.title));
     r.append(im, tx); A.append(r);
   });
@@ -1053,7 +1057,7 @@ $('aLink').onclick = async () => {
   await save({ map: Object.assign({}, CFG.map || {}, add) }, Object.keys(add).length + ' articles reliés'); cmd('reloadReply').catch(() => {}); paintArts();
 };
 $('aLoad').onclick = () => { const acc = $('aAcc').value || (CFG.accounts || [])[0]; cmd('wardrobe', { login: acc }); toast('Lecture des annonces…'); };
-$('aAcc').onchange = () => { paintArts.asked = false; paintArts(); };
+$('aAcc').onchange = () => paintArts();
 /* clic droit sur une conversation : épingler (3 au plus), archiver */
 function ctxMenu(x, y, c) {
   document.querySelectorAll('.cm').forEach(m => m.remove());
@@ -1234,7 +1238,7 @@ const FFS = (() => {
 })();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='e525621b';
+window.REPLY_V='06e92fec';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
