@@ -153,6 +153,32 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 .atts button{position:absolute;top:-5px;right:-5px;width:20px;height:20px;border-radius:50%;background:var(--pn2);border:1px solid var(--bd2);color:var(--tx);font-size:11px;padding:0;display:grid;place-items:center}
 .att{width:40px;height:40px;border-radius:var(--r);background:var(--pn2);border:1px solid var(--bd2);color:var(--tx);font-size:19px;flex:none;display:grid;place-items:center;padding:0}
 .thr.drop{box-shadow:inset 0 0 0 2px var(--ac)}
+/* offres, comme sur Vinted */
+.b.ofc{background:#EEF1F5;color:#1b1f33;box-shadow:none;padding:9px 13px;min-width:150px}
+.b.ofc.me{background:#EEF1F5;color:#1b1f33;border-bottom-right-radius:4px}
+.b.ofc .pr{font-size:15px;font-weight:700}.b.ofc .pr s{font-weight:500;color:#8a93a8;margin-left:7px;font-size:14px}
+.b.ofc .stt{font-size:12.5px;color:#4a5370;margin-top:1px}
+.b.ofc small{color:#7a83a0;opacity:1}
+.b.ofc .oa .c{color:#1b1f33;border-color:#c9cfdc}
+.seen{align-self:flex-end;font:10.5px var(--mono);color:var(--mu);margin:-3px 2px 0}
+/* sons */
+.snd{display:flex;gap:6px;flex-wrap:wrap}
+.snd button{height:32px;padding:0 13px;border-radius:99px;border:1px solid var(--bd2);font-size:12.5px;color:var(--tx)}
+.snd button.on{background:var(--ac);color:#0e1330;border-color:var(--ac);font-weight:700}
+.vol{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:var(--pn2);outline:none;margin:6px 0}
+.vol::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ac);border:0;cursor:pointer}
+.vol::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ac);border:0}
+/* mini Reply, déplaçable */
+.rfab{position:fixed;z-index:70;width:52px;height:52px;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px -8px #000a,0 0 0 1px var(--bd2);cursor:grab;touch-action:none;user-select:none;padding:0;background:var(--pn)}
+.rfab img{width:100%;height:100%;display:block;pointer-events:none}
+.rfab:active{cursor:grabbing}
+.rwin{position:fixed;z-index:71;width:420px;height:620px;min-width:320px;min-height:360px;max-width:96vw;max-height:94vh;background:var(--bg);border:1px solid var(--bd2);border-radius:16px;overflow:hidden;display:none;flex-direction:column;resize:both;box-shadow:0 24px 70px -16px #000c}
+.rwin.open{display:flex}
+.rwin .hd{height:42px;flex:none;display:flex;align-items:center;gap:9px;padding:0 6px 0 10px;cursor:move;touch-action:none;user-select:none;border-bottom:1px solid var(--bd);background:var(--pn)}
+.rwin .hd img{width:24px;height:24px;border-radius:7px}.rwin .hd b{font-size:13.5px}.rwin .hd .sp{flex:1}
+.rwin iframe{flex:1;width:100%;border:0;background:var(--bg)}
+.rwin.drag iframe{pointer-events:none}
+@media (max-width:760px){.rwin{inset:0!important;width:auto!important;height:auto!important;max-width:none;max-height:none;border-radius:0;resize:none}}
 .qk{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0}
 .qk button{--cb:#7C9CFF;flex:none;padding:3px 10px;border:1px solid color-mix(in srgb,var(--cb) 55%,transparent);border-radius:999px;background:color-mix(in srgb,var(--cb) 10%,transparent);color:var(--cb);font-size:12px;font-weight:500;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp{display:flex;gap:8px;padding:10px 12px 12px;align-items:flex-end}
@@ -248,7 +274,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 
   <div id="vMsg" hidden>
     <div class="mbar">
-      <div class="seg"><button id="fNeed" class="on">À répondre</button><button id="fAll">Toutes</button></div>
+      <div class="seg"><button id="fNeed" class="on">À répondre</button><button id="fAll">Toutes</button><button id="fArc" title="Archivées">Archives</button></div>
       <select id="mAcc"></select><span class="sp"></span><span class="mu" id="mTotal" style="font-family:var(--mono);font-size:11px"></span><button class="ib" id="mHist" title="Recharger toute la messagerie Vinted">⇊</button><button class="ib" id="mRefresh" title="Actualiser">↻</button>
     </div>
     <div class="progs" id="progs"></div>
@@ -274,9 +300,9 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
   <div class="top"><h1>Réglages</h1><span class="sp"></span><button class="ib" id="closeSet">✕</button></div>
 
   <div class="grp"><b>Extension Chrome</b>
-    <div class="row"><span class="mu sp">Relie l'extension d'un profil Chrome avec un code, sans mot de passe.</span><button class="btn pri" id="codeBtn">Code de connexion</button></div>
+    <div class="row"><span class="mu sp">Un code par profil Chrome</span><button class="btn pri" id="codeBtn">Code de connexion</button></div>
     <div class="row"><span class="mu sp" id="extV">Dernière version</span><a class="btn" href="/reply-pilote.zip" download style="text-decoration:none">Télécharger</a></div>
-    <div class="mu">Mise à jour automatique : double-clique une fois sur « Mise à jour automatique » dans le dossier reply-pilote. Ensuite l'extension se met à jour toute seule.</div>
+
   </div>
 
   <div class="grp"><b>Synchro Reply</b>
@@ -287,22 +313,26 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 
   <div class="grp"><b>Comptes Vinted</b>
     <div class="chips" id="chips"></div>
-    <div class="mu" style="margin-top:10px">Un compte s'ajoute tout seul dès que l'extension le voit ouvert. Pour en ajouter un, utilise « Ajouter un compte » sur l'accueil.</div>
+
   </div>
 
-  <div class="grp"><b>Adresses Vinted</b>
+  <div class="grp" hidden><b>Adresses Vinted</b>
     <div class="mu">L'extension relève sur ton compte les adresses que Vinted utilise pour la messagerie. Si Vinted les change, je les corrige à distance.</div>
     <div class="row"><button class="btn" id="discBtn">Relever maintenant</button><button class="btn" id="discCopy">Copier le rapport</button></div>
     <div class="mu" id="discTxt" style="font-family:var(--mono);font-size:11px;white-space:pre-wrap"></div>
   </div>
 
-  <div class="grp"><b>Téléphone pro</b>
-    <div class="row"><span class="mu sp" id="phTxt"></span><button class="btn" id="phBtn">Relier</button></div>
+  <div class="grp"><b>Notifications</b>
+    <div class="row"><span class="sp">Ordinateur</span><button class="sw" id="nOn" aria-label="Notifications sur l'ordinateur"></button></div>
+    <div class="row"><span class="sp">Téléphone pro <span class="mu" id="phTxt"></span></span><button class="btn" id="phBtn">Relier</button></div>
+    <div class="snd" id="snd"></div>
+    <input type="range" class="vol" id="vol" min="0" max="1" step="0.05" aria-label="Volume">
+    <div class="row"><span class="sp"></span><button class="btn" id="nTest">Tester</button></div>
   </div>
 
   <div class="grp"><b>Horaires</b>
     <div class="row"><select id="startH"></select><span class="mu">à</span><select id="endH"></select></div>
-    <div class="mu" style="margin-top:8px">Favoris en 2 à 5 min, offres en 1 à 2 min. L'expédition annoncée suit l'heure toute seule.</div>
+
   </div>
 
   <div class="row" style="margin-top:20px"><span class="mu sp" id="who"></span><button class="btn" id="out">Déconnexion</button></div>
@@ -319,6 +349,8 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 <div class="dlg" id="dlg"><div class="bx"><h3 id="dlgT"></h3><p id="dlgP"></p><input id="dlgI" inputmode="decimal" hidden><div class="hint" id="dlgH"></div><div class="row"><button class="btn" id="dlgN">Annuler</button><button class="btn pri" id="dlgY">OK</button></div></div></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="pick" accept="image/*" multiple hidden>
+<button class="rfab" id="rfab" title="Reply" hidden><img src="/icon-192.png?v=2" alt="Reply"></button>
+<div class="rwin" id="rwin"><div class="hd" id="rhd"><img src="/icon-192.png?v=2" alt=""><b>Reply</b><span class="sp"></span><button class="ib" id="rclose" title="Réduire">–</button></div><iframe id="rfr" title="Reply"></iframe></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -397,9 +429,11 @@ $('out').onclick = () => { closeSet(); auth.signOut(); };
 auth.onAuthStateChanged(u => {
   unsub.forEach(f => f()); unsub = []; U = u;
   $('vLogin').hidden = !!u; $('vApp').hidden = !u;
+  if (u) setTimeout(() => window.showMini && showMini(), 0); else { $('rfab').hidden = true; $('rwin').classList.remove('open'); }
   if (!u) return;
   $('who').textContent = u.email;
   loadResell();
+  unsub.push(ref('pilote-archive').onSnapshot(s => { ARC = parse(s) || {}; paintList(); }));
   unsub.push(ref('pilote-config').onSnapshot(s => { const c = parse(s); if (c) CFG = Object.assign({}, DEF, c); if (c && !CFG.chan) save({ chan: [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('') }); follow(); followAcks(); fillSet(); paint(); }));
   unsub.push(() => { Object.values(subs).forEach(f => f()); subs = {}; STS = {}; });
 });
@@ -536,7 +570,15 @@ function fillSet(force) {
   const a = document.activeElement;
   if (force || !(a && $('drw').contains(a) && a.tagName === 'INPUT')) { $('syncCode').value = CFG.syncCode || ''; }
   $('startH').value = CFG.startH; $('endH').value = CFG.endH;
-  $('phTxt').textContent = CFG.ntfyTopic ? 'Relié, les notifications arrivent aussi sur le téléphone' : 'Notifications sur le PC seulement';
+  $('phTxt').textContent = CFG.ntfyTopic ? '· relié' : '';
+  $('nOn').classList.toggle('on', CFG.notifOn !== false);
+  const sn = $('snd'); sn.replaceChildren();
+  [['none', 'Aucun'], ['lueur', 'Lueur'], ['renard', 'Renard'], ['cristal', 'Cristal'], ['minuit', 'Minuit'], ['plume', 'Plume']].forEach(([k, n]) => {
+    const b = el('button', (CFG.sound || 'lueur') === k ? 'on' : '', n);
+    b.onclick = () => { FFS.play(k, CFG.vol ?? 0.7); save({ sound: k }); };
+    sn.append(b);
+  });
+  if (document.activeElement !== $('vol')) $('vol').value = CFG.vol ?? 0.7;
   $('phBtn').textContent = CFG.ntfyTopic ? 'Voir le code' : 'Relier';
   const ch = $('chips'); ch.replaceChildren();
   (CFG.accounts || []).forEach(l => { const c = el('span', 'chip', '@' + l); const x = el('button', '', '✕'); x.onclick = async () => { if (await dialog('Retirer @' + l + ' ?', 'Rien ne partira plus sur ce compte.', { ok: 'Retirer' })) save({ accounts: CFG.accounts.filter(v => v !== l), removed: (CFG.removed || []).concat(l) }, 'Compte retiré'); }; c.append(x); ch.append(c); });
@@ -548,6 +590,10 @@ function fillSet(force) {
     const r = el('div', 'tpl'); r.append(el('em', '', n), el('span', T[k] ? '' : 'nok', T[k] || 'introuvable dans Reply, texte par défaut')); box.append(r);
   });
 }
+$('nOn').onclick = () => save({ notifOn: CFG.notifOn === false });
+$('vol').oninput = e => { CFG.vol = Number(e.target.value); };
+$('vol').onchange = e => { save({ vol: Number(e.target.value) }); FFS.play(CFG.sound || 'lueur', Number(e.target.value)); };
+$('nTest').onclick = async () => { FFS.play(CFG.sound || 'lueur', CFG.vol ?? 0.7); await cmd('testNotif'); toast('Notification envoyée'); };
 $('phBtn').onclick = async () => {
   let t = CFG.ntfyTopic;
   if (!t) { t = 'ffpilote-' + crypto.getRandomValues(new Uint32Array(2)).join('').slice(0, 14); await save({ ntfyTopic: t }); }
@@ -681,8 +727,9 @@ function view(v) {
 $('tHome').onclick = () => view('home'); $('tMsg').onclick = () => view('msg');
 function msgAcc() { const sel = $('mAcc'), cur = sel.value; sel.replaceChildren(new Option('Tous les comptes', ''), ...(CFG.accounts || []).map(l => new Option('@' + l, l))); sel.value = cur; }
 $('mAcc').onchange = () => paintList();
-$('fNeed').onclick = () => { FILTER = 'need'; $('fNeed').className = 'on'; $('fAll').className = ''; paintList(); };
-$('fAll').onclick = () => { FILTER = 'all'; $('fAll').className = 'on'; $('fNeed').className = ''; paintList(); };
+$('fNeed').onclick = () => { FILTER = 'need'; $('fNeed').className = 'on'; $('fAll').className = ''; $('fArc').className = ''; paintList(); };
+$('fAll').onclick = () => { FILTER = 'all'; $('fAll').className = 'on'; $('fNeed').className = ''; $('fArc').className = ''; paintList(); };
+$('fArc').onclick = () => { FILTER = 'arc'; $('fArc').className = 'on'; $('fNeed').className = ''; $('fAll').className = ''; paintList(); };
 $('mRefresh').onclick = async () => { await cmd('tick'); toast('Actualisation demandée'); };
 $('mHist').onclick = async () => {
   const logins = $('mAcc').value ? [$('mAcc').value] : (CFG.accounts || []);
@@ -729,7 +776,7 @@ function paintProg() {
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = EXTV || '0.9.3', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = EXTV || '0.10.0', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
@@ -754,21 +801,24 @@ function paintList() {
   if (VIEW !== 'msg') return;
   const acc = $('mAcc').value;
   let all = Object.entries(INB).filter(([l, v]) => v && (!acc || l === acc)).flatMap(([l, v]) => v.list.map(c => Object.assign({ login: l }, c)));
+  const arcN = all.filter(isArc).length;
+  if (FILTER === 'arc') all = all.filter(isArc); else all = all.filter(c => !isArc(c));
   const needN = all.filter(c => c.need).length;
   $('mTotal').textContent = all.length + ' conversations';
-  $('fNeed').textContent = 'À répondre · ' + needN;
+  $('fNeed').textContent = 'À répondre · ' + (FILTER === 'arc' ? Object.values(INB).filter(Boolean).flatMap(v => v.list).filter(c => c.need && !isArc(c)).length : needN);
+  $('fArc').textContent = arcN ? 'Archives · ' + arcN : 'Archives';
   if (FILTER === 'need') all = all.filter(c => c.need);
   all.sort((a, b) => b.t - a.t);
   const L = $('cvList'); L.replaceChildren();
   if (!Object.keys(INB).length || !Object.values(INB).some(Boolean)) { L.append(el('div', 'ph', 'La messagerie arrive dès que l\'extension tourne sur un compte.')); return; }
-  if (!all.length) L.append(el('div', 'ph', FILTER === 'need' ? 'Personne n\'attend de réponse ✨' : 'Aucune conversation'));
+  if (!all.length) L.append(el('div', 'ph', FILTER === 'need' ? 'Personne n\'attend de réponse ✨' : FILTER === 'arc' ? 'Aucune archive' : 'Aucune conversation'));
   const many = (CFG.accounts || []).length > 1;
   all.forEach(c => {
     const r = el('div', 'cv' + (c.need ? ' need' : '') + (SEL && SEL.id === c.id ? ' sel' : ''));
     const tx = el('div', 'tx'), b = el('b', '', c.who || 'Conversation');
     if (many) b.append(el('span', 'mu', '@' + c.login));
     b.append(el('em', '', dayHm(c.t))); tx.append(b, el('span', '', c.text || ''));
-    r.append(avatar(c.photo, c.who), tx); if (c.need) r.append(el('i', 'nd'));
+    r.append(avatar(c.photo, c.who), tx); if (c.unread && !READ.has(String(c.id))) r.append(el('i', 'nd'));
     r.onclick = () => openConv(c); L.append(r);
   });
 }
@@ -776,7 +826,8 @@ async function openConv(c) {
   if (!SEL || SEL.id !== c.id) ATT = [];
   SEL = { id: c.id, login: c.login, who: c.who, photo: c.photo, asked: Date.now() };
   $('msgBox').classList.add('open'); paintList(); paintThread();
-  beat(); await cmd('thread', { convId: c.id, login: c.login });
+  READ.add(String(c.id)); paintList();
+  beat(); await cmd('thread', { convId: c.id, login: c.login, read: true });
 }
 function paintThread() {
   if (VIEW !== 'msg') return;
@@ -791,6 +842,8 @@ function paintThread() {
   const bk = el('button', 'ib back', '←'); bk.onclick = () => { $('msgBox').classList.remove('open'); };
   const who = el('div', 'sp'); who.append(el('b', '', (d && d.who) || SEL.who || ''), el('div', 'mu', '@' + SEL.login));
   h.append(bk, avatar((d && d.photo) || SEL.photo, SEL.who), who);
+  { const row = { id: SEL.id, login: SEL.login, t: (d && d.upd) || 0 }; const arc = isArc(Object.assign(row, (INB[SEL.login] && INB[SEL.login].list.find(r => String(r.id) === String(SEL.id))) || {}));
+    const ab = el('button', 'ib', arc ? '⤒' : '⤓'); ab.title = arc ? 'Désarchiver' : 'Archiver'; ab.onclick = () => archive(SEL, !arc); h.append(ab); }
   if (d && d.txId) { const ob = el('button', 'offb', 'Faire une offre'); ob.onclick = () => makeOffer(d); h.append(ob); }
   T.append(h);
   if (d && d.item && d.item.title) {
@@ -803,13 +856,19 @@ function paintThread() {
   const B = el('div', 'bub');
   if (!d) {
     const late = SEL.asked && Date.now() - SEL.asked > 25e3;
-    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.9.3') + '.' : 'Chargement de la conversation…'));
+    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.10.0') + '.' : 'Chargement de la conversation…'));
     if (!late) { clearTimeout(paintThread._t); paintThread._t = setTimeout(paintThread, 26e3); }
   }
   else (d.messages || []).forEach(m => {
-    const x = el('div', 'b ' + (m.sys ? 'sys' : m.me ? 'me' : 'them') + (m.kind === 'offer' ? ' offer' : '') + (GONE.has(m.mid) ? ' gone' : ''));
+    const card = m.kind === 'offer' && m.price > 0;
+    const x = el('div', 'b ' + (m.sys ? 'sys' : m.me ? 'me' : 'them') + (card ? ' ofc' : m.kind === 'offer' ? ' offer' : '') + (GONE.has(m.mid) ? ' gone' : ''));
     if (m.photos && m.photos.length) { const g = el('div', 'ph2'); m.photos.forEach(u => { const i = el('img'); i.src = u; i.alt = ''; i.loading = 'lazy'; i.onclick = () => window.open(u, '_blank'); g.append(i); }); x.append(g); }
-    if (m.text) x.append(document.createTextNode(m.text));
+    if (card) {
+      const pr = el('div', 'pr', eur(m.price)); if (m.op > m.price) pr.append(el('s', '', eur(m.op)));
+      x.append(pr);
+      const stt = m.status || (m.cur ? 'En attente' : '');
+      if (stt) x.append(el('div', 'stt', stt));
+    } else if (m.text) x.append(document.createTextNode(m.text));
     if (!m.sys && m.t) x.append(el('small', '', dayHm(m.t)));
     if (m.me && m.del) { const k = el('button', 'x', '✕'); k.title = 'Supprimer'; k.onclick = e => { e.stopPropagation(); removeMsg(m); }; x.append(k); x.onclick = () => x.classList.toggle('tap'); }
     if (m.oid && m.open && d.txId && !DONEO.has(m.oid)) {
@@ -818,13 +877,15 @@ function paintThread() {
     }
     B.append(x);
   });
+  if (d) { const ms = (d.messages || []).filter(m => !m.sys); const lm = ms[ms.length - 1]; if (lm && lm.me && d.seen) B.append(el('div', 'seen', 'Vu')); }
   const shown = t => d && (d.messages || []).some(m => m.me && m.text === t.text && m.t >= t.t - 90e3);
   PENDING = PENDING.filter(p => !(ACK[p.id] && ACK[p.id].ok === true && (shown(p) || Date.now() - p.t > 20e3)));
   PENDING.filter(p => p.conv === SEL.id && !shown(p)).forEach(p => {
     const a = ACK[p.id], late = !a && Date.now() - p.t > 15e3;
     const x = el('div', 'b me ' + (a && a.ok === false || late ? 'fail' : 'wait'));
     if (p.photos && p.photos.length) { const g = el('div', 'ph2'); p.photos.forEach(u => { const i = el('img'); i.src = u; g.append(i); }); x.append(g); }
-    if (p.text) x.append(document.createTextNode(p.text));
+    if (p.price) { x.classList.add('ofc'); const pr = el('div', 'pr', eur(p.price)); if (p.op > p.price) pr.append(el('s', '', eur(p.op))); x.append(pr); }
+    else if (p.text) x.append(document.createTextNode(p.text));
     x.append(el('small', '', a ? (a.ok === true ? '✓' : a.ok === false ? 'échec · ' + (a.err || '') : 'envoi…') : late ? 'l\'extension de @' + SEL.login + ' ne répond pas' : 'envoi…'));
     if (a && a.ok === false || late) { x.style.cursor = 'pointer'; x.title = 'Renvoyer'; x.onclick = () => { PENDING = PENDING.filter(q => q !== p); if (p.retry) p.retry(); }; }
     B.append(x);
@@ -860,6 +921,18 @@ const grow = () => { const ta = $('ta'); if (!ta) return; ta.style.height = 'aut
 const whenTxt = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 16 ? "durant l'après midi" : h < 19 ? 'durant la soirée' : 'demain matin'; };
 const fillTpl = (t, d) => String(t).replace(/\{(\w+)\}/g, (m, k) => k === 'date' ? whenTxt() : k === 'prix' ? (d && d.prices ? d.prices.ideal + ' €' : '') : m).replace(/\s{2,}/g, ' ').trim();
 let ATT = [];
+const eur = n => Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const READ = new Set();
+/* archives du pilote (Vinted n'est pas touché) : une conversation revient seule si l'acheteuse réécrit */
+let ARC = {};
+const isArc = c => { const a = ARC[c.login] && ARC[c.login][c.id]; return !!a && !((c.t || 0) > a); };
+async function archive(c, on) {
+  ARC[c.login] = ARC[c.login] || {};
+  if (on) ARC[c.login][c.id] = Date.now(); else delete ARC[c.login][c.id];
+  if (on) { SEL = null; $('msgBox').classList.remove('open'); }
+  paintList(); paintThread(); toast(on ? 'Archivée' : 'Désarchivée');
+  try { await put('pilote-archive', ARC); } catch { toast('Archive non enregistrée'); }
+}
 const GONE = new Set(), DONEO = new Set();
 /* photos : réduites à 1600 px comme sur Vinted, jusqu'à 6 */
 async function shrink(file) {
@@ -917,15 +990,87 @@ async function makeOffer(d) {
   const v = await dialog('Faire une offre', d.item && d.item.title ? d.item.title : '', { ok: 'Envoyer l\'offre', value: String(sug), placeholder: 'Montant en €', hints: d.prices ? [{ label: 'min ' + d.prices.min + ' €', value: d.prices.min }, { label: 'idéal ' + d.prices.ideal + ' €', value: d.prices.ideal }] : [] });
   const n = Number(String(v || '').replace(',', '.')); if (!(n > 0)) return;
   if (d.prices && n < d.prices.min && !(await dialog(n + ' € est sous ton min', 'Ton prix min est ' + d.prices.min + ' €. Envoyer quand même ?', { ok: 'Envoyer quand même' }))) return;
-  const p = { text: 'Offre ' + n + ' €', t: Date.now(), conv: SEL.id, id: 'offer-' + rid() };
+  const p = { text: 'Offre ' + n + ' €', price: n, op: d.item && d.item.price, t: Date.now(), conv: SEL.id, id: 'offer-' + rid() };
   p.retry = () => makeOffer(d);
   PENDING.push(p); paintThread();
   await cmdId(p.id, 'offer', { convId: SEL.id, login: SEL.login, txId: d.txId, price: n }).catch(() => { ACK[p.id] = { ok: false, err: 'pas de connexion' }; paintThread(); });
 }
 
 
+/* FoxFlow, 5 sons de notification (créés à la volée, aucun fichier) */
+const FFS = (() => {
+  let ctx = null;
+  const ac = () => (ctx = ctx || new (self.AudioContext || self.webkitAudioContext)());
+  function tone(c, out, f, t0, dur, type = 'sine', peak = 1, att = 0.01) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + att); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  const S = {
+    lueur(c, o, t) { tone(c, o, 659.3, t, 0.5, 'sine', 0.8, 0.02); tone(c, o, 987.8, t + 0.16, 0.7, 'sine', 0.7, 0.02); },
+    renard(c, o, t) { [784, 987.8, 1174.7].forEach((f, i) => tone(c, o, f, t + i * 0.085, 0.22, 'triangle', 0.7)); },
+    cristal(c, o, t) { tone(c, o, 1318.5, t, 1.3, 'sine', 0.7, 0.005); tone(c, o, 2637, t, 0.7, 'sine', 0.25, 0.005); tone(c, o, 1975.5, t + 0.12, 1.1, 'sine', 0.35, 0.005); },
+    minuit(c, o, t) { const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.connect(o); tone(c, lp, 392, t, 1.0, 'sine', 0.8, 0.08); tone(c, lp, 587.3, t + 0.05, 1.0, 'sine', 0.55, 0.08); tone(c, lp, 784, t + 0.1, 0.9, 'triangle', 0.25, 0.08); },
+    plume(c, o, t) { tone(c, o, 880, t, 0.28, 'triangle', 0.8, 0.004); tone(c, o, 1320, t + 0.06, 0.24, 'sine', 0.35, 0.004); }
+  };
+  async function play(name, vol = 0.7) {
+    if (!S[name]) return;
+    const c = ac(); if (c.state === 'suspended') await c.resume().catch(() => {});
+    const out = c.createGain(); out.gain.value = Math.max(0, Math.min(1, vol)) * 0.6; out.connect(c.destination);
+    S[name](c, out, c.currentTime + 0.02);
+  }
+  return { play, names: ['lueur', 'renard', 'cristal', 'minuit', 'plume'] };
+})();
+
+/* mini Reply : une icône que tu déplaces où tu veux, qui s'ouvre en fenêtre (prix, post-its, messages) */
+(() => {
+  const F = $('rfab'), W = $('rwin'), H = $('rhd'), I = $('rfr');
+  const K = 'ffMiniReply', st = (() => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch { return {}; } })();
+  const keep = () => { try { localStorage.setItem(K, JSON.stringify(st)); } catch {} };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const place = () => {
+    const fx = clamp(st.fx ?? innerWidth - 76, 8, innerWidth - 60), fy = clamp(st.fy ?? innerHeight - 96, 8, innerHeight - 60);
+    F.style.left = fx + 'px'; F.style.top = fy + 'px';
+    if (innerWidth > 760) {
+      const w = clamp(st.w || 420, 320, innerWidth - 16), h = clamp(st.h || 620, 360, innerHeight - 16);
+      W.style.width = w + 'px'; W.style.height = h + 'px';
+      W.style.left = clamp(st.wx ?? innerWidth - w - 24, 8, innerWidth - w - 8) + 'px'; W.style.top = clamp(st.wy ?? 80, 8, innerHeight - 60) + 'px';
+    }
+  };
+  function drag(el, onMove, onEnd) {
+    el.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('button:not(.rfab)') && e.target !== F && !F.contains(e.target)) return;
+      const sx = e.clientX, sy = e.clientY; let moved = false;
+      el.setPointerCapture(e.pointerId); W.classList.add('drag');
+      const mv = ev => { const dx = ev.clientX - sx, dy = ev.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 4) moved = true; if (moved) onMove(dx, dy); };
+      const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); W.classList.remove('drag'); onEnd(moved); };
+      el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    });
+  }
+  let bx = 0, by = 0;
+  F.addEventListener('pointerdown', () => { bx = F.offsetLeft; by = F.offsetTop; });
+  drag(F, (dx, dy) => { F.style.left = clamp(bx + dx, 4, innerWidth - 56) + 'px'; F.style.top = clamp(by + dy, 4, innerHeight - 56) + 'px'; },
+    moved => { if (moved) { st.fx = F.offsetLeft; st.fy = F.offsetTop; keep(); } else toggle(true); });
+  let wx = 0, wy = 0;
+  H.addEventListener('pointerdown', () => { wx = W.offsetLeft; wy = W.offsetTop; });
+  drag(H, (dx, dy) => { W.style.left = clamp(wx + dx, 4 - W.offsetWidth + 80, innerWidth - 80) + 'px'; W.style.top = clamp(wy + dy, 4, innerHeight - 42) + 'px'; },
+    () => { st.wx = W.offsetLeft; st.wy = W.offsetTop; keep(); });
+  new ResizeObserver(() => { if (W.classList.contains('open') && innerWidth > 760) { st.w = W.offsetWidth; st.h = W.offsetHeight; keep(); } }).observe(W);
+  function toggle(on) {
+    if (on && !I.src) I.src = '/?mini=1';
+    W.classList.toggle('open', on); F.hidden = on; st.open = on; keep();
+  }
+  $('rclose').onclick = () => toggle(false);
+  addEventListener('resize', place);
+  window.showMini = () => { F.hidden = !!st.open; place(); if (st.open) toggle(true); };
+  /* prix ou messages changés dans Reply : l'extension les relit tout de suite */
+  let rt = 0;
+  addEventListener('storage', e => { if (!/^foxflow-v.*-data$/.test(e.key || '')) return; clearTimeout(rt); rt = setTimeout(() => cmd('reloadReply').catch(() => {}), 2500); });
+})();
+
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='8097e60e';
+window.REPLY_V='eef7f3c8';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>

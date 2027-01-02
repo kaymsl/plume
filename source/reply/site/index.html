@@ -41,6 +41,8 @@ aside{overflow:hidden}
 @media(max-width:600px){.sheet{border-radius:20px 20px 0 0}}
 
 /* Pilote, intégré à Reply */
+body.mini #pilBtn,body.mini #pilV{display:none!important}
+body.mini{font-size:14px}
 #pilV{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .25s var(--ease)}
 #pilV.open{opacity:1;pointer-events:auto}
 #pilV .pb{display:flex;align-items:center;gap:12px;max-width:1200px;width:100%;margin:0 auto;padding:20px 20px 0}
@@ -474,6 +476,7 @@ textarea.in{height:auto;min-height:70px;padding:9px 11px;resize:vertical;line-he
 const KEY='foxflow-v1.26.12-data', HKEY='ffReplyHistory', DRAFT='ffReplyDraft', LTS='ffReplyLocalTs';
 const SEED={libraries:[],customMessages:[],items:[],varMemory:{},settings:{urssafRate:12.3}};
 const $=id=>document.getElementById(id);
+const MINI=new URLSearchParams(location.search).has('mini');if(MINI){document.documentElement.classList.add('mini');if(document.body)document.body.classList.add('mini');else addEventListener('DOMContentLoaded',()=>document.body.classList.add('mini'))}
 const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}},del(k){try{localStorage.removeItem(k)}catch{}}};
 const VARS=[['prix','Prix'],['date','Date'],['article','Article'],['heure','Heure'],['acheteur','Acheteur']];
 const VLAB=Object.fromEntries(VARS);
@@ -502,6 +505,7 @@ let S=null;
 {const raw=ls.get(KEY);let ok=null;try{ok=raw&&normalize(JSON.parse(raw))}catch{}S=ok||normalize(SEED)||normalize({});if(!ok)ls.set(KEY,JSON.stringify(S))}
 
 /* historique persistant (30 états) */
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue||e.newValue===JSON.stringify(S))return;try{const n=normalize(JSON.parse(e.newValue));if(n){S=n;renderAll()}}catch{}});
 function hist(){try{return JSON.parse(ls.get(HKEY)||'[]')}catch{return[]}}
 function pushHist(label,raw){const h=hist();if(h[0]&&h[0].d===raw)return;h.unshift({t:Date.now(),l:label,d:raw});while(h.length>30)h.pop();if(!ls.set(HKEY,JSON.stringify(h))){h.length=10;ls.set(HKEY,JSON.stringify(h))}}
 
@@ -948,7 +952,7 @@ renderAll();
 const Sync=(()=>{
   const cfg={apiKey:"AIzaSyB5F6VxcdwGwO5SegFmuGwpNkgSgURd2Ps",authDomain:"foxfl0w.firebaseapp.com",databaseURL:"https://foxfl0w-default-rtdb.europe-west1.firebasedatabase.app",projectId:"foxfl0w",storageBucket:"foxfl0w.firebasestorage.app",messagingSenderId:"710357940694",appId:"1:710357940694:web:5ce9aaef1f657e5b1b4c77"};
   let db=null,ref=null,tm=0,ackTm=0,queued=null,state='off',lastOk=0,why='';
-  const dev=(()=>{let d=ls.get('foxflowDeviceId');if(!d){d='dev-'+Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('foxflowDeviceId',d)}return d})();
+  const dev=MINI?'mini-'+Math.random().toString(36).slice(2):(()=>{let d=ls.get('foxflowDeviceId');if(!d){d='dev-'+Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('foxflowDeviceId',d)}return d})();
   const code=()=>ls.get('foxflowSyncCode')||'';
   const path=c=>'foxflowSync/'+c.trim().toLowerCase().replace(/[.#$\[\]\/\s]+/g,'-');
   const hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
@@ -1020,7 +1024,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(lo
   if(new URLSearchParams(location.search).has('pilote'))openP();})();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='8097e60e';
+window.REPLY_V='eef7f3c8';
 (()=>{let shown=false;async function checkUpd(){if(shown||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
