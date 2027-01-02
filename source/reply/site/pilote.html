@@ -577,7 +577,7 @@ function paintProg() {
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = '0.6.3', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = '0.6.4', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
