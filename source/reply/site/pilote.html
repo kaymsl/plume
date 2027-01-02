@@ -709,7 +709,7 @@ function paintProg() {
     } else if (p.done && p.error) {
       r.classList.add('err'); fill.style.width = '100%'; txt = 'arrêté · ' + p.error + (p.count ? ' · ' + p.count + ' conversations déjà chargées' : '');
     } else if (p.done) {
-      r.classList.add('ok'); fill.style.width = '100%'; txt = '✓ ' + p.count + ' conversations chargées';
+      r.classList.add('ok'); fill.style.width = '100%'; txt = '✓ ' + p.count;
     } else if (Date.now() - p.t > 120e3) {
       r.classList.add('err'); fill.style.width = '100%'; txt = 'bloqué depuis ' + Math.round((Date.now() - p.t) / 60e3) + ' min · vérifie que Chrome est ouvert sur Vinted';
     } else if (p.entries) {
@@ -720,23 +720,23 @@ function paintProg() {
       fill.style.width = Math.max(2, Math.round(100 * p.page / p.total)) + '%'; txt = (p.loaded || p.count) + ' conversations · page ' + p.page + ' sur ' + p.total;
     } else {
       /* Vinted lit sa messagerie par curseur, sans annoncer le total : le compteur est réel, la barre avance tant que ça charge */
-      bar.classList.add('ind'); txt = (p.loaded || p.count || 0) + ' conversations chargées · page ' + (p.page || 0) + ' · chargement…';
+      bar.classList.add('ind'); txt = (p.loaded || p.count || 0) + ' conversations…';
     }
     r.dataset.l = l;
     r.append(avatar(photoFor(l, (ST.accounts && ST.accounts[l] || {}).photo), l), el('b', '', '@' + l), bar, el('small', '', txt));
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = EXTV || '0.9.0', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = EXTV || '0.9.1', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
     let msg = '';
-    if (!st || !st.seen) msg = 'extension pas encore connectée sur le profil Chrome de ce compte';
-    else if (Date.now() - st.seen > 7 * 60e3) msg = 'pas de nouvelles depuis ' + Math.round((Date.now() - st.seen) / 60e3) + ' min, Chrome est fermé ou le PC en veille';
-    else if (older(st.version, LAST)) msg = 'extension en ' + (st.version || '?') + ', la ' + LAST + ' s\'installe toute seule si la mise à jour automatique est activée, sinon télécharge-la dans Réglages';
-    else if (h.messagerie && !h.messagerie.ok) msg = 'Vinted refuse la lecture de la messagerie (' + (h.messagerie.status ? 'HTTP ' + h.messagerie.status : h.messagerie.err) + ')';
-    else if (!INB[l]) msg = 'première synchro en cours…';
+    if (!st || !st.seen) msg = 'extension non connectée';
+    else if (Date.now() - st.seen > 7 * 60e3) msg = 'hors ligne · ' + Math.round((Date.now() - st.seen) / 60e3) + ' min';
+    else if (older(st.version, LAST)) msg = (st.version || '?') + ' → ' + LAST + ' · mise à jour…';
+    else if (h.messagerie && !h.messagerie.ok) msg = 'Vinted refuse · ' + (h.messagerie.status ? 'HTTP ' + h.messagerie.status : h.messagerie.err);
+    else if (!INB[l]) msg = 'synchro…';
     if (!msg) continue;
     const r = el('div', 'prog err'); r.dataset.l = l;
     r.append(avatar(photoFor(l, (ST.accounts && ST.accounts[l] || {}).photo), l), el('b', '', '@' + l), el('small', '', msg));
@@ -801,7 +801,7 @@ function paintThread() {
   const B = el('div', 'bub');
   if (!d) {
     const late = SEL.asked && Date.now() - SEL.asked > 25e3;
-    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.9.0') + '.' : 'Chargement de la conversation…'));
+    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.9.1') + '.' : 'Chargement de la conversation…'));
     if (!late) { clearTimeout(paintThread._t); paintThread._t = setTimeout(paintThread, 26e3); }
   }
   else (d.messages || []).forEach(m => {
@@ -923,7 +923,7 @@ async function makeOffer(d) {
 
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='c17ece33';
+window.REPLY_V='9ccf6489';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
