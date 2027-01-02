@@ -135,7 +135,22 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 .b.me{background:var(--ac);color:#0e1330;align-self:flex-end;border-bottom-right-radius:4px}
 .b.offer{box-shadow:inset 0 0 0 2px hsl(60 85% 72%)}
 .b.sys{align-self:center;background:none;color:var(--mu);font-size:12px;text-align:center;max-width:90%}
-.b.wait{opacity:.55}
+.b.wait{opacity:.6}
+.b.fail{opacity:1;box-shadow:inset 0 0 0 1.5px var(--err)}.b.fail small{color:#ffb3b3;opacity:1}
+.b.gone{display:none}
+.b{position:relative}
+.b .ph2{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px;margin:-2px -4px 4px}
+.b .ph2 img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;display:block;cursor:zoom-in;background:#0002}
+.b .x{position:absolute;top:-8px;left:-8px;width:22px;height:22px;border-radius:50%;background:var(--pn);border:1px solid var(--bd2);color:var(--mu);font-size:12px;line-height:1;display:none;place-items:center;padding:0}
+.b.me:hover .x,.b.me.tap .x{display:grid}.b .x:hover{color:var(--err);border-color:var(--err)}
+.oa{display:flex;gap:6px;margin-top:8px}
+.oa button{flex:1;height:32px;border-radius:9px;font-size:12.5px;font-weight:700;padding:0 10px}
+.oa .y{background:var(--ok);color:#0b1026}.oa .c{background:transparent;border:1px solid var(--bd2);color:var(--tx)}
+.atts{display:flex;gap:6px;padding:8px 12px 0;overflow-x:auto}
+.atts div{position:relative;flex:none}.atts img{width:54px;height:54px;object-fit:cover;border-radius:10px;display:block}
+.atts button{position:absolute;top:-5px;right:-5px;width:20px;height:20px;border-radius:50%;background:var(--pn2);border:1px solid var(--bd2);color:var(--tx);font-size:11px;padding:0;display:grid;place-items:center}
+.att{width:40px;height:40px;border-radius:var(--r);background:var(--pn2);border:1px solid var(--bd2);color:var(--tx);font-size:19px;flex:none;display:grid;place-items:center;padding:0}
+.thr.drop{box-shadow:inset 0 0 0 2px var(--ac)}
 .qk{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0}
 .qk button{--cb:#7C9CFF;flex:none;padding:3px 10px;border:1px solid color-mix(in srgb,var(--cb) 55%,transparent);border-radius:999px;background:color-mix(in srgb,var(--cb) 10%,transparent);color:var(--cb);font-size:12px;font-weight:500;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp{display:flex;gap:8px;padding:10px 12px 12px;align-items:flex-end}
@@ -146,7 +161,9 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 .ph{flex:1;display:grid;place-items:center;color:var(--mu);text-align:center;padding:20px;font-size:13px}
 .back{display:none}
 @media (max-width:560px){.top h1,.top img{display:none}.wrap{padding:16px 14px 70px}.seg button,.nav button{padding:0 8px;font-size:12px}}
-@media (max-width:760px){.msg{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg.open .list{display:none}.msg:not(.open) .thr{display:none}.back{display:inline-flex}}
+@media (max-width:760px){.msg{grid-template-columns:1fr;height:calc(100dvh - 150px);min-height:0}.msg.open .list{display:none}.msg:not(.open) .thr{display:none}.back{display:inline-flex}
+  .b{max-width:86%;font-size:14.5px}.cmp textarea{font-size:16px}.send,.att{width:44px;height:44px}.cv{padding:12px}.b .x{display:grid;opacity:.75}
+  .mbar{gap:6px;margin-bottom:8px}.mbar .mu{display:none}}
 
 
 /* listes déroulantes arrondies (remplacent la liste carrée de Windows) */
@@ -230,7 +247,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
   <div id="vMsg" hidden>
     <div class="mbar">
       <div class="seg"><button id="fNeed" class="on">À répondre</button><button id="fAll">Toutes</button></div>
-      <select id="mAcc"></select><span class="sp"></span><span class="mu" id="mTotal" style="font-family:var(--mono);font-size:11px"></span><button class="btn" id="mHist" title="Recharger toute la messagerie Vinted">Tout recharger</button><button class="btn" id="mRefresh">↻ Actualiser</button>
+      <select id="mAcc"></select><span class="sp"></span><span class="mu" id="mTotal" style="font-family:var(--mono);font-size:11px"></span><button class="ib" id="mHist" title="Recharger toute la messagerie Vinted">⇊</button><button class="ib" id="mRefresh" title="Actualiser">↻</button>
     </div>
     <div class="progs" id="progs"></div>
     <div class="msg" id="msgBox">
@@ -299,6 +316,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 </div></div>
 <div class="dlg" id="dlg"><div class="bx"><h3 id="dlgT"></h3><p id="dlgP"></p><input id="dlgI" inputmode="decimal" hidden><div class="hint" id="dlgH"></div><div class="row"><button class="btn" id="dlgN">Annuler</button><button class="btn pri" id="dlgY">OK</button></div></div></div>
 <div class="toast" id="toast"></div>
+<input type="file" id="pick" accept="image/*" multiple hidden>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -318,11 +336,34 @@ const ref = d => db.collection('users').doc(U.uid).collection('kv').doc(d);
 const parse = s => { try { return s && s.exists ? JSON.parse(s.data().j) : null; } catch { return null; } };
 const put = (d, v) => ref(d).set({ j: JSON.stringify(v), t: Date.now() }, { merge: true });
 async function save(patch, msg) { Object.assign(CFG, patch); paint(); try { await put('pilote-config', CFG); if (msg) toast(msg); } catch { toast('FoxFlow a refusé l\'enregistrement'); } }
+/* ligne directe avec l'extension (Realtime Database) : l'envoi part à la seconde ; FoxFlow en secours */
+const RT = 'https://foxfl0w-default-rtdb.europe-west1.firebasedatabase.app/foxflowSync';
+const safeL = l => String(l).replace(/[.#$\[\]\/]/g, '_');
+const rtB = l => CFG.chan ? RT + '/plc-' + CFG.chan + '/' + safeL(l) : '';
+const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 async function cmd(type, extra = {}) {
-  let list = parse(await ref('pilote-cmd').get()) || [];
-  list = list.filter(c => Date.now() - c.t < 15 * 60e3);
-  list.push(Object.assign({ id: type + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7), type, t: Date.now() }, extra));
-  await put('pilote-cmd', list);
+  const c = Object.assign({ id: type + '-' + rid(), type, t: Date.now() }, extra);
+  const to = extra.login ? [extra.login] : (CFG.accounts || []);
+  if (CFG.chan) await Promise.all(to.map(l => fetch(rtB(l) + '/cmd/' + c.id + '.json', { method: 'PUT', body: JSON.stringify(c) }).catch(() => {})));
+  try {
+    let list = parse(await ref('pilote-cmd').get()) || [];
+    list = list.filter(x => Date.now() - x.t < 15 * 60e3); list.push(c);
+    await put('pilote-cmd', list);
+  } catch {}
+  return c.id;
+}
+/* réponses de l'extension : reçu, envoyé, ou la raison de l'échec */
+const ACK = {}, ackSubs = {};
+function followAcks() {
+  for (const l of Object.keys(ackSubs)) if (!(CFG.accounts || []).includes(l) || !CFG.chan) { ackSubs[l].close(); delete ackSubs[l]; }
+  if (!CFG.chan) return;
+  for (const l of CFG.accounts || []) if (!ackSubs[l]) {
+    const es = new EventSource(rtB(l) + '/ack.json');
+    const on = e => { try { const m = JSON.parse(e.data); const add = (id, v) => { if (!v) return; ACK[id] = v; if (v.ok !== null) setTimeout(() => fetch(rtB(l) + '/ack/' + id + '.json', { method: 'DELETE' }).catch(() => {}), 60e3); if (v.ok === false) toast('Échec · ' + (v.err || '')); };
+      if (m.path === '/') Object.entries(m.data || {}).forEach(([k, v]) => add(k, v)); else add(m.path.slice(1).split('/')[0], m.data); paintThread(); } catch {} };
+    es.addEventListener('put', on); es.addEventListener('patch', on);
+    ackSubs[l] = es;
+  }
 }
 
 
@@ -357,7 +398,7 @@ auth.onAuthStateChanged(u => {
   if (!u) return;
   $('who').textContent = u.email;
   loadResell();
-  unsub.push(ref('pilote-config').onSnapshot(s => { const c = parse(s); if (c) CFG = Object.assign({}, DEF, c); follow(); fillSet(); paint(); }));
+  unsub.push(ref('pilote-config').onSnapshot(s => { const c = parse(s); if (c) CFG = Object.assign({}, DEF, c); if (c && !CFG.chan) save({ chan: [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('') }); follow(); followAcks(); fillSet(); paint(); }));
   unsub.push(() => { Object.values(subs).forEach(f => f()); subs = {}; STS = {}; });
 });
 
@@ -686,7 +727,7 @@ function paintProg() {
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = EXTV || '0.8.1', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = EXTV || '0.9.0', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
@@ -730,7 +771,8 @@ function paintList() {
   });
 }
 async function openConv(c) {
-  SEL = { id: c.id, login: c.login, who: c.who, photo: c.photo, asked: Date.now() }; PENDING = [];
+  if (!SEL || SEL.id !== c.id) ATT = [];
+  SEL = { id: c.id, login: c.login, who: c.who, photo: c.photo, asked: Date.now() };
   $('msgBox').classList.add('open'); paintList(); paintThread();
   beat(); await cmd('thread', { convId: c.id, login: c.login });
 }
@@ -759,11 +801,33 @@ function paintThread() {
   const B = el('div', 'bub');
   if (!d) {
     const late = SEL.asked && Date.now() - SEL.asked > 25e3;
-    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.8.1') + '.' : 'Chargement de la conversation…'));
+    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.9.0') + '.' : 'Chargement de la conversation…'));
     if (!late) { clearTimeout(paintThread._t); paintThread._t = setTimeout(paintThread, 26e3); }
   }
-  else (d.messages || []).forEach(m => { const x = el('div', 'b ' + (m.sys ? 'sys' : m.me ? 'me' : 'them') + (m.kind === 'offer' ? ' offer' : ''), m.text); if (!m.sys && m.t) x.append(el('small', '', dayHm(m.t))); B.append(x); });
-  PENDING.filter(p => !d || !(d.messages || []).some(m => m.me && m.text === p.text && m.t >= p.t - 60e3)).forEach(p => { const x = el('div', 'b me wait', p.text); x.append(el('small', '', 'envoi en cours…')); B.append(x); });
+  else (d.messages || []).forEach(m => {
+    const x = el('div', 'b ' + (m.sys ? 'sys' : m.me ? 'me' : 'them') + (m.kind === 'offer' ? ' offer' : '') + (GONE.has(m.mid) ? ' gone' : ''));
+    if (m.photos && m.photos.length) { const g = el('div', 'ph2'); m.photos.forEach(u => { const i = el('img'); i.src = u; i.alt = ''; i.loading = 'lazy'; i.onclick = () => window.open(u, '_blank'); g.append(i); }); x.append(g); }
+    if (m.text) x.append(document.createTextNode(m.text));
+    if (!m.sys && m.t) x.append(el('small', '', dayHm(m.t)));
+    if (m.me && m.del) { const k = el('button', 'x', '✕'); k.title = 'Supprimer'; k.onclick = e => { e.stopPropagation(); removeMsg(m); }; x.append(k); x.onclick = () => x.classList.toggle('tap'); }
+    if (m.oid && m.open && d.txId && !DONEO.has(m.oid)) {
+      const a = el('div', 'oa'), y = el('button', 'y', 'Accepter'), c2 = el('button', 'c', 'Contre-offre');
+      y.onclick = () => acceptOffer(d, m); c2.onclick = () => makeOffer(d); a.append(y, c2); x.append(a);
+    }
+    B.append(x);
+  });
+  const shown = t => d && (d.messages || []).some(m => m.me && m.text === t.text && m.t >= t.t - 90e3);
+  PENDING = PENDING.filter(p => !(ACK[p.id] && ACK[p.id].ok === true && (shown(p) || Date.now() - p.t > 20e3)));
+  PENDING.filter(p => p.conv === SEL.id && !shown(p)).forEach(p => {
+    const a = ACK[p.id], late = !a && Date.now() - p.t > 15e3;
+    const x = el('div', 'b me ' + (a && a.ok === false || late ? 'fail' : 'wait'));
+    if (p.photos && p.photos.length) { const g = el('div', 'ph2'); p.photos.forEach(u => { const i = el('img'); i.src = u; g.append(i); }); x.append(g); }
+    if (p.text) x.append(document.createTextNode(p.text));
+    x.append(el('small', '', a ? (a.ok === true ? '✓' : a.ok === false ? 'échec · ' + (a.err || '') : 'envoi…') : late ? 'l\'extension de @' + SEL.login + ' ne répond pas' : 'envoi…'));
+    if (a && a.ok === false || late) { x.style.cursor = 'pointer'; x.title = 'Renvoyer'; x.onclick = () => { PENDING = PENDING.filter(q => q !== p); if (p.retry) p.retry(); }; }
+    B.append(x);
+  });
+  if (PENDING.some(p => p.conv === SEL.id && !ACK[p.id])) { clearTimeout(paintThread._p); paintThread._p = setTimeout(paintThread, 16e3); }
   T.append(B);
   const quick = ST.quick || [];
   if (quick.length) {
@@ -771,34 +835,95 @@ function paintThread() {
     quick.forEach(q => { const b = el('button', '', q.title || q.content); b.style.setProperty('--cb', vivid(q.color || '#E3DCFF')); b.title = q.content; b.onclick = () => { const ta = $('ta'); ta.value = fillTpl(q.content, d); ta.focus(); grow(); }; Q.append(b); });
     T.append(Q);
   }
-  const C = el('div', 'cmp'), ta = el('textarea'); ta.id = 'ta'; ta.placeholder = 'Répondre'; ta.rows = 1; ta.value = DRAFT[SEL.id] || '';
+  if (ATT.length) {
+    const A = el('div', 'atts');
+    ATT.forEach((p, i) => { const w = el('div'), im = el('img'), k = el('button', '', '✕'); im.src = p.b64; k.onclick = () => { ATT.splice(i, 1); paintThread(); }; w.append(im, k); A.append(w); });
+    T.append(A);
+  }
+  const C = el('div', 'cmp'), ta = el('textarea'); ta.id = 'ta'; ta.placeholder = 'Message'; ta.rows = 1; ta.value = DRAFT[SEL.id] || '';
   ta.oninput = () => { DRAFT[SEL.id] = ta.value; grow(); };
-  ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendNow(); } };
+  ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !matchMedia('(pointer:coarse)').matches) { e.preventDefault(); sendNow(); } };
+  ta.onpaste = e => { const f = [...(e.clipboardData && e.clipboardData.files || [])].filter(x => /^image\//.test(x.type)); if (f.length) { e.preventDefault(); addPhotos(f); } };
+  const ab = el('button', 'att', '＋'); ab.title = 'Photos'; ab.onclick = () => $('pick').click();
   const sb = el('button', 'send', '➤'); sb.onclick = sendNow;
-  C.append(ta, sb); T.append(C);
+  C.append(ab, ta, sb); T.append(C);
   requestAnimationFrame(() => { B.scrollTop = B.scrollHeight; grow(); if (hadFocus) ta.focus(); });
 }
 const DRAFT = {};
+$('pick').onchange = e => { addPhotos(e.target.files); e.target.value = ''; };
+$('thr').addEventListener('dragover', e => { if (SEL) { e.preventDefault(); $('thr').classList.add('drop'); } });
+$('thr').addEventListener('dragleave', () => $('thr').classList.remove('drop'));
+$('thr').addEventListener('drop', e => { e.preventDefault(); $('thr').classList.remove('drop'); addPhotos(e.dataTransfer.files); });
 const grow = () => { const ta = $('ta'); if (!ta) return; ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; };
 const whenTxt = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 16 ? "durant l'après midi" : h < 19 ? 'durant la soirée' : 'demain matin'; };
 const fillTpl = (t, d) => String(t).replace(/\{(\w+)\}/g, (m, k) => k === 'date' ? whenTxt() : k === 'prix' ? (d && d.prices ? d.prices.ideal + ' €' : '') : m).replace(/\s{2,}/g, ' ').trim();
+let ATT = [];
+const GONE = new Set(), DONEO = new Set();
+/* photos : réduites à 1600 px comme sur Vinted, jusqu'à 6 */
+async function shrink(file) {
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.86);
+}
+async function addPhotos(files) {
+  if (!SEL) return;
+  for (const f of [...files].filter(x => /^image\//.test(x.type)).slice(0, 6 - ATT.length)) { try { ATT.push({ b64: await shrink(f), type: 'image/jpeg' }); } catch { toast('Photo illisible'); } }
+  paintThread();
+}
 async function sendNow() {
-  const ta = $('ta'); const text = ta.value.trim(); if (!text || !SEL) return;
-  PENDING.push({ text, t: Date.now() }); DRAFT[SEL.id] = ''; ta.value = ''; paintThread();
-  try { await cmd('send', { convId: SEL.id, login: SEL.login, text }); } catch { toast('Envoi impossible'); }
+  const ta = $('ta'); const text = ta.value.trim(); if ((!text && !ATT.length) || !SEL) return;
+  const photos = ATT.splice(0); const conv = SEL.id, login = SEL.login;
+  if (photos.length && !CFG.chan) { toast('Photos · mets l\'extension à jour'); ATT = photos; return; }
+  DRAFT[conv] = ''; ta.value = '';
+  const go = async () => {
+    const p = { text, photos: photos.map(x => x.b64), t: Date.now(), conv, retry: go };
+    p.id = 'send-' + rid(); PENDING.push(p); paintThread();
+    try {
+      const files = [];
+      for (const ph of photos) { const fid = rid(); const r = await fetch(rtB(login) + '/files/' + fid + '.json', { method: 'PUT', body: JSON.stringify(ph) }); if (!r.ok) throw 0; files.push(fid); }
+      await cmdId(p.id, 'send', { convId: conv, login, text, files });
+    } catch { ACK[p.id] = { ok: false, err: 'pas de connexion' }; paintThread(); }
+  };
+  go();
+}
+/* même commande, avec l'identifiant déjà affiché dans la bulle */
+async function cmdId(id, type, extra) {
+  const c = Object.assign({ id, type, t: Date.now() }, extra);
+  if (CFG.chan) { const r = await fetch(rtB(extra.login) + '/cmd/' + id + '.json', { method: 'PUT', body: JSON.stringify(c) }); if (!r.ok) throw 0; }
+  try { let list = parse(await ref('pilote-cmd').get()) || []; list = list.filter(x => Date.now() - x.t < 15 * 60e3); list.push(c); await put('pilote-cmd', list); } catch { if (!CFG.chan) throw 0; }
+}
+async function acceptOffer(d, m) {
+  const low = d.prices && m.price < d.prices.min;
+  if (!(await dialog('Accepter ' + m.price + ' € ?', low ? 'Sous ton min (' + d.prices.min + ' €).' : '', { ok: 'Accepter' }))) return;
+  DONEO.add(m.oid);
+  const p = { text: 'Offre de ' + m.price + ' € acceptée', t: Date.now(), conv: SEL.id, id: 'accept-' + rid() };
+  p.retry = () => { DONEO.delete(m.oid); acceptOffer(d, m); };
+  PENDING.push(p); paintThread();
+  await cmdId(p.id, 'accept', { convId: SEL.id, login: SEL.login, txId: d.txId, oid: m.oid, price: m.price }).catch(() => { ACK[p.id] = { ok: false, err: 'pas de connexion' }; paintThread(); });
+}
+async function removeMsg(m) {
+  if (!(await dialog('Supprimer ce message ?', 'Il disparaît aussi chez l\'acheteur.', { ok: 'Supprimer' }))) return;
+  GONE.add(m.mid); paintThread();
+  const id = 'remove-' + rid();
+  try { await cmdId(id, 'remove', { convId: SEL.id, login: SEL.login, mid: m.mid, eid: m.eid }); } catch { GONE.delete(m.mid); toast('Suppression impossible'); paintThread(); return; }
+  const chk = setInterval(() => { const a = ACK[id]; if (!a || a.ok === null) return; clearInterval(chk); if (a.ok === false) { GONE.delete(m.mid); paintThread(); } }, 700);
 }
 async function makeOffer(d) {
   const sug = d.prices ? d.prices.ideal : '';
   const v = await dialog('Faire une offre', d.item && d.item.title ? d.item.title : '', { ok: 'Envoyer l\'offre', value: String(sug), placeholder: 'Montant en €', hints: d.prices ? [{ label: 'min ' + d.prices.min + ' €', value: d.prices.min }, { label: 'idéal ' + d.prices.ideal + ' €', value: d.prices.ideal }] : [] });
   const n = Number(String(v || '').replace(',', '.')); if (!(n > 0)) return;
   if (d.prices && n < d.prices.min && !(await dialog(n + ' € est sous ton min', 'Ton prix min est ' + d.prices.min + ' €. Envoyer quand même ?', { ok: 'Envoyer quand même' }))) return;
-  PENDING.push({ text: 'Offre ' + n + ' €', t: Date.now() }); paintThread();
-  await cmd('offer', { convId: SEL.id, login: SEL.login, txId: d.txId, price: n }); toast('Offre à ' + n + ' € en cours d\'envoi');
+  const p = { text: 'Offre ' + n + ' €', t: Date.now(), conv: SEL.id, id: 'offer-' + rid() };
+  p.retry = () => makeOffer(d);
+  PENDING.push(p); paintThread();
+  await cmdId(p.id, 'offer', { convId: SEL.id, login: SEL.login, txId: d.txId, price: n }).catch(() => { ACK[p.id] = { ok: false, err: 'pas de connexion' }; paintThread(); });
 }
 
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='135e47f3';
+window.REPLY_V='c17ece33';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
