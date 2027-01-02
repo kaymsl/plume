@@ -45,6 +45,10 @@ body.embed .top img,body.embed .top h1{display:none}
 .sent{display:grid;gap:4px;margin-bottom:24px}.sr{display:flex;gap:10px;align-items:baseline;font-size:13px;padding:7px 12px;background:var(--pn);border:1px solid var(--bd);border-radius:10px}.sr time{font:12px var(--mono);color:var(--ac);flex:none}.sr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sr em{font:11px var(--mono);color:var(--mu);font-style:normal;flex:none}
 .card time.at{font:11.5px var(--mono);color:var(--ac)}
 .card .by{font-size:12.5px;color:var(--mu);margin-top:-2px}.card .by b{color:var(--tx);font-weight:600}
+.ib.inf{width:28px;height:28px;border-radius:50%;font:700 13px Georgia,serif;font-style:italic;margin-left:2px}
+.chart{max-width:560px;max-height:88vh;overflow-y:auto;scrollbar-width:none}.chart::-webkit-scrollbar{display:none}
+.chart h4{margin:16px 0 6px;font-size:13.5px;color:var(--ac)}.chart p,.chart li{font-size:13px;line-height:1.55;color:var(--tx)}.chart ul{margin:0;padding-left:18px}.chart li{margin:3px 0}
+.chart q{color:var(--mu)}.chart .tg{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--pn2);border-radius:10px;padding:9px 12px;margin-top:6px;font-size:13px}
 .crown{display:grid;gap:10px;background:var(--pn);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px;margin-bottom:18px}
 .crown .big{display:flex;align-items:baseline;gap:10px}.crown .big b{font-size:26px;font-weight:700}.crown .big span{color:var(--mu);font-size:13px}
 .crown .wk{display:flex;gap:6px;flex-wrap:wrap}.crown .wk span{font:11.5px var(--mono);color:var(--mu);border:1px solid var(--bd2);border-radius:99px;padding:3px 9px}.crown .wk span b{color:var(--tx)}
@@ -312,7 +316,7 @@ body.msgv{overflow:hidden}
 <section id="vApp" class="wrap" hidden>
   <div class="top">
     <img src="/icon-192.png?v=2" alt=""><h1>FoxFlow <b>Pilote</b></h1>
-    <span class="sp"></span><div class="tctl"><button class="sw" id="sw" aria-label="Pilote en marche ou en pause"></button><div class="seg"><button id="mDraft" title="Tu valides chaque envoi">Manuel</button><button id="mAuto" title="Les envois partent seuls">Auto</button></div></div><div class="nav"><button id="tHome" class="on">Accueil</button><button id="tMsg">Messagerie</button><button id="tArt">Articles</button></div><button class="ib" id="openSet" title="Réglages">⚙︎</button>
+    <span class="sp"></span><div class="tctl"><button class="sw" id="sw" aria-label="Pilote en marche ou en pause"></button><div class="seg"><button id="mDraft" title="Tu valides chaque envoi">Manuel</button><button id="mAuto" title="Les envois partent seuls">Auto</button></div><button class="ib inf" id="mInfo" title="La charte du mode Auto">i</button></div><div class="nav"><button id="tHome" class="on">Accueil</button><button id="tMsg">Messagerie</button><button id="tArt">Articles</button></div><button class="ib" id="openSet" title="Réglages">⚙︎</button>
   </div>
 
   <div id="vMsg" hidden>
@@ -397,6 +401,10 @@ body.msgv{overflow:hidden}
   <button class="btn pri" id="copyLink" style="width:100%;padding:12px">Copier le lien d'ajout</button>
 </div></div>
 <div class="dlg" id="dlg"><div class="bx"><h3 id="dlgT"></h3><p id="dlgP"></p><input id="dlgI" inputmode="decimal" hidden><div class="hint" id="dlgH"></div><div class="row"><button class="btn" id="dlgN">Annuler</button><button class="btn pri" id="dlgY">OK</button></div></div></div>
+<div class="modal" id="chartM"><div class="mbox chart">
+  <div class="row"><b style="font-size:17px">La charte du pilote</b><span class="sp"></span><button class="ib" id="chartX">✕</button></div>
+  <div id="chartB"></div>
+</div></div>
 <div class="toast" id="toast"></div>
 <div class="pops" id="pops"></div>
 <input type="file" id="pick" accept="image/*" multiple hidden>
@@ -626,6 +634,40 @@ function card(d) {
   return c;
 }
 $('sw').onclick = () => save({ paused: !CFG.paused }, CFG.paused ? 'C\'est reparti' : 'En pause');
+/* la charte exacte, telle que l'extension l'applique (les chiffres viennent de tes réglages) */
+function chart() {
+  const B = $('chartB'); B.replaceChildren();
+  const h = t => B.append(el('h4', '', t));
+  const ul = items => { const u = el('ul'); items.forEach(x => u.append(el('li', '', x))); B.append(u); };
+  B.append(el('p', '', 'En Auto, tout part seul. En Manuel, la même chose arrive en carte à valider. Toujours entre ' + CFG.startH + ' h et ' + CFG.endH + ' h, à partir de tes post-its reliés (onglet Articles).'));
+  h('Délai');
+  ul(['Chaque réponse part entre 35 et 75 secondes après l\'événement, donc toujours dans les 2 minutes.', 'Entre deux envois : 15 à 40 secondes, 30 envois par heure et 200 par jour au plus.']);
+  h('Un like');
+  ul(['Idéal assez loin du prix affiché : « Bonjour, ravie que l\'article vous intéresse, je vous fais cette offre avec plaisir ! » + une offre à ton idéal.',
+      'Article à 250 € ou plus, ou idéal à moins de 10 € du prix affiché, ou aucun post-it relié : « Bonjour, ravie que l\'article vous intéresse, n\'hésitez pas en cas de questionnements ✨ », sans offre.',
+      'Si tu discutes déjà avec cette personne sur cet article : rien ne part, tu es prévenue.',
+      'Like vieux de plus de 30 min (PC éteint) : carte à valider, jamais d\'envoi en retard.']);
+  h('+ l\'expédition');
+  ul(['« Expédition possible … », ou « Pour ma part, comme je dois déstocker la maison je peux vous l\'expédier … » pour Stapelstein, Modu, Aarke, Monsieur Cuisine, Babybrezza, jouets et encombrants.',
+      'Matin : dans la journée / lors de ma pause déjeuner. Midi (12 h à 17 h) : cet après-midi / durant la soirée. Soir : demain matin / d\'ici demain / durant la matinée demain. Vendredi soir et samedi : durant le week-end. Dimanche : ce soir / lundi / en début de semaine.']);
+  h('Une offre reçue');
+  ul(['À ton idéal ou plus : acceptée, avec ton message d\'acceptation et l\'expédition.', 'Jusqu\'à 10 € sous ton idéal : proposition à l\'idéal.', 'Plus bas : l\'idéal d\'abord, puis à la 2e offre le milieu entre son offre et ta dernière proposition. Jamais sous ton min, jamais de refus.']);
+  h('Un message');
+  ul(['« Est-il possible de l\'envoyer à domicile ? » → ta réponse colissimo ou chronopost.', '« Des photos supplémentaires ? » → « Oui bien sûr, je vous envoie cela dès que possible » + notification pour toi.',
+      '« Mon budget est très juste » → « Je comprends, je peux vous faire un dernier prix à … » + l\'offre, au milieu entre ton min et ton idéal.', '« Acceptez-vous les offres ? » → « Oui, bien sûr nous pouvons discuter les prix, quel est votre budget ? »',
+      '« Toujours disponible ? » → « Bonjour, oui il est toujours disponible ✨ » + l\'expédition.', '« Vous l\'expédiez quand ? » → « Oui bien sûr ! » + le moment d\'expédition.',
+      'Toute autre question (dimensions, garantie, état…) : rien ne part, notification importante pour que tu répondes.', '« Non merci », « trop cher pour moi » : le pilote ne parle plus dans cette conversation.']);
+  h('La relance');
+  const tg = el('div', 'tg'); tg.append(el('span', '', '« Êtes-vous toujours intéressée ? » 5 à 10 min après un « Vu » sans réponse, une seule fois par conversation, seulement pendant une négociation (jamais après une offre acceptée, une vente, un refus ou un merci).'));
+  const sw = el('button', 'sw' + (CFG.relanceOn !== false ? ' on' : '')); sw.setAttribute('aria-label', 'Relance'); sw.onclick = () => { save({ relanceOn: CFG.relanceOn === false }, CFG.relanceOn === false ? 'Relance activée' : 'Relance coupée'); sw.classList.toggle('on'); };
+  tg.append(sw); B.append(tg);
+  h('Une vente');
+  ul(['« Félicitations ! Ton article est vendu ✨ », +1 👑, bouton bordereau, compte de la semaine sur l\'Accueil.', 'Ensuite plus aucun envoi automatique dans cette conversation, sauf la date d\'expédition si on te la demande. Chaque message t\'est notifié.']);
+  h('Jamais');
+  ul(['Rien quand tu es acheteuse.', 'Jamais sous ton min, jamais de refus d\'offre.', 'Pause de sécurité de 30 min si Vinted freine (vérification, restriction). Si ta session Vinted expire, l\'extension la renouvelle seule.']);
+  $('chartM').classList.add('open');
+}
+$('mInfo').onclick = chart; $('chartX').onclick = () => $('chartM').classList.remove('open');
 $('mDraft').onclick = () => save({ mode: 'draft' }, 'Mode Manuel, tu valides chaque envoi');
 $('mAuto').onclick = async () => { if (CFG.mode !== 'auto' && await dialog('Passer en Auto ?', 'Les envois partiront seuls pendant tes horaires.', { ok: 'Passer en Auto' })) save({ mode: 'auto' }, 'Mode Auto'); };
 setInterval(paint, 30e3);
@@ -870,7 +912,7 @@ function paintProg() {
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = EXTV || '0.12.6', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = EXTV || '0.12.7', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
@@ -955,7 +997,7 @@ function paintThread() {
   const B = el('div', 'bub');
   if (!d) {
     const late = SEL.asked && Date.now() - SEL.asked > 25e3;
-    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.12.6') + '.' : 'Chargement de la conversation…'));
+    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.12.7') + '.' : 'Chargement de la conversation…'));
     if (!late) { clearTimeout(paintThread._t); paintThread._t = setTimeout(paintThread, 26e3); }
   }
   else (d.messages || []).forEach(m => {
@@ -1307,7 +1349,7 @@ const FFS = (() => {
 })();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='c97775c8';
+window.REPLY_V='84a8cf6a';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
