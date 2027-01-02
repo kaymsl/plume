@@ -271,6 +271,12 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
     <div class="mu" style="margin-top:10px">Un compte s'ajoute tout seul dès que l'extension le voit ouvert. Pour en ajouter un, utilise « Ajouter un compte » sur l'accueil.</div>
   </div>
 
+  <div class="grp"><b>Adresses Vinted</b>
+    <div class="mu">L'extension relève sur ton compte les adresses que Vinted utilise pour la messagerie. Si Vinted les change, je les corrige à distance.</div>
+    <div class="row"><button class="btn" id="discBtn">Relever maintenant</button><button class="btn" id="discCopy">Copier le rapport</button></div>
+    <div class="mu" id="discTxt" style="font-family:var(--mono);font-size:11px;white-space:pre-wrap"></div>
+  </div>
+
   <div class="grp"><b>Téléphone pro</b>
     <div class="row"><span class="mu sp" id="phTxt"></span><button class="btn" id="phBtn">Relier</button></div>
   </div>
@@ -380,7 +386,8 @@ function follow() {
     const b = ref('pilote-inbox-' + l).onSnapshot(s => { INB[l] = parse(s) || null; paintList(); paintProg(); });
     const c = ref('pilote-thread-' + l).onSnapshot(s => { THR[l] = parse(s) || null; paintThread(); });
     const d = ref('pilote-progress-' + l).onSnapshot(s => { PRG[l] = parse(s) || null; paintProg(); });
-    subs[l] = () => { a(); b(); c(); d(); delete INB[l]; delete THR[l]; delete PRG[l]; };
+    const e = ref('pilote-discovery-' + l).onSnapshot(s => { DSC[l] = parse(s) || null; paintDisc(); });
+    subs[l] = () => { a(); b(); c(); d(); e(); delete INB[l]; delete THR[l]; delete PRG[l]; delete DSC[l]; };
   }
   merge(); msgAcc();
 }
@@ -569,6 +576,14 @@ function autoSync() {
   if (rc && CFG.syncCode !== rc && U) { save({ syncCode: rc }); cmd('reloadReply').catch(() => {}); }
 }
 setInterval(autoSync, 5000);
+/* rapport des adresses relevées par l'extension, à copier pour Claude si besoin */
+const DSC = {};
+function paintDisc() {
+  const lines = Object.values(DSC).filter(Boolean).map(d => '@' + d.login + ' · ' + new Date(d.t).toLocaleString('fr-FR') + '\n' + (Object.keys(d.mapped || {}).length ? Object.entries(d.mapped).map(([k, v]) => '  ✓ ' + k + '  ' + v).join('\n') : '  rien trouvé'));
+  $('discTxt').textContent = lines.join('\n\n');
+}
+$('discBtn').onclick = async () => { for (const l of CFG.accounts || []) await cmd('discover', { login: l }); toast('Relevé lancé, l\'onglet Vinted réservé va s\'ouvrir sur la messagerie'); };
+$('discCopy').onclick = async () => { const txt = JSON.stringify(Object.values(DSC).filter(Boolean), null, 1); try { await navigator.clipboard.writeText(txt); toast('Rapport copié, colle-le à Claude'); } catch { toast('Copie impossible'); } };
 let deb = 0;
 const later = (fn) => { clearTimeout(deb); deb = setTimeout(fn, 700); };
 $('syncCode').oninput = () => later(() => { save({ syncCode: $('syncCode').value.trim() }, 'Code enregistré'); cmd('reloadReply'); });
@@ -669,7 +684,7 @@ function paintProg() {
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = EXTV || '0.7.1', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = EXTV || '0.7.2', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
@@ -774,7 +789,7 @@ async function makeOffer(d) {
 
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='a3e1d72e';
+window.REPLY_V='293af85d';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
