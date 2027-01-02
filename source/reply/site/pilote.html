@@ -112,7 +112,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 .mbar select{width:auto}
 .msg{display:grid;grid-template-columns:330px 1fr;gap:12px;height:560px;min-height:0}
 body.msgv{overflow:hidden}
-.lsc,.bub,.qk,.atts{scrollbar-width:none}.lsc::-webkit-scrollbar,.bub::-webkit-scrollbar,.qk::-webkit-scrollbar,.atts::-webkit-scrollbar{display:none}
+
 .list,.thr{background:var(--pn);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-height:0}
 .lsc{overflow-y:auto;flex:1}
 .cv{display:flex;gap:10px;padding:10px 12px;border-top:1px solid var(--bd);cursor:pointer;align-items:center}
@@ -249,6 +249,9 @@ body.msgv{overflow:hidden}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background-color:#3d477e}
+/* messagerie : aucune barre de défilement visible (la molette et le doigt font défiler) */
+.lsc,.bub,.qk,.atts,.pk .ls{scrollbar-width:none!important}
+.lsc::-webkit-scrollbar,.bub::-webkit-scrollbar,.qk::-webkit-scrollbar,.atts::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 /* fenêtres de confirmation FoxFlow (à la place de celles de Windows) */
 .dlg{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(5,8,20,.6);z-index:30;opacity:0;pointer-events:none;transition:.2s}
 .dlg.open{opacity:1;pointer-events:auto}
@@ -958,6 +961,7 @@ function paintThread() {
   if (quick.length) {
     const Q = el('div', 'qk');
     quick.forEach(q => { const b = el('button', '', q.title || q.content); b.style.setProperty('--cb', vivid(q.color || '#E3DCFF')); b.title = q.content; b.onclick = () => { const ta = $('ta'); ta.value = fillTpl(q.content, d); ta.focus(); grow(); }; Q.append(b); });
+    Q.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { Q.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
     T.append(Q);
   }
   if (ATT.length) {
@@ -1238,7 +1242,7 @@ const FFS = (() => {
 })();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='06e92fec';
+window.REPLY_V='b9abac7e';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
