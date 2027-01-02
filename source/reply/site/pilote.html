@@ -151,8 +151,8 @@ body.msgv{overflow:hidden}
 .b .ph2 img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;display:block;cursor:zoom-in;background:#0002}
 .b .x{position:absolute;top:-8px;left:-8px;width:22px;height:22px;border-radius:50%;background:var(--pn);border:1px solid var(--bd2);color:var(--mu);font-size:12px;line-height:1;display:none;place-items:center;padding:0}
 .b.me:hover .x,.b.me.tap .x{display:grid}.b .x:hover{color:var(--err);border-color:var(--err)}
-.oa{display:flex;gap:6px;margin-top:8px}
-.oa button{flex:1;height:32px;border-radius:9px;font-size:12.5px;font-weight:700;padding:0 10px}
+.oa{display:flex;gap:6px;margin-top:7px}
+.oa button{flex:none;white-space:nowrap;height:27px;border-radius:8px;font-size:12px;font-weight:700;padding:0 11px}
 .oa .y{background:var(--ok);color:#0b1026}.oa .c{background:transparent;border:1px solid var(--bd2);color:var(--tx)}
 .atts{display:flex;gap:6px;padding:8px 12px 0;overflow-x:auto}
 .atts div{position:relative;flex:none}.atts img{width:54px;height:54px;object-fit:cover;border-radius:10px;display:block}
@@ -180,7 +180,7 @@ body.msgv{overflow:hidden}
 .pk input{margin:8px;width:auto}.pk .ls{overflow-y:auto;scrollbar-width:none;padding:0 5px 5px}.pk .ls::-webkit-scrollbar{display:none}
 .pk button{display:flex;justify-content:space-between;gap:8px;width:100%;height:34px;border-radius:8px;padding:0 10px;font-size:13px;color:var(--tx);text-align:left}.pk button:hover{background:var(--pn2)}.pk button em{font:11px var(--mono);color:var(--mu);font-style:normal;white-space:nowrap}
 /* offres, comme sur Vinted */
-.b.ofc{background:#EEF1F5;color:#1b1f33;box-shadow:none;padding:9px 13px;min-width:150px}
+.b.ofc{background:#EEF1F5;color:#1b1f33;box-shadow:none;padding:8px 12px;width:max-content;max-width:86%}
 .b.ofc.me{background:#EEF1F5;color:#1b1f33;border-bottom-right-radius:4px}
 .b.ofc .pr{font-size:15px;font-weight:700}.b.ofc .pr s{font-weight:500;color:#8a93a8;margin-left:7px;font-size:14px}
 .b.ofc .stt{font-size:12.5px;color:#4a5370;margin-top:1px}
@@ -977,13 +977,7 @@ function paintThread() {
   });
   if (PENDING.some(p => p.conv === SEL.id && !ACK[p.id])) { clearTimeout(paintThread._p); paintThread._p = setTimeout(paintThread, 16e3); }
   T.append(B);
-  const quick = ST.quick || [];
-  if (quick.length) {
-    const Q = el('div', 'qk');
-    quick.forEach(q => { const b = el('button', '', q.title || q.content); b.style.setProperty('--cb', vivid(q.color || '#E3DCFF')); b.title = q.content; b.onclick = () => { const ta = $('ta'); ta.value = fillTpl(q.content, d); ta.focus(); grow(); }; Q.append(b); });
-    Q.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { Q.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
-    T.append(Q);
-  }
+  /* les réponses rapides sont dans la mini Reply */
   if (ATT.length) {
     const A = el('div', 'atts');
     ATT.forEach((p, i) => { const w = el('div'), im = el('img'), k = el('button', '', '✕'); im.src = p.b64; k.onclick = () => { ATT.splice(i, 1); paintThread(); }; w.append(im, k); A.append(w); });
@@ -1299,7 +1293,7 @@ const FFS = (() => {
 })();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='f7f80a09';
+window.REPLY_V='c8b89049';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
