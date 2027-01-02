@@ -866,7 +866,7 @@ function paintProg() {
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = EXTV || '0.12.2', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = EXTV || '0.12.3', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
@@ -891,13 +891,13 @@ function paintList() {
   if (VIEW !== 'msg') return;
   const acc = $('mAcc').value;
   let all = Object.entries(INB).filter(([l, v]) => v && (!acc || l === acc)).flatMap(([l, v]) => v.list.map(c => Object.assign({ login: l }, c)));
-  const arcN = all.filter(isArc).length;
+  /* les compteurs comptent exactement ce que chaque onglet affiche */
+  const arcN = all.filter(isArc).length, needN = all.filter(c => c.need && !isArc(c)).length;
   if (FILTER === 'arc') all = all.filter(isArc); else all = all.filter(c => !isArc(c));
-  const needN = all.filter(c => c.need).length;
-  $('mTotal').textContent = all.length + ' conversations';
-  $('fNeed').textContent = 'À répondre · ' + (FILTER === 'arc' ? Object.values(INB).filter(Boolean).flatMap(v => v.list).filter(c => c.need && !isArc(c)).length : needN);
+  $('fNeed').textContent = 'À répondre · ' + needN;
   $('fArc').textContent = arcN ? 'Archives · ' + arcN : 'Archives';
   if (FILTER === 'need') all = all.filter(c => c.need);
+  $('mTotal').textContent = all.length + ' conversations';
   all.sort((a, b) => (isPin(b) - isPin(a)) || b.t - a.t);
   const L = $('cvList'); L.replaceChildren();
   if (!Object.keys(INB).length || !Object.values(INB).some(Boolean)) { L.append(el('div', 'ph', 'La messagerie arrive dès que l\'extension tourne sur un compte.')); return; }
@@ -951,7 +951,7 @@ function paintThread() {
   const B = el('div', 'bub');
   if (!d) {
     const late = SEL.asked && Date.now() - SEL.asked > 25e3;
-    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.12.2') + '.' : 'Chargement de la conversation…'));
+    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.12.3') + '.' : 'Chargement de la conversation…'));
     if (!late) { clearTimeout(paintThread._t); paintThread._t = setTimeout(paintThread, 26e3); }
   }
   else (d.messages || []).forEach(m => {
@@ -1303,7 +1303,7 @@ const FFS = (() => {
 })();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='95f02809';
+window.REPLY_V='6adb0456';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
