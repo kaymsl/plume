@@ -436,7 +436,7 @@ auth.onAuthStateChanged(u => {
   $('who').textContent = u.email;
   loadResell();
   unsub.push(ref('pilote-archive').onSnapshot(s => { ARC = parse(s) || {}; paintList(); }));
-  unsub.push(ref('pilote-config').onSnapshot(s => { const c = parse(s); if (c) CFG = Object.assign({}, DEF, c); if (c && !CFG.chan) save({ chan: [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('') }); follow(); followAcks(); fillSet(); paint(); }));
+  unsub.push(ref('pilote-config').onSnapshot(s => { const c = parse(s); if (c) CFG = Object.assign({}, DEF, c); if (window.miniLink) miniLink(); if (c && !CFG.chan) save({ chan: [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('') }); follow(); followAcks(); fillSet(); paint(); }));
   unsub.push(() => { Object.values(subs).forEach(f => f()); subs = {}; STS = {}; });
 });
 
@@ -1060,13 +1060,19 @@ const FFS = (() => {
     () => { st.wx = W.offsetLeft; st.wy = W.offsetTop; keep(); });
   new ResizeObserver(() => { if (W.classList.contains('open') && innerWidth > 760) { st.w = W.offsetWidth; st.h = W.offsetHeight; keep(); } }).observe(W);
   function toggle(on) {
-    if (on && !I.src) {
-      /* ce profil n'a pas encore Reply : on le relie avec ton code de synchro, les données arrivent du cloud */
-      try { if (!localStorage.getItem('foxflowSyncCode') && CFG.syncCode) { localStorage.setItem('foxflowSyncCode', CFG.syncCode); localStorage.setItem('ffReplyFresh', '1'); localStorage.setItem('foxflowLastSync', '0'); } } catch {}
-      I.src = '/?mini=1';
-    }
+    if (on) link();
+    if (on && !I.src) I.src = '/?mini=1';
     W.classList.toggle('open', on); F.hidden = on; st.open = on; keep();
   }
+  /* ce profil n'a pas encore Reply : on le relie avec ton code de synchro, les données arrivent du cloud */
+  function link() {
+    try {
+      if (localStorage.getItem('foxflowSyncCode') || !CFG.syncCode) return;
+      localStorage.setItem('foxflowSyncCode', CFG.syncCode); localStorage.setItem('ffReplyFresh', '1'); localStorage.setItem('foxflowLastSync', '0');
+      if (I.src) I.contentWindow.location.reload();
+    } catch {}
+  }
+  window.miniLink = link;
   $('rclose').onclick = () => toggle(false);
   addEventListener('resize', place);
   window.showMini = () => { F.hidden = !!st.open; place(); if (st.open) toggle(true); };
@@ -1076,7 +1082,7 @@ const FFS = (() => {
 })();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='239ca2de';
+window.REPLY_V='d19b7f9e';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
