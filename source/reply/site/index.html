@@ -1033,7 +1033,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(lo
   if(new URLSearchParams(location.search).has('pilote'))openP();})();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='84a8cf6a';
+window.REPLY_V='13087d08';
 (()=>{let shown=false;async function checkUpd(){if(shown||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>

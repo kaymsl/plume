@@ -658,7 +658,7 @@ function chart() {
       '« Toujours disponible ? » → « Bonjour, oui il est toujours disponible ✨ » + l\'expédition.', '« Vous l\'expédiez quand ? » → « Oui bien sûr ! » + le moment d\'expédition.',
       'Toute autre question (dimensions, garantie, état…) : rien ne part, notification importante pour que tu répondes.', '« Non merci », « trop cher pour moi » : le pilote ne parle plus dans cette conversation.']);
   h('La relance');
-  const tg = el('div', 'tg'); tg.append(el('span', '', '« Êtes-vous toujours intéressée ? » 5 à 10 min après un « Vu » sans réponse, une seule fois par conversation, seulement pendant une négociation (jamais après une offre acceptée, une vente, un refus ou un merci).'));
+  const tg = el('div', 'tg'); tg.append(el('span', '', '« Êtes-vous toujours intéressée ? » 5 à 10 min après un « Vu » sans réponse, seulement si le dernier message ou la dernière offre a moins de 30 min, une seule fois par conversation, seulement pendant une négociation (jamais après une offre acceptée, une vente, un refus ou un merci).'));
   const sw = el('button', 'sw' + (CFG.relanceOn !== false ? ' on' : '')); sw.setAttribute('aria-label', 'Relance'); sw.onclick = () => { save({ relanceOn: CFG.relanceOn === false }, CFG.relanceOn === false ? 'Relance activée' : 'Relance coupée'); sw.classList.toggle('on'); };
   tg.append(sw); B.append(tg);
   h('Une vente');
@@ -912,7 +912,7 @@ function paintProg() {
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = EXTV || '0.12.7', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = EXTV || '0.12.8', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
@@ -997,7 +997,7 @@ function paintThread() {
   const B = el('div', 'bub');
   if (!d) {
     const late = SEL.asked && Date.now() - SEL.asked > 25e3;
-    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.12.7') + '.' : 'Chargement de la conversation…'));
+    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.12.8') + '.' : 'Chargement de la conversation…'));
     if (!late) { clearTimeout(paintThread._t); paintThread._t = setTimeout(paintThread, 26e3); }
   }
   else (d.messages || []).forEach(m => {
@@ -1349,7 +1349,7 @@ const FFS = (() => {
 })();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='84a8cf6a';
+window.REPLY_V='13087d08';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
