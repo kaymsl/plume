@@ -27,10 +27,11 @@ input:focus,select:focus{border-color:var(--bd);background-color:#20295a}
 
 /* comptes */
 .accs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.acc{flex:0 0 auto;display:flex;align-items:center;gap:12px;background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:12px 18px 12px 12px}
+.acc{flex:0 0 auto;display:flex;align-items:center;gap:10px;background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:6px 12px 6px 6px}
+.acc .av{width:34px;height:34px;font-size:14px}
 .av{width:56px;height:56px;border-radius:50%;background:var(--pn2);border:1px solid var(--bd);display:grid;place-items:center;font-weight:700;font-size:20px;color:var(--tx);overflow:hidden;flex:none;position:relative}
 .av img{width:100%;height:100%;object-fit:cover}
-.acc b{font-size:16px}
+.acc b{font-size:14px}
 .acc .dot{flex:none}
 .link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);margin-top:3px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--off)}
@@ -38,9 +39,11 @@ input:focus,select:focus{border-color:var(--bd);background-color:#20295a}
 
 /* pilote */
 .ctl{background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.sw{width:58px;height:34px;border-radius:99px;background:var(--off);position:relative;transition:.25s var(--ease);flex:0 0 auto}
-.sw::after{content:'';position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.25s var(--ease)}
-.sw.on{background:var(--ok)}.sw.on::after{left:28px}
+.tctl{display:flex;align-items:center;gap:8px}
+.tctl .seg{padding:3px}.tctl .seg button{padding:6px 11px;font-size:13px}
+.sw{width:44px;height:26px;border-radius:99px;background:var(--off);position:relative;transition:.25s var(--ease);flex:0 0 auto}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.25s var(--ease)}
+.sw.on{background:var(--ok)}.sw.on::after{left:21px}
 .ctl .lbl b{display:block;font-size:16px}.ctl .lbl span{font-size:13px;color:var(--mu)}
 .seg{display:flex;background:var(--pn2);border-radius:10px;padding:4px}
 .seg button{padding:8px 14px;border-radius:8px;font-size:14px;font-weight:600;color:var(--mu);transition:.2s var(--ease)}
@@ -54,11 +57,11 @@ h2 .n{background:var(--ac);color:#0b1026;border-radius:99px;font-size:12px;paddi
 .card{display:flex;align-items:center;gap:14px;border-radius:16px;padding:14px 14px 14px 16px;color:#1b1f33;animation:in .35s var(--ease)}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
 .card.fav{background:var(--pink)}.card.counter{background:var(--yel)}.card.relance{background:var(--lav)}.card.accept{background:var(--grn)}
-.ico{width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:19px;flex:0 0 auto}
+.ico{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:19px;flex:0 0 auto}
 .card .tx{flex:1;min-width:0}
-.card .tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card .tx span{font-size:13.5px;opacity:.75}
-.rb{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:700;transition:.15s var(--ease)}
+.card .tx b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .tx span{font-size:12.5px;opacity:.75}
+.rb{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:700;transition:.15s var(--ease)}
 .rb.yes{background:#1b1f33;color:#fff}.rb.no{background:rgba(27,31,51,.1)}
 .rb:hover{transform:scale(1.06)}
 .empty{background:var(--pn);border:1px dashed var(--bd);border-radius:16px;padding:22px;text-align:center;color:var(--mu)}
@@ -94,9 +97,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 0;border
 pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--pn2);border-radius:10px;padding:10px;max-height:260px;overflow:auto}
 
 /* ajout de compte */
-.acc.add{border-style:dashed;cursor:pointer;color:var(--mu);justify-content:center;padding:12px}
+.acc.add{border-style:dashed;cursor:pointer;color:var(--mu);justify-content:center;padding:6px}
+.acc.add .av{border:0;background:transparent;font-size:20px}
 .acc.add:hover{border-color:var(--ac);color:var(--tx)}
-.acc.add .av{background:var(--pn2);color:var(--ac);font-size:28px}
+.acc.add .av{color:var(--ac)}
 .modal{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(5,8,20,.6);z-index:8;opacity:0;pointer-events:none;transition:.25s}
 .modal.open{opacity:1;pointer-events:auto}
 .mbox{width:min(460px,100%);background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:20px;max-height:90vh;overflow:auto}
@@ -151,7 +155,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
 .offb{background:var(--yel);color:#1b1f33;border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px}
 .ph{flex:1;display:grid;place-items:center;color:var(--mu);text-align:center;padding:20px}
 .back{display:none}
-@media (max-width:560px){.top h1 small{display:none}.top h1{font-size:16px}.top{gap:8px}.nav button{padding:7px 10px;font-size:13px}.ib{width:38px;height:38px}}
+@media (max-width:560px){.top h1,.top img{display:none}.top .sp{flex:1}.tctl{gap:6px}.tctl .seg button{padding:5px 8px;font-size:12px}.top{gap:8px}.nav button{padding:6px 8px;font-size:12px}.ib{width:38px;height:38px}}
 @media (max-width:760px){.msg{grid-template-columns:1fr;height:calc(100vh - 190px)}.msg.open .list{display:none}.msg:not(.open) .thr{display:none}.back{display:grid}}
 /* connexion */
 .login{max-width:380px;margin:14vh auto 0;text-align:center}
@@ -176,8 +180,8 @@ hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
 
 <section id="vApp" class="wrap" hidden>
   <div class="top">
-    <img src="/icon-192.png?v=2" alt=""><h1>Reply Pilote<small>FoxFlow Reply, en automatique</small></h1>
-    <span class="sp"></span><div class="nav"><button id="tHome" class="on">Accueil</button><button id="tMsg">Messagerie</button></div><button class="ib" id="openSet" title="Réglages">⚙︎</button>
+    <img src="/icon-192.png?v=2" alt=""><h1>Reply Pilote</h1>
+    <span class="sp"></span><div class="tctl"><button class="sw" id="sw" aria-label="Pilote en marche ou en pause"></button><div class="seg"><button id="mDraft" title="Tu valides chaque envoi">Manuel</button><button id="mAuto" title="Les envois partent seuls">Auto</button></div></div><div class="nav"><button id="tHome" class="on">Accueil</button><button id="tMsg">Messagerie</button></div><button class="ib" id="openSet" title="Réglages">⚙︎</button>
   </div>
 
   <div id="vMsg" hidden>
@@ -194,18 +198,10 @@ hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
   <div id="vHome">
   <div class="accs" id="accs"></div>
 
-  <div class="ctl">
-    <button class="sw" id="sw" aria-label="Activer ou mettre en pause"></button>
-    <div class="lbl sp"><b id="swT">Pilote actif</b><span id="swS"></span></div>
-    <div class="seg"><button id="mDraft">Je valide</button><button id="mAuto">Automatique</button></div>
-  </div>
 
   <h2 id="hList">À valider <span class="n" id="nd" hidden></span></h2>
   <div class="cards" id="cards"></div>
 
-  <h2>Aujourd'hui</h2>
-  <div class="act" id="act"></div>
-  <button class="more" id="more" hidden>Tout voir</button>
   </div>
 </section>
 
@@ -374,8 +370,7 @@ function paint() {
   const add = el('button', 'acc add'); add.title = 'Ajouter un compte'; add.setAttribute('aria-label', 'Ajouter un compte'); add.append(el('div', 'av', '+')); add.onclick = openAdd; A.append(add);
   /* interrupteur */
   $('sw').className = 'sw' + (CFG.paused ? '' : ' on');
-  $('swT').textContent = CFG.paused ? 'Pilote en pause' : 'Pilote actif';
-  $('swS').textContent = CFG.paused ? 'Rien ne part' : (live() ? `De ${CFG.startH} h à ${CFG.endH} h` : 'En attente de l\'extension');
+  $('sw').title = CFG.paused ? 'Pilote en pause, rien ne part' : 'Pilote en marche, de ' + CFG.startH + ' h à ' + CFG.endH + ' h';
   $('mDraft').className = CFG.mode === 'draft' ? 'on' : ''; $('mAuto').className = CFG.mode === 'auto' ? 'on' : '';
   /* cartes */
   const auto = CFG.mode === 'auto';
@@ -386,14 +381,6 @@ function paint() {
   const C = $('cards'); C.replaceChildren();
   if (!list.length) C.append(el('div', 'empty', auto ? 'Rien en attente, tout est parti ✨' : 'Tout est à jour ✨'));
   list.forEach(d => C.append(card(d)));
-  /* activité du jour */
-  const day = new Date().toDateString();
-  const J = (ST.journal || []).filter(j => new Date(j.t).toDateString() === day);
-  const E = $('act'); E.replaceChildren();
-  if (!J.length) E.append(el('div', 'ev', 'Pas encore d\'activité aujourd\'hui'));
-  const many = (CFG.accounts || []).length > 1;
-  (showAll ? J : J.slice(0, 6)).forEach(j => { const r = el('div', 'ev ' + j.kind); r.append(el('i'), el('span', '', (many && j.login ? '@' + j.login + ' · ' : '') + j.text), el('time', '', hm(j.t))); E.append(r); });
-  $('more').hidden = J.length <= 6 || showAll;
 }
 const KIND = { fav: ['♥', 'Favori'], counter: ['€', 'Offre reçue'], relance: ['↺', 'Relance'], accept: ['✓', 'Prix idéal atteint'] };
 function card(d) {
@@ -419,9 +406,8 @@ function card(d) {
   return c;
 }
 $('sw').onclick = () => save({ paused: !CFG.paused }, CFG.paused ? 'C\'est reparti' : 'En pause');
-$('mDraft').onclick = () => save({ mode: 'draft' }, 'Tu valides chaque envoi');
-$('mAuto').onclick = () => { if (CFG.mode !== 'auto' && confirm('Passer en automatique ? Les envois partiront seuls pendant tes horaires.')) save({ mode: 'auto' }, 'Automatique activé'); };
-$('more').onclick = () => { showAll = true; paint(); };
+$('mDraft').onclick = () => save({ mode: 'draft' }, 'Mode Manuel, tu valides chaque envoi');
+$('mAuto').onclick = () => { if (CFG.mode !== 'auto' && confirm('Passer en Auto ? Les envois partiront seuls pendant tes horaires.')) save({ mode: 'auto' }, 'Mode Auto'); };
 setInterval(paint, 30e3);
 
 /* réglages */
