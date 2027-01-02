@@ -340,8 +340,7 @@ body.msgv{overflow:hidden}
   <div class="crown" id="crown" hidden></div>
   <h2 id="hList">À valider <span class="n" id="nd" hidden></span></h2>
   <div class="cards" id="cards"></div>
-  <h2>Envoyés</h2>
-  <div class="sent" id="sent"></div>
+
 
   </div>
 </section>
@@ -592,11 +591,6 @@ function paint() {
   const C = $('cards'); C.replaceChildren();
   if (!list.length) C.append(el('div', 'empty', auto ? 'Rien en attente, tout est parti ✨' : 'Tout est à jour ✨'));
   list.forEach(d => C.append(card(d)));
-  /* chaque envoi, à la seconde près */
-  const S2 = $('sent'); S2.replaceChildren();
-  const sent = (ST.journal || []).filter(j => j.kind === 'ok' && /→/.test(j.text)).slice(0, 40);
-  if (!sent.length) S2.append(el('div', 'empty', 'Rien envoyé pour l\'instant'));
-  sent.forEach(j => { const r = el('div', 'sr'); r.append(el('time', '', new Date(j.t).toDateString() === new Date().toDateString() ? hms(j.t) : new Date(j.t).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' + hm(j.t)), el('span', '', j.text.replace(/^@\S+ · /, '')), el('em', '', '@' + (j.login || ''))); S2.append(r); });
 }
 const KIND = { fav: 'Favori', counter: 'Offre reçue', relance: 'Relance', accept: 'Prix idéal', answer: 'Réponse' };
 /* une carte ignorée ou envoyée disparaît tout de suite, et ne revient pas */
@@ -1313,7 +1307,7 @@ const FFS = (() => {
 })();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='0d4d2ccc';
+window.REPLY_V='1bb43b4d';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
