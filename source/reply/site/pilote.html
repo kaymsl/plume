@@ -257,6 +257,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
   <div class="grp"><b>Extension Chrome</b>
     <div class="row"><span class="mu sp">Relie l'extension d'un profil Chrome avec un code, sans mot de passe.</span><button class="btn pri" id="codeBtn">Code de connexion</button></div>
     <div class="row"><span class="mu sp" id="extV">Dernière version</span><a class="btn" href="/reply-pilote.zip" download style="text-decoration:none">Télécharger</a></div>
+    <div class="mu">Mise à jour automatique : double-clique une fois sur « Mise à jour automatique » dans le dossier reply-pilote. Ensuite l'extension se met à jour toute seule.</div>
   </div>
 
   <div class="grp"><b>Synchro Reply</b>
@@ -668,14 +669,14 @@ function paintProg() {
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = EXTV || '0.6.8', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = EXTV || '0.7.0', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
     let msg = '';
     if (!st || !st.seen) msg = 'extension pas encore connectée sur le profil Chrome de ce compte';
     else if (Date.now() - st.seen > 7 * 60e3) msg = 'pas de nouvelles depuis ' + Math.round((Date.now() - st.seen) / 60e3) + ' min, Chrome est fermé ou le PC en veille';
-    else if (older(st.version, LAST)) msg = 'nouvelle version de l\'extension (' + LAST + ', tu as la ' + (st.version || '?') + '). Télécharge-la dans Réglages';
+    else if (older(st.version, LAST)) msg = 'extension en ' + (st.version || '?') + ', la ' + LAST + ' s\'installe toute seule si la mise à jour automatique est activée, sinon télécharge-la dans Réglages';
     else if (h.messagerie && !h.messagerie.ok) msg = 'Vinted refuse la lecture de la messagerie (' + (h.messagerie.status ? 'HTTP ' + h.messagerie.status : h.messagerie.err) + ')';
     else if (!INB[l]) msg = 'première synchro en cours…';
     if (!msg) continue;
@@ -773,7 +774,7 @@ async function makeOffer(d) {
 
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='c40debd9';
+window.REPLY_V='bb3f8a93';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
