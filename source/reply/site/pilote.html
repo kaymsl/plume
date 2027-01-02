@@ -194,12 +194,18 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 .dlg .hint{display:flex;gap:6px;margin:-6px 0 14px;flex-wrap:wrap}
 .dlg .hint button{height:28px;padding:0 10px;border:1px solid var(--bd2);border-radius:8px;font:12px var(--mono);color:var(--mu)}
 .dlg .hint button:hover{border-color:var(--ac);color:var(--ac)}
+
+/* code de connexion de l'extension */
+.pcode{font:700 34px var(--mono);letter-spacing:.3em;text-align:center;padding:14px 0 10px;color:var(--ac)}
+.pbar{height:4px;border-radius:99px;background:var(--pn2);overflow:hidden;margin-bottom:12px}.pbar i{display:block;height:100%;background:var(--ac);transition:width 1s linear}
 /* connexion */
 .login{max-width:380px;margin:14vh auto 0;text-align:center}
 .login>img{width:56px;height:56px;border-radius:14px}
 .login .grp{text-align:left;border:1px solid var(--bd);border-radius:14px;padding:16px;background:var(--pn)}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);background:var(--pn2);border:1px solid var(--bd2);border-radius:var(--r);padding:10px 16px;font-size:13px;opacity:0;transition:.25s var(--ease);pointer-events:none;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.updb{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,8rem);z-index:9000;border:0;border-radius:16px;background:#7C9CFF;color:#0e1330;padding:11px 18px;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 14px 40px -14px #0007;transition:transform .45s cubic-bezier(.2,1.3,.4,1);cursor:pointer}
+.updb.show{transform:translate(-50%,0)}.updb b{font-size:14.5px}.updb span{font-size:12px;font-weight:700;opacity:.85}
 </style>
 </head><body>
 
@@ -259,6 +265,11 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
     <div class="mu" style="margin-top:10px">Un compte s'ajoute tout seul dès que l'extension le voit ouvert. Pour en ajouter un, utilise « Ajouter un compte » sur l'accueil.</div>
   </div>
 
+  <div class="grp"><b>Extension Chrome</b>
+    <div class="row"><span class="mu sp">Relie l'extension d'un profil Chrome avec un code, sans mot de passe.</span><button class="btn" id="codeBtn">Code de connexion</button></div>
+    <div class="row"><span class="mu sp" id="extV">Dernière version</span><a class="btn" href="/reply-pilote.zip" download style="text-decoration:none">Télécharger</a></div>
+  </div>
+
   <div class="grp"><b>Téléphone pro</b>
     <div class="row"><span class="mu sp" id="phTxt"></span><button class="btn" id="phBtn">Relier</button></div>
   </div>
@@ -311,7 +322,7 @@ async function cmd(type, extra = {}) {
 /* confirmer / saisir, dans le style FoxFlow */
 function dialog(title, text, opt = {}) {
   return new Promise(res => {
-    const D = $('dlg'), I = $('dlgI'), H = $('dlgH');
+    const D = $('dlg'), I = $('dlgI'), H = $('dlgH'); if ($('pbox')) $('pbox').hidden = true;
     $('dlgT').textContent = title; $('dlgP').textContent = text || ''; $('dlgP').hidden = !text;
     $('dlgY').textContent = opt.ok || 'Confirmer'; $('dlgN').textContent = opt.cancel || 'Annuler';
     I.hidden = !('value' in opt); I.value = opt.value ?? ''; I.placeholder = opt.placeholder || '';
@@ -490,6 +501,49 @@ $('phBtn').onclick = async () => {
   const ok = await dialog('Relier ton téléphone pro', 'Installe l\'app gratuite ntfy sur le téléphone, touche +, puis colle ce code. Tu seras prévenue des favoris, des offres et des questions, même en mode Manuel.', { ok: 'Envoyer un test', cancel: 'Fermer', value: t });
   if (ok !== null) { await cmd('testNotif'); toast('Test envoyé sur le PC et le téléphone'); }
 };
+
+/* code de connexion à 6 caractères : chiffré avec le code, effacé dès qu'il sert */
+const PAIR = 'https://foxfl0w-default-rtdb.europe-west1.firebasedatabase.app/foxflowSync/pair-';
+async function pairKeys(code) {
+  const enc = new TextEncoder();
+  const h = await crypto.subtle.digest('SHA-256', enc.encode(code + '·ffpilote'));
+  const id = [...new Uint8Array(h)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+  const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: enc.encode(id), iterations: 300000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  return { id, key };
+}
+let pairT = 0;
+async function showCode() {
+  const u = auth.currentUser; if (!u) return;
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', rnd = crypto.getRandomValues(new Uint8Array(6));
+  const code = [...rnd].map(b => A[b % 36]).join('');
+  const { id, key } = await pairKeys(code);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify({ rt: u.refreshToken, uid: u.uid, email: u.email }))));
+  const b64 = a => btoa(String.fromCharCode(...a)), exp = Date.now() + 10 * 60e3;
+  const r = await fetch(PAIR + id + '.json', { method: 'PUT', body: JSON.stringify({ c: b64(ct), iv: b64(iv), exp }) }).catch(() => null);
+  if (!r || !r.ok) { toast('Impossible de créer le code, réessaie'); return; }
+  const D = $('dlg'); $('dlgT').textContent = 'Code de connexion'; $('dlgP').textContent = 'Clique sur le renard de l\'extension, dans le profil Chrome du compte Vinted, et tape ce code.';
+  $('dlgI').hidden = true; $('dlgH').replaceChildren();
+  let box = $('pbox'); if (!box) { box = el('div'); box.id = 'pbox'; $('dlgP').after(box); }
+  const cEl = el('div', 'pcode', code), bar = el('div', 'pbar'), fill = el('i'); bar.append(fill); fill.style.width = '100%';
+  box.replaceChildren(cEl, bar); box.hidden = false;
+  $('dlgY').textContent = 'Nouveau code'; $('dlgN').textContent = 'Fermer';
+  const stop = () => { clearInterval(pairT); box.hidden = true; D.classList.remove('open'); fetch(PAIR + id + '.json', { method: 'DELETE' }).catch(() => {}); };
+  $('dlgN').onclick = stop; D.onclick = e => { if (e.target === D) stop(); };
+  $('dlgY').onclick = () => { stop(); showCode(); };
+  D.classList.add('open');
+  clearInterval(pairT); let n = 0;
+  pairT = setInterval(async () => {
+    const left = exp - Date.now(); fill.style.width = Math.max(0, 100 * left / 600e3) + '%';
+    if (left <= 0) { cEl.textContent = 'expiré'; cEl.style.color = 'var(--mu)'; clearInterval(pairT); return; }
+    if (++n % 3) return;
+    const v = await fetch(PAIR + id + '.json').then(x => x.json()).catch(() => null);
+    if (v && v.used) { clearInterval(pairT); cEl.textContent = '✓ reliée'; cEl.style.color = 'var(--ok)'; cEl.style.letterSpacing = '0'; fetch(PAIR + id + '.json', { method: 'DELETE' }).catch(() => {}); setTimeout(() => { box.hidden = true; D.classList.remove('open'); }, 1800); toast('Extension reliée'); }
+  }, 1000);
+}
+$('codeBtn').onclick = showCode;
+setInterval(() => { if ($('extV')) $('extV').textContent = 'Dernière version ' + (EXTV ? 'v' + EXTV : ''); }, 2000);
 let deb = 0;
 const later = (fn) => { clearTimeout(deb); deb = setTimeout(fn, 700); };
 $('syncCode').oninput = () => later(() => { save({ syncCode: $('syncCode').value.trim() }, 'Code enregistré'); cmd('reloadReply'); });
@@ -513,7 +567,9 @@ function paintSteps() {
   let b = null;
   if (!inst) { b = el('div'); b.innerHTML = '<ol><li>Déjà installée sur un autre profil ? Pas besoin de retélécharger, choisis le même dossier reply-pilote. Sinon télécharge l\'extension et décompresse-la</li><li>Ouvre chrome://extensions et active le Mode développeur</li><li>Charger l\'extension non empaquetée, choisis le dossier reply-pilote</li><li>Recharge cette page</li></ol>'; const a = el('a', 'btn pri', 'Télécharger l\'extension'); a.href = '/reply-pilote.zip'; a.setAttribute('download', ''); a.style.cssText = 'display:inline-block;margin-top:8px;text-decoration:none'; b.append(a); }
   step(inst, !inst, 'Extension Reply Pilote installée', b);
-  step(conn, inst && !conn, conn ? 'Extension connectée à ' + BR.email : 'Extension connectée à ton compte FoxFlow', inst && !conn ? el('div', 'mu', 'Clique sur le renard en haut à droite de Chrome et connecte-toi.') : null);
+  let cb = null;
+  if (inst && !conn) { cb = el('div'); cb.append(el('div', 'mu', 'Clique sur le renard en haut à droite de Chrome et tape le code.')); const k = el('button', 'btn pri', 'Code de connexion'); k.style.marginTop = '8px'; k.onclick = showCode; cb.append(k); }
+  step(conn, inst && !conn, conn ? 'Extension connectée à ' + BR.email : 'Extension connectée à ton compte FoxFlow', cb);
   let vb = null;
   if (v) {
     vb = el('div', 'vcard'); const av = el('div', 'av'); const vp = photoFor(v.login, v.photo); if (vp) { const i = el('img'); i.src = vp; av.append(i); } else av.textContent = v.login[0].toUpperCase();
@@ -549,6 +605,9 @@ $('mHist').onclick = async () => {
   for (const l of logins) { REQ[l] = Date.now(); await cmd('history', { login: l }); }
   paintProg();
 };
+/* dernière version de l'extension, lue dans version.json */
+let EXTV = '';
+fetch('/version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => { EXTV = v.ext || ''; paintProg(); }).catch(() => {});
 /* barre de progression par compte */
 const PRG = {}, REQ = {};
 function paintProg() {
@@ -577,14 +636,14 @@ function paintProg() {
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = '0.6.4', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = EXTV || '0.6.5', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
     let msg = '';
     if (!st || !st.seen) msg = 'extension pas encore connectée sur le profil Chrome de ce compte';
     else if (Date.now() - st.seen > 7 * 60e3) msg = 'pas de nouvelles depuis ' + Math.round((Date.now() - st.seen) / 60e3) + ' min, Chrome est fermé ou le PC en veille';
-    else if (older(st.version, LAST)) msg = 'extension en ' + (st.version || '?') + ', installe la ' + LAST + ' pour la messagerie';
+    else if (older(st.version, LAST)) msg = 'nouvelle version de l\'extension (' + LAST + ', tu as la ' + (st.version || '?') + '). Télécharge-la dans Réglages';
     else if (h.messagerie && !h.messagerie.ok) msg = 'Vinted refuse la lecture de la messagerie (' + (h.messagerie.status ? 'HTTP ' + h.messagerie.status : h.messagerie.err) + ')';
     else if (!INB[l]) msg = 'première synchro en cours…';
     if (!msg) continue;
@@ -680,5 +739,10 @@ async function makeOffer(d) {
   await cmd('offer', { convId: SEL.id, login: SEL.login, txId: d.txId, price: n }); toast('Offre à ' + n + ' € en cours d\'envoi');
 }
 
+
+/* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
+window.REPLY_V='060a5cde';
+(()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
+setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
 </body></html>
