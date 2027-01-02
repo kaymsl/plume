@@ -24,6 +24,7 @@ select{appearance:none;-webkit-appearance:none;cursor:pointer;font-size:13px;fon
 .top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.05}
 .top h1 b{color:var(--ac)}
 body.embed .top img,body.embed .top h1{display:none}
+body.embed #vMsg:not([hidden]){height:calc(100dvh - 86px)}
 .btn,.ib{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 13px;border:1px solid var(--bd2);border-radius:var(--r);background:var(--pn);font-size:13px;font-weight:500;transition:border-color .2s,color .2s,transform .15s var(--ease);white-space:nowrap}
 .btn:hover,.ib:hover{border-color:var(--ac);color:var(--ac)}
 .btn.pri{background:var(--ac);border-color:var(--ac);color:#0e1330;font-weight:600}
@@ -110,7 +111,8 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 /* messagerie */
 .mbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .mbar select{width:auto}
-.msg{display:grid;grid-template-columns:330px 1fr;gap:12px;height:calc(100vh - 190px);min-height:460px}
+#vMsg:not([hidden]){display:flex;flex-direction:column;height:calc(100dvh - 118px);min-height:480px}
+.msg{display:grid;grid-template-columns:330px 1fr;gap:12px;flex:1;min-height:0}
 .list,.thr{background:var(--pn);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-height:0}
 .lsc{overflow-y:auto;flex:1}
 .cv{display:flex;gap:10px;padding:10px 12px;border-top:1px solid var(--bd);cursor:pointer;align-items:center}
@@ -161,7 +163,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 .ph{flex:1;display:grid;place-items:center;color:var(--mu);text-align:center;padding:20px;font-size:13px}
 .back{display:none}
 @media (max-width:560px){.top h1,.top img{display:none}.wrap{padding:16px 14px 70px}.seg button,.nav button{padding:0 8px;font-size:12px}}
-@media (max-width:760px){.msg{grid-template-columns:1fr;height:calc(100dvh - 150px);min-height:0}.msg.open .list{display:none}.msg:not(.open) .thr{display:none}.back{display:inline-flex}
+@media (max-width:760px){#vMsg:not([hidden]){height:calc(100dvh - 104px);min-height:0}.msg{grid-template-columns:1fr}.msg.open .list{display:none}.msg:not(.open) .thr{display:none}.back{display:inline-flex}
   .b{max-width:86%;font-size:14.5px}.cmp textarea{font-size:16px}.send,.att{width:44px;height:44px}.cv{padding:12px}.b .x{display:grid;opacity:.75}
   .mbar{gap:6px;margin-bottom:8px}.mbar .mu{display:none}}
 
@@ -727,7 +729,7 @@ function paintProg() {
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = EXTV || '0.9.2', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = EXTV || '0.9.3', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
@@ -801,7 +803,7 @@ function paintThread() {
   const B = el('div', 'bub');
   if (!d) {
     const late = SEL.asked && Date.now() - SEL.asked > 25e3;
-    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.9.2') + '.' : 'Chargement de la conversation…'));
+    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.9.3') + '.' : 'Chargement de la conversation…'));
     if (!late) { clearTimeout(paintThread._t); paintThread._t = setTimeout(paintThread, 26e3); }
   }
   else (d.messages || []).forEach(m => {
@@ -923,7 +925,7 @@ async function makeOffer(d) {
 
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='9e30f0ba';
+window.REPLY_V='8097e60e';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
