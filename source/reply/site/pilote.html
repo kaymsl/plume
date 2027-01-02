@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reply Pilote · FoxFlow</title>
+<link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#0b1026">
+<style>
+:root{--bg:#0b1026;--card:#141a3a;--line:#252d5c;--ink:#E6EAFF;--mut:#9aa3d1;--acc:#7C9CFF;--ok:#9FE3C1;--warn:#F5D58B;--err:#F6A6B8;--pink:#F4B8E4;--lav:#C9B8FF}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1b2463 0,transparent 60%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:22px 16px 80px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header img{width:40px;height:40px;border-radius:12px}
+h1{font-size:20px;margin:0}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:26px 0 10px}
+.sp{flex:1}
+.card{background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mut{color:var(--mut);font-size:13px}
+button{font:inherit;border:1px solid var(--line);background:#1c2350;color:var(--ink);border-radius:12px;padding:9px 14px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#0b1026;font-weight:600}
+button.stop{background:#3a1f33;border-color:#6b3555;color:var(--err)}
+button.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+input,select,textarea{font:inherit;background:#0f1533;color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:9px 11px;width:100%}
+textarea{min-height:64px;resize:vertical}
+label{display:block;margin:12px 0 5px;color:var(--mut);font-size:13px}
+.pill{border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700}
+.ok{background:#173b34;color:var(--ok)}.off{background:#3a1f33;color:var(--err)}.dr{background:#3b3420;color:var(--warn)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent}
+.seg button.on{background:var(--acc);color:#0b1026;font-weight:700}
+.item{border-top:1px solid var(--line);padding:10px 0}.item:first-child{border-top:0}
+.k-ok{color:var(--ok)}.k-err{color:var(--err)}.k-warn{color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}
+table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-top:1px solid var(--line);vertical-align:middle}
+pre{white-space:pre-wrap;word-break:break-all;background:#0f1533;border-radius:12px;padding:12px;font-size:12px;max-height:320px;overflow:auto}
+.login{max-width:380px;margin:12vh auto 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:10px 16px;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head><body>
+<div class="wrap">
+
+<section id="vLogin" class="login" hidden>
+  <header><img src="/icon-192.png" alt=""><h1>Reply Pilote</h1></header>
+  <p class="mut">Connecte-toi avec ton compte FoxFlow, le même que pour Resell Business.</p>
+  <div class="card">
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username">
+    <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:14px"><button id="go" class="pri sp">Se connecter</button></div>
+    <div id="err" class="mut" style="color:var(--err);margin-top:8px"></div>
+  </div>
+</section>
+
+<section id="vApp" hidden>
+  <header>
+    <img src="/icon-192.png" alt=""><h1>Reply Pilote</h1><span id="pill" class="pill"></span>
+    <span class="sp"></span><span class="mut" id="who"></span><button id="out" class="sm">Déconnexion</button>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <div class="sp"><div id="stTxt">En attente de l'extension…</div><div class="mut" id="stSeen"></div></div>
+      <div class="seg"><button id="mDraft">Brouillon</button><button id="mAuto">Automatique</button></div>
+      <button id="pause" class="stop">Pause</button>
+    </div>
+    <div class="row" style="margin-top:10px"><button id="now" class="sm">Vérifier maintenant</button><span class="mut" id="today"></span></div>
+  </div>
+
+  <h2>À valider <span id="nd"></span></h2>
+  <div class="card" id="drafts"></div>
+
+  <h2>En file</h2>
+  <div class="card" id="queue"></div>
+
+  <h2>Journal</h2>
+  <div class="card" id="journal"></div>
+
+  <h2>Réglages</h2>
+  <div class="card">
+    <div class="grid">
+      <div><label for="syncCode">Code de synchro FoxFlow Reply</label><input id="syncCode"></div>
+      <div><label for="accounts">Comptes Vinted autorisés (un par ligne)</label><textarea id="accounts" style="min-height:42px"></textarea></div>
+      <div><label for="startH">Début (heure)</label><input id="startH" type="number" min="0" max="23"></div>
+      <div><label for="endH">Fin (heure)</label><input id="endH" type="number" min="1" max="24"></div>
+      <div><label for="favMinDelay">Favori, réponse au plus tôt (min)</label><input id="favMinDelay" type="number" min="1" max="5"></div>
+      <div><label for="favMaxDelay">Favori, réponse au plus tard (min)</label><input id="favMaxDelay" type="number" min="1" max="5"></div>
+      <div><label for="replyMinSec">Offre reçue, réponse au plus tôt (s)</label><input id="replyMinSec" type="number" min="30"></div>
+      <div><label for="replyMaxSec">Offre reçue, réponse au plus tard (s)</label><input id="replyMaxSec" type="number" min="30"></div>
+      <div><label for="relanceOn">Relance</label><select id="relanceOn"><option value="true">Oui, une fois</option><option value="false">Non</option></select></div>
+      <div><label for="relanceMin">Relance sans réponse après (min)</label><input id="relanceMin" type="number" min="5"></div>
+      <div><label for="firstOffer">Offre après un favori</label><select id="firstOffer"><option value="ideal">Prix idéal</option><option value="mid">Entre min et idéal</option></select></div>
+      <div><label for="belowMin">Offre reçue sous ton min, je propose</label><select id="belowMin"><option value="ideal">Le prix idéal</option><option value="min">Le prix min</option></select></div>
+      <div><label for="maxPerHour">Actions par heure, au plus</label><input id="maxPerHour" type="number" min="1"></div>
+      <div><label for="maxPerDay">Actions par jour, au plus</label><input id="maxPerDay" type="number" min="1"></div>
+    </div>
+    <label for="txtFav">Message favori</label><textarea id="txtFav"></textarea>
+    <label for="txtCounter">Message proposition ({prix} devient le montant)</label><textarea id="txtCounter"></textarea>
+    <label for="txtRelance">Relance</label><input id="txtRelance">
+    <div class="grid">
+      <div><label for="shipAM">Avant 12 h</label><input id="shipAM"></div>
+      <div><label for="shipPM">De 12 h à 18 h</label><input id="shipPM"></div>
+      <div><label for="shipNext">Après 18 h</label><input id="shipNext"></div>
+    </div>
+    <label for="ntfyTopic">Sujet ntfy pour l'iPhone (garde-le secret)</label>
+    <div class="row"><input id="ntfyTopic" class="sp" style="width:auto"><button id="genTopic" class="sm">Créer un sujet</button><button id="testNotif" class="sm">Tester</button></div>
+    <div class="row" style="margin-top:14px"><button id="save" class="pri">Enregistrer</button><span class="mut">Appliqué par l'extension dans la minute.</span></div>
+  </div>
+
+  <h2>Relier mes annonces à mes post-its</h2>
+  <div class="card">
+    <div class="row"><button id="loadW" class="pri sm">Lire mes annonces Vinted</button><button id="reloadReply" class="sm">Recharger Reply</button><span class="mut" id="wInfo"></span></div>
+    <table id="mapT"></table>
+    <div class="row" style="margin-top:10px" id="mapSaveRow" hidden><button id="mapSave" class="pri sm">Enregistrer les liens</button></div>
+  </div>
+
+  <h2>Diagnostic</h2>
+  <div class="card">
+    <div class="row"><button id="diag" class="pri sm">Lancer le diagnostic</button><button id="clearQ" class="sm">Vider la file</button></div>
+    <pre id="diagOut" hidden></pre>
+  </div>
+</section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const fmt = t => new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2400); };
+
+firebase.initializeApp({ apiKey: "AIzaSyDH3qAyc2XEWL992yrd3nlIDRqwnxpxJEQ", authDomain: "foxflow-resell.firebaseapp.com", projectId: "foxflow-resell", storageBucket: "foxflow-resell.firebasestorage.app", messagingSenderId: "637026538217", appId: "1:637026538217:web:acb99514290523aeb3d678" });
+const auth = firebase.auth(), db = firebase.firestore();
+const DEF = { paused: false, mode: 'draft', accounts: ['noemie_riel'], syncCode: '', ntfyTopic: '', startH: 7, endH: 22, favMinDelay: 2, favMaxDelay: 5, replyMinSec: 60, replyMaxSec: 120, relanceOn: true, relanceMin: 30, firstOffer: 'ideal', belowMin: 'ideal', gapMin: 15, gapMax: 40, maxPerHour: 30, maxPerDay: 200, txtFav: "Bonjour, ravie que l'article vous intéresse, je vous fais cette offre avec plaisir !", txtCounter: "Bonjour, merci pour votre offre, je peux vous le faire à {prix} €", txtRelance: "Etes vous toujours intéressée ?", shipAM: "Expédition possible durant l'après midi", shipPM: "Expédition possible durant la soirée", shipNext: "Expédition possible demain matin", map: {} };
+let U = null, CFG = Object.assign({}, DEF), STATE = null, unsub = [];
+const ref = d => db.collection('users').doc(U.uid).collection('kv').doc(d);
+const parse = s => { try { return s && s.exists ? JSON.parse(s.data().j) : null; } catch { return null; } };
+const put = (d, v) => ref(d).set({ j: JSON.stringify(v), t: Date.now() }, { merge: true });
+
+async function saveCfg(patch, msg) {
+  Object.assign(CFG, patch);
+  try { await put('pilote-config', CFG); if (msg) toast(msg); } catch (e) { toast('Enregistrement refusé par FoxFlow'); }
+  paintHead();
+}
+async function cmd(type, extra = {}) {
+  const s = await ref('pilote-cmd').get(); let list = parse(s) || [];
+  list = list.filter(c => Date.now() - c.t < 15 * 60e3);
+  list.push(Object.assign({ id: type + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7), type, t: Date.now() }, extra));
+  await put('pilote-cmd', list);
+}
+
+/* ---------- connexion ---------- */
+$('go').onclick = async () => {
+  $('err').textContent = ''; $('go').textContent = 'Connexion…';
+  try { await auth.signInWithEmailAndPassword($('em').value.trim(), $('pw').value); }
+  catch (e) { $('err').textContent = /password|credential|user-not-found/.test(e.code || '') ? 'Email ou mot de passe incorrect' : 'Connexion impossible (' + (e.code || e.message) + ')'; }
+  $('go').textContent = 'Se connecter';
+};
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
+$('out').onclick = () => auth.signOut();
+
+auth.onAuthStateChanged(u => {
+  unsub.forEach(f => f()); unsub = []; U = u;
+  $('vLogin').hidden = !!u; $('vApp').hidden = !u;
+  if (!u) return;
+  $('who').textContent = u.email;
+  unsub.push(ref('pilote-config').onSnapshot(s => { const c = parse(s); if (c) { CFG = Object.assign({}, DEF, c); } fillForm(); paintHead(); }, () => toast('Lecture refusée par FoxFlow')));
+  unsub.push(ref('pilote-state').onSnapshot(s => { STATE = parse(s); paintState(); }));
+  unsub.push(ref('pilote-wardrobe').onSnapshot(s => { const w = parse(s); if (w) paintWardrobe(w); }));
+  unsub.push(ref('pilote-diag').onSnapshot(s => { const d = parse(s); if (d) paintDiag(d); }));
+});
+
+/* ---------- affichage ---------- */
+function paintHead() {
+  const p = $('pill');
+  if (CFG.paused) { p.className = 'pill off'; p.textContent = 'En pause'; }
+  else if (CFG.mode === 'draft') { p.className = 'pill dr'; p.textContent = 'Brouillon'; }
+  else { p.className = 'pill ok'; p.textContent = 'Automatique'; }
+  $('mDraft').className = CFG.mode === 'draft' ? 'on' : ''; $('mAuto').className = CFG.mode === 'auto' ? 'on' : '';
+  $('pause').textContent = CFG.paused ? 'Reprendre' : 'Pause'; $('pause').className = CFG.paused ? 'pri' : 'stop';
+}
+function paintState() {
+  const S = STATE || {};
+  const age = S.seen ? Math.round((Date.now() - S.seen) / 60e3) : null;
+  $('stTxt').textContent = S.status ? S.status.text : 'En attente de l\'extension…';
+  $('stSeen').textContent = S.seen ? (age < 7 ? 'Extension active' : 'Dernier signe de l\'extension il y a ' + age + ' min') + (S.version ? ' · version ' + S.version : '') : 'Installe l\'extension et connecte-la avec ce compte.';
+  $('today').textContent = S.today ? S.today + ' action(s) aujourd\'hui' : '';
+  const drafts = S.drafts || [], queue = S.queue || [], journal = S.journal || [];
+  $('nd').textContent = drafts.length ? '(' + drafts.length + ')' : '';
+  const D = $('drafts'); D.replaceChildren();
+  if (!drafts.length) D.append(el('div', 'mut', 'Rien à valider.'));
+  drafts.forEach(d => {
+    const it = el('div', 'item'); it.append(el('div', '', d.label));
+    it.append(el('div', 'mut', d.dueAt > Date.now() ? 'Prévu vers ' + fmt(d.dueAt) : 'Prêt à partir'));
+    const r = el('div', 'row'); r.style.marginTop = '6px';
+    const ok = el('button', 'pri sm', d.type === 'accept' ? 'Accepter' : 'Envoyer');
+    ok.onclick = async () => { ok.disabled = true; await cmd('approve', { key: d.key }); toast('Validé, part dans la minute'); };
+    const no = el('button', 'sm', 'Ignorer');
+    no.onclick = async () => { no.disabled = true; await cmd('dismiss', { key: d.key }); toast('Ignoré'); };
+    r.append(ok, no); it.append(r); D.append(it);
+  });
+  const Q = $('queue'); Q.replaceChildren();
+  if (!queue.length) Q.append(el('div', 'mut', 'File vide.'));
+  queue.forEach(a => { const it = el('div', 'item'); it.append(el('div', '', a.label)); it.append(el('div', 'mut', a.dueAt > Date.now() ? 'Part vers ' + fmt(a.dueAt) : 'Part au prochain créneau')); Q.append(it); });
+  const J = $('journal'); J.replaceChildren();
+  if (!journal.length) J.append(el('div', 'mut', 'Vide pour l\'instant.'));
+  journal.slice(0, 40).forEach(j => { const it = el('div', 'item'); it.append(el('span', 'mut', fmt(j.t) + '  ')); it.append(el('span', 'k-' + j.kind, j.text)); J.append(it); });
+}
+
+/* ---------- réglages ---------- */
+const NUM = ['startH', 'endH', 'favMinDelay', 'favMaxDelay', 'replyMinSec', 'replyMaxSec', 'relanceMin', 'maxPerHour', 'maxPerDay'];
+const TXT = ['syncCode', 'ntfyTopic', 'txtFav', 'txtCounter', 'txtRelance', 'shipAM', 'shipPM', 'shipNext', 'firstOffer', 'belowMin'];
+let filled = false;
+function fillForm() {
+  if (filled && document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  TXT.forEach(k => $(k).value = CFG[k] ?? ''); NUM.forEach(k => $(k).value = CFG[k]);
+  $('relanceOn').value = String(CFG.relanceOn); $('accounts').value = (CFG.accounts || []).join('\n'); filled = true;
+}
+$('save').onclick = () => {
+  const p = {};
+  TXT.forEach(k => p[k] = $(k).value.trim());
+  NUM.forEach(k => { const v = Number($(k).value); if (isFinite(v) && $(k).value !== '') p[k] = v; });
+  p.favMaxDelay = Math.min(5, Math.max(1, p.favMaxDelay || 5)); p.favMinDelay = Math.min(p.favMaxDelay, Math.max(1, p.favMinDelay || 2));
+  p.relanceOn = $('relanceOn').value === 'true';
+  p.accounts = $('accounts').value.split(/\s+/).map(x => x.replace(/^@/, '').trim()).filter(Boolean);
+  saveCfg(p, 'Réglages enregistrés');
+};
+$('genTopic').onclick = () => { $('ntfyTopic').value = 'ffpilote-' + crypto.getRandomValues(new Uint32Array(2)).join('').slice(0, 14); toast('Sujet créé, pense à enregistrer'); };
+$('testNotif').onclick = async () => { await cmd('testNotif'); toast('Test demandé à l\'extension'); };
+$('mDraft').onclick = () => saveCfg({ mode: 'draft' }, 'Mode brouillon');
+$('mAuto').onclick = () => { if (confirm('Passer en automatique ? Favoris et propositions partiront sans ton clic, pendant tes horaires.')) saveCfg({ mode: 'auto' }, 'Mode automatique'); };
+$('pause').onclick = () => saveCfg({ paused: !CFG.paused }, CFG.paused ? 'Reprise' : 'En pause');
+$('now').onclick = async () => { await cmd('tick'); toast('Vérification demandée'); };
+$('clearQ').onclick = async () => { if (confirm('Vider la file ? Les envois prévus seront annulés.')) { await cmd('clearQueue'); toast('File vidée'); } };
+
+/* ---------- annonces et post-its ---------- */
+async function replyItems() {
+  if (!CFG.syncCode) return [];
+  const p = 'foxflowSync/' + CFG.syncCode.trim().toLowerCase().replace(/[.#$\[\]\/\s]+/g, '-');
+  try { const v = await (await fetch('https://foxfl0w-default-rtdb.europe-west1.firebasedatabase.app/' + p + '.json')).json(); const d = v && v.data ? JSON.parse(v.data) : null; return (d && d.items || []).filter(x => !x.sold).map(x => ({ id: String(x.id), name: String(x.name).replace(/^🟢\s*/u, '') })); } catch { return []; }
+}
+const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').split(' ').filter(w => w.length > 1);
+function guess(title, items) { const a = new Set(norm(title)); let best = null, sc = 0; for (const it of items) { const b = norm(it.name); if (!b.length) continue; const s = b.filter(w => a.has(w)).length / b.length; if (s > sc) { sc = s; best = it; } } return sc >= 0.6 ? best : null; }
+let pendingMap = null;
+async function paintWardrobe(w) {
+  const items = await replyItems();
+  $('wInfo').textContent = (w.items || []).length + ' annonces de ' + (w.login || '?') + ' lues le ' + fmt(w.t) + (items.length ? '' : ' · code Reply manquant ou vide');
+  pendingMap = Object.assign({}, CFG.map || {});
+  const T = $('mapT'); T.replaceChildren();
+  (w.items || []).forEach(a => {
+    const tr = el('tr'), t1 = el('td', '', a.title + (a.price ? ' · ' + a.price + ' €' : '')), t2 = el('td'); t2.style.width = '46%';
+    const sel = el('select'); sel.append(new Option('Aucun post-it', '')); items.forEach(i => sel.append(new Option(i.name, i.id)));
+    const g = pendingMap[a.id] || (guess(a.title, items) || {}).id || ''; sel.value = g; if (g) pendingMap[a.id] = g;
+    sel.onchange = () => { if (sel.value) pendingMap[a.id] = sel.value; else delete pendingMap[a.id]; };
+    t2.append(sel); tr.append(t1, t2); T.append(tr);
+  });
+  $('mapSaveRow').hidden = !(w.items || []).length;
+}
+$('mapSave').onclick = () => saveCfg({ map: pendingMap || {} }, 'Liens enregistrés');
+$('loadW').onclick = async () => { await cmd('wardrobe'); $('wInfo').textContent = 'Demandé à l\'extension, réponse dans la minute…'; };
+$('reloadReply').onclick = async () => { await cmd('reloadReply'); toast('Rechargement demandé'); };
+
+/* ---------- diagnostic ---------- */
+$('diag').onclick = async () => { await cmd('diagnostic'); $('diagOut').hidden = false; $('diagOut').textContent = 'Demandé à l\'extension, réponse dans la minute…'; };
+function paintDiag(d) {
+  $('diagOut').hidden = false;
+  const lines = Object.entries(d).filter(([, v]) => v && typeof v === 'object').map(([k, v]) => (v.ok ? '✅ ' : '❌ ') + k + (v.ok ? '' : ' (' + (v.status || '') + ' ' + (v.detail || '') + ')'));
+  $('diagOut').textContent = 'Diagnostic du ' + fmt(d.t) + (d.error ? '\n❌ ' + d.error : '') + '\n' + lines.join('\n') + '\n\nCSRF ' + (d.csrf ? 'trouvé' : 'absent') + '\n\n' + JSON.stringify(d, null, 1);
+}
+setInterval(paintState, 60e3);
+</script>
+</body></html>
