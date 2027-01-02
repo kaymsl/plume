@@ -254,8 +254,13 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 <aside class="drw" id="drw">
   <div class="top"><h1>Réglages</h1><span class="sp"></span><button class="ib" id="closeSet">✕</button></div>
 
-  <div class="grp"><b>FoxFlow Reply</b>
-    <div class="row"><input id="syncCode" placeholder="Code de synchro Reply"></div>
+  <div class="grp"><b>Extension Chrome</b>
+    <div class="row"><span class="mu sp">Relie l'extension d'un profil Chrome avec un code, sans mot de passe.</span><button class="btn pri" id="codeBtn">Code de connexion</button></div>
+    <div class="row"><span class="mu sp" id="extV">Dernière version</span><a class="btn" href="/reply-pilote.zip" download style="text-decoration:none">Télécharger</a></div>
+  </div>
+
+  <div class="grp"><b>Synchro Reply</b>
+    <div class="row" id="syncRow"><input id="syncCode" placeholder="Code de synchro Reply"></div>
     <div class="mu" id="replyInfo" style="margin-top:8px"></div>
     <div id="tpls" style="margin-top:6px"></div>
   </div>
@@ -263,11 +268,6 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
   <div class="grp"><b>Comptes Vinted</b>
     <div class="chips" id="chips"></div>
     <div class="mu" style="margin-top:10px">Un compte s'ajoute tout seul dès que l'extension le voit ouvert. Pour en ajouter un, utilise « Ajouter un compte » sur l'accueil.</div>
-  </div>
-
-  <div class="grp"><b>Extension Chrome</b>
-    <div class="row"><span class="mu sp">Relie l'extension d'un profil Chrome avec un code, sans mot de passe.</span><button class="btn" id="codeBtn">Code de connexion</button></div>
-    <div class="row"><span class="mu sp" id="extV">Dernière version</span><a class="btn" href="/reply-pilote.zip" download style="text-decoration:none">Télécharger</a></div>
   </div>
 
   <div class="grp"><b>Téléphone pro</b>
@@ -489,7 +489,8 @@ function fillSet(force) {
   const ch = $('chips'); ch.replaceChildren();
   (CFG.accounts || []).forEach(l => { const c = el('span', 'chip', '@' + l); const x = el('button', '', '✕'); x.onclick = async () => { if (await dialog('Retirer @' + l + ' ?', 'Rien ne partira plus sur ce compte.', { ok: 'Retirer' })) save({ accounts: CFG.accounts.filter(v => v !== l), removed: (CFG.removed || []).concat(l) }, 'Compte retiré'); }; c.append(x); ch.append(c); });
   const T = ST.templates;
-  $('replyInfo').textContent = !CFG.syncCode ? 'Ajoute ton code pour que le pilote lise tes prix et tes messages.' : ST.posts ? ST.posts + ' post-its lus par l\'extension' : 'L\'extension va lire Reply dans la minute';
+  autoSync();
+  $('replyInfo').textContent = replySync() ? 'Reprise de Reply automatiquement' + (ST.posts ? ', ' + ST.posts + ' post-its lus' : '') : !CFG.syncCode ? 'Ajoute ton code pour que le pilote lise tes prix et tes messages.' : ST.posts ? ST.posts + ' post-its lus par l\'extension' : 'L\'extension va lire Reply dans la minute';
   const box = $('tpls'); box.replaceChildren();
   if (T) [['fav', 'Favori'], ['counter', 'Offre'], ['relance', 'Relance'], ['ship', 'Envoi'], ['accepted', 'Acceptée']].forEach(([k, n]) => {
     const r = el('div', 'tpl'); r.append(el('em', '', n), el('span', T[k] ? '' : 'nok', T[k] || 'introuvable dans Reply, texte par défaut')); box.append(r);
@@ -544,6 +545,14 @@ async function showCode() {
 }
 $('codeBtn').onclick = showCode;
 setInterval(() => { if ($('extV')) $('extV').textContent = 'Dernière version ' + (EXTV ? 'v' + EXTV : ''); }, 2000);
+/* le code de synchro vient directement de Reply (même site) : rien à taper */
+function replySync() { try { return (localStorage.getItem('foxflowSyncCode') || '').trim(); } catch { return ''; } }
+function autoSync() {
+  const rc = replySync();
+  $('syncRow').hidden = !!rc;
+  if (rc && CFG.syncCode !== rc && U) { save({ syncCode: rc }); cmd('reloadReply').catch(() => {}); }
+}
+setInterval(autoSync, 5000);
 let deb = 0;
 const later = (fn) => { clearTimeout(deb); deb = setTimeout(fn, 700); };
 $('syncCode').oninput = () => later(() => { save({ syncCode: $('syncCode').value.trim() }, 'Code enregistré'); cmd('reloadReply'); });
@@ -741,7 +750,7 @@ async function makeOffer(d) {
 
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='060a5cde';
+window.REPLY_V='47522a27';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
