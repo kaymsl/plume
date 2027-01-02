@@ -28,7 +28,7 @@ input:focus,select:focus{border-color:var(--bd);background-color:#20295a}
 /* comptes */
 .accs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .acc{flex:0 0 auto;min-width:220px;display:flex;align-items:center;gap:14px;background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:14px 18px 14px 14px}
-.av{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#f4b8e4,#7c9cff);display:grid;place-items:center;font-weight:700;font-size:22px;color:#0b1026;overflow:hidden;flex:0 0 auto;position:relative}
+.av{width:56px;height:56px;border-radius:50%;background:var(--pn2);border:1px solid var(--bd);display:grid;place-items:center;font-weight:700;font-size:20px;color:var(--tx);overflow:hidden;flex:none;position:relative}
 .av img{width:100%;height:100%;object-fit:cover}
 .acc b{display:block;font-size:16px}
 .link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);margin-top:3px}
@@ -293,9 +293,26 @@ auth.onAuthStateChanged(u => {
   $('vLogin').hidden = !!u; $('vApp').hidden = !u;
   if (!u) return;
   $('who').textContent = u.email;
+  loadResell();
   unsub.push(ref('pilote-config').onSnapshot(s => { const c = parse(s); if (c) CFG = Object.assign({}, DEF, c); follow(); fillSet(); paint(); }));
   unsub.push(() => { Object.values(subs).forEach(f => f()); subs = {}; STS = {}; });
 });
+
+/* photos de profil tirées de Resell Business (tes comptes, clé revente_comptes) */
+let RP = {};
+const nk = x => String(x || '').replace(/^@/, '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+const photoFor = (login, fallback) => RP[nk(login)] || fallback || '';
+async function loadResell() {
+  try {
+    const K = 'ls~3arevente_comptes~p';
+    const d0 = await ref(K + '0').get(); if (!d0.exists) return;
+    const x = d0.data(); let str = x.v || '';
+    for (let i = 1; i < (x.n || 1); i++) { const d = await ref(K + i).get(); str += d.exists ? (d.data().v || '') : ''; }
+    const list = JSON.parse(str || '[]'); RP = {};
+    list.forEach(c => { if (c && c.photo) [c.nom, c.pseudo].filter(Boolean).forEach(n => { RP[nk(n)] = c.photo; }); });
+    paint(); paintList(); paintThread();
+  } catch (e) {}
+}
 
 /* un état par compte : chaque profil Chrome a son extension */
 function follow() {
@@ -347,8 +364,8 @@ function paint() {
   (CFG.accounts || []).forEach(login => {
     const info = (ST.accounts || {})[login] || {};
     const on = live() && info.seen && Date.now() - info.seen < 7 * 60e3;
-    const c = el('div', 'acc'), av = el('div', 'av');
-    if (info.photo) { const i = el('img'); i.src = info.photo; i.alt = ''; i.onerror = () => { av.textContent = login[0].toUpperCase(); }; av.append(i); } else av.textContent = login[0].toUpperCase();
+    const c = el('div', 'acc'), av = el('div', 'av'), ph = photoFor(login, info.photo);
+    if (ph) { const i = el('img'); i.src = ph; i.alt = ''; i.onerror = () => { av.textContent = login[0].toUpperCase(); }; av.append(i); } else av.textContent = login[0].toUpperCase();
     const t = el('div'); t.append(el('b', '', '@' + login));
     const l = el('span', 'link'); l.append(el('i', 'dot' + (on ? ' on' : '')), on ? 'Lié' : 'Non lié'); t.append(l);
     c.append(av, t); A.append(c);
@@ -473,12 +490,12 @@ function paintSteps() {
   const inst = !!BR, conn = !!(BR && BR.email), v = BR && BR.vinted && BR.vinted.login ? BR.vinted : null;
   const step = (ok, now, title, body) => { const r = el('div', 'st' + (ok ? ' ok' : now ? ' now' : '')); r.append(el('div', 'ck', '✓')); const t = el('div'); t.append(el('b', '', title)); if (body) t.append(body); r.append(t); S.append(r); };
   let b = null;
-  if (!inst) { b = el('div'); b.innerHTML = '<ol><li>Télécharge l\'extension et décompresse-la (clic droit, Extraire tout)</li><li>Ouvre chrome://extensions et active le Mode développeur</li><li>Charger l\'extension non empaquetée, choisis le dossier reply-pilote</li><li>Recharge cette page</li></ol>'; const a = el('a', 'btn pri', 'Télécharger l\'extension'); a.href = '/reply-pilote.zip'; a.setAttribute('download', ''); a.style.cssText = 'display:inline-block;margin-top:8px;text-decoration:none'; b.append(a); }
+  if (!inst) { b = el('div'); b.innerHTML = '<ol><li>Déjà installée sur un autre profil ? Pas besoin de retélécharger, choisis le même dossier reply-pilote. Sinon télécharge l\'extension et décompresse-la</li><li>Ouvre chrome://extensions et active le Mode développeur</li><li>Charger l\'extension non empaquetée, choisis le dossier reply-pilote</li><li>Recharge cette page</li></ol>'; const a = el('a', 'btn pri', 'Télécharger l\'extension'); a.href = '/reply-pilote.zip'; a.setAttribute('download', ''); a.style.cssText = 'display:inline-block;margin-top:8px;text-decoration:none'; b.append(a); }
   step(inst, !inst, 'Extension Reply Pilote installée', b);
   step(conn, inst && !conn, conn ? 'Extension connectée à ' + BR.email : 'Extension connectée à ton compte FoxFlow', inst && !conn ? el('div', 'mu', 'Clique sur le renard en haut à droite de Chrome et connecte-toi.') : null);
   let vb = null;
   if (v) {
-    vb = el('div', 'vcard'); const av = el('div', 'av'); if (v.photo) { const i = el('img'); i.src = v.photo; av.append(i); } else av.textContent = v.login[0].toUpperCase();
+    vb = el('div', 'vcard'); const av = el('div', 'av'); const vp = photoFor(v.login, v.photo); if (vp) { const i = el('img'); i.src = vp; av.append(i); } else av.textContent = v.login[0].toUpperCase();
     const t = el('div'); t.append(el('b', '', '@' + v.login), el('div', 'mu', 'Ouvert dans ce navigateur')); vb.append(av, t);
     if ((CFG.removed || []).includes(v.login)) { const r = el('button', 'btn pri', 'Remettre dans le pilote'); r.onclick = () => save({ removed: CFG.removed.filter(x => x !== v.login), accounts: [...new Set((CFG.accounts || []).concat(v.login))] }, '@' + v.login + ' relié'); vb.append(el('span', 'sp'), r); }
   } else if (conn) { vb = el('div', 'mu'); vb.textContent = 'Connecte-toi à Vinted dans ce profil Chrome, la coche se valide toute seule.'; }

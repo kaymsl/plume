@@ -51,7 +51,7 @@ function paint() {
   const S = $('steps'); S.replaceChildren();
   const step = (ok, now, title, body) => { const r = el('div', 'st' + (ok ? ' ok' : now ? ' now' : '')); r.append(el('div', 'ck', '✓')); const t = el('div'); t.append(el('b', '', title)); if (body) t.append(body); r.append(t); S.append(r); };
   let b = null;
-  if (!inst) { b = el('div'); b.innerHTML = '<ol><li>Télécharge l\'extension et décompresse-la (clic droit, Extraire tout)</li><li>Ouvre chrome://extensions et active le Mode développeur</li><li>Clique sur Charger l\'extension non empaquetée et choisis le dossier reply-pilote</li><li>Recharge cette page</li></ol>'; const a = el('a', 'btn', 'Télécharger l\'extension'); a.href = '/reply-pilote.zip'; a.setAttribute('download', ''); b.append(a); }
+  if (!inst) { b = el('div'); b.innerHTML = '<ol><li>Déjà installée sur un autre profil ? Pas besoin de retélécharger, choisis le même dossier reply-pilote. Sinon télécharge l\'extension et décompresse-la</li><li>Ouvre chrome://extensions et active le Mode développeur</li><li>Clique sur Charger l\'extension non empaquetée et choisis le dossier reply-pilote</li><li>Recharge cette page</li></ol>'; const a = el('a', 'btn', 'Télécharger l\'extension'); a.href = '/reply-pilote.zip'; a.setAttribute('download', ''); b.append(a); }
   step(inst, !inst, 'Extension Reply Pilote installée', b);
   step(conn, inst && !conn, conn ? 'Connectée à ' + BR.email : 'Connectée à ton compte FoxFlow', inst && !conn ? el('div', 'mu', 'Clique sur le renard en haut à droite de Chrome et connecte-toi avec ton compte FoxFlow.') : null);
   let vb = null;
