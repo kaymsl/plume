@@ -162,6 +162,37 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 .dd li{padding:8px 11px;border-radius:8px;font-size:13px;cursor:pointer;white-space:nowrap}
 .dd li:hover{background:var(--acd);color:var(--ac)}
 .dd li.on{color:var(--ac);font-weight:600}
+
+/* progression du chargement, par compte */
+.progs{display:grid;gap:8px;margin-bottom:12px}
+.prog{display:flex;align-items:center;gap:10px;border:1px solid var(--bd2);border-radius:var(--r);padding:8px 12px;background:var(--pn)}
+.prog .av{width:26px;height:26px;font-size:11px}
+.prog b{font-size:13px;font-weight:600;min-width:110px}
+.prog .bar{flex:1;height:6px;border-radius:99px;background:var(--pn2);overflow:hidden;position:relative}
+.prog .bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--ac);transition:width .5s var(--ease)}
+.prog .bar.ind i{width:30%!important;animation:ind 1.2s ease-in-out infinite}
+@keyframes ind{0%{left:-30%}100%{left:100%}}
+.prog.ok .bar i{background:var(--ok)}
+.prog.err .bar i{background:var(--err)}
+.prog small{font:11px var(--mono);color:var(--mu);white-space:nowrap}
+
+/* barres de défilement fines, aux couleurs de Reply */
+*{scrollbar-width:thin;scrollbar-color:var(--bd2) transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:#3d477e}
+/* fenêtres de confirmation FoxFlow (à la place de celles de Windows) */
+.dlg{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(5,8,20,.6);z-index:30;opacity:0;pointer-events:none;transition:.2s}
+.dlg.open{opacity:1;pointer-events:auto}
+.dlg .bx{width:min(380px,100%);background:var(--pn);border:1px solid var(--bd2);border-radius:16px;padding:18px 20px;transform:translateY(6px) scale(.98);transition:.25s var(--ease)}
+.dlg.open .bx{transform:none}
+.dlg h3{margin:0 0 6px;font-size:16px}
+.dlg p{margin:0 0 14px;color:var(--mu);font-size:13px}
+.dlg input{margin-bottom:14px;font-family:var(--mono)}
+.dlg .row{justify-content:flex-end}
+.dlg .hint{display:flex;gap:6px;margin:-6px 0 14px;flex-wrap:wrap}
+.dlg .hint button{height:28px;padding:0 10px;border:1px solid var(--bd2);border-radius:8px;font:12px var(--mono);color:var(--mu)}
+.dlg .hint button:hover{border-color:var(--ac);color:var(--ac)}
 /* connexion */
 .login{max-width:380px;margin:14vh auto 0;text-align:center}
 .login>img{width:56px;height:56px;border-radius:14px}
@@ -194,6 +225,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
       <div class="seg"><button id="fNeed" class="on">À répondre</button><button id="fAll">Toutes</button></div>
       <select id="mAcc"></select><span class="sp"></span><span class="mu" id="mTotal" style="font-family:var(--mono);font-size:11px"></span><button class="btn" id="mHist" title="Recharger toute la messagerie Vinted">Tout recharger</button><button class="btn" id="mRefresh">↻ Actualiser</button>
     </div>
+    <div class="progs" id="progs"></div>
     <div class="msg" id="msgBox">
       <div class="list"><div class="lsc" id="cvList"></div></div>
       <div class="thr" id="thr"><div class="ph">Choisis une conversation</div></div>
@@ -202,6 +234,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 
   <div id="vHome">
   <div class="accs" id="accs"></div>
+  <div class="progs" id="progsH"></div>
 
 
   <h2 id="hList">À valider <span class="n" id="nd" hidden></span></h2>
@@ -241,6 +274,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
   <div class="mu" style="margin:4px 0 10px">Il s'ajoute depuis son propre profil Chrome. Copie ce lien, puis colle-le dans un nouvel onglet de ce profil.</div>
   <button class="btn pri" id="copyLink" style="width:100%;padding:12px">Copier le lien d'ajout</button>
 </div></div>
+<div class="dlg" id="dlg"><div class="bx"><h3 id="dlgT"></h3><p id="dlgP"></p><input id="dlgI" inputmode="decimal" hidden><div class="hint" id="dlgH"></div><div class="row"><button class="btn" id="dlgN">Annuler</button><button class="btn pri" id="dlgY">OK</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
@@ -268,6 +302,23 @@ async function cmd(type, extra = {}) {
   await put('pilote-cmd', list);
 }
 
+
+/* confirmer / saisir, dans le style FoxFlow */
+function dialog(title, text, opt = {}) {
+  return new Promise(res => {
+    const D = $('dlg'), I = $('dlgI'), H = $('dlgH');
+    $('dlgT').textContent = title; $('dlgP').textContent = text || ''; $('dlgP').hidden = !text;
+    $('dlgY').textContent = opt.ok || 'Confirmer'; $('dlgN').textContent = opt.cancel || 'Annuler';
+    I.hidden = !('value' in opt); I.value = opt.value ?? ''; I.placeholder = opt.placeholder || '';
+    H.replaceChildren(...(opt.hints || []).map(h => { const b = el('button', '', h.label); b.onclick = () => { I.value = h.value; I.focus(); }; return b; }));
+    const done = v => { D.classList.remove('open'); $('dlgY').onclick = $('dlgN').onclick = D.onclick = I.onkeydown = null; res(v); };
+    $('dlgY').onclick = () => done('value' in opt ? I.value : true);
+    $('dlgN').onclick = () => done('value' in opt ? null : false);
+    D.onclick = e => { if (e.target === D) done('value' in opt ? null : false); };
+    I.onkeydown = e => { if (e.key === 'Enter') $('dlgY').click(); if (e.key === 'Escape') $('dlgN').click(); };
+    D.classList.add('open'); setTimeout(() => (I.hidden ? $('dlgY') : I).focus(), 50);
+  });
+}
 /* connexion */
 $('go').onclick = async () => {
   $('err').textContent = ''; $('go').textContent = 'Connexion…';
@@ -311,7 +362,8 @@ function follow() {
     const a = ref('pilote-state-' + l).onSnapshot(s => { STS[l] = parse(s) || {}; merge(); });
     const b = ref('pilote-inbox-' + l).onSnapshot(s => { INB[l] = parse(s) || null; paintList(); });
     const c = ref('pilote-thread-' + l).onSnapshot(s => { THR[l] = parse(s) || null; paintThread(); });
-    subs[l] = () => { a(); b(); c(); delete INB[l]; delete THR[l]; };
+    const d = ref('pilote-progress-' + l).onSnapshot(s => { PRG[l] = parse(s) || null; paintProg(); });
+    subs[l] = () => { a(); b(); c(); d(); delete INB[l]; delete THR[l]; delete PRG[l]; };
   }
   merge(); msgAcc();
 }
@@ -385,7 +437,7 @@ function card(d) {
 }
 $('sw').onclick = () => save({ paused: !CFG.paused }, CFG.paused ? 'C\'est reparti' : 'En pause');
 $('mDraft').onclick = () => save({ mode: 'draft' }, 'Mode Manuel, tu valides chaque envoi');
-$('mAuto').onclick = () => { if (CFG.mode !== 'auto' && confirm('Passer en Auto ? Les envois partiront seuls pendant tes horaires.')) save({ mode: 'auto' }, 'Mode Auto'); };
+$('mAuto').onclick = async () => { if (CFG.mode !== 'auto' && await dialog('Passer en Auto ?', 'Les envois partiront seuls pendant tes horaires.', { ok: 'Passer en Auto' })) save({ mode: 'auto' }, 'Mode Auto'); };
 setInterval(paint, 30e3);
 
 /* réglages */
@@ -417,7 +469,7 @@ function fillSet(force) {
   if (force || !(a && $('drw').contains(a) && a.tagName === 'INPUT')) { $('syncCode').value = CFG.syncCode || ''; }
   $('startH').value = CFG.startH; $('endH').value = CFG.endH;
   const ch = $('chips'); ch.replaceChildren();
-  (CFG.accounts || []).forEach(l => { const c = el('span', 'chip', '@' + l); const x = el('button', '', '✕'); x.onclick = () => { if (confirm('Retirer @' + l + ' du pilote ? Rien ne partira plus sur ce compte.')) save({ accounts: CFG.accounts.filter(v => v !== l), removed: (CFG.removed || []).concat(l) }, 'Compte retiré'); }; c.append(x); ch.append(c); });
+  (CFG.accounts || []).forEach(l => { const c = el('span', 'chip', '@' + l); const x = el('button', '', '✕'); x.onclick = async () => { if (await dialog('Retirer @' + l + ' ?', 'Rien ne partira plus sur ce compte.', { ok: 'Retirer' })) save({ accounts: CFG.accounts.filter(v => v !== l), removed: (CFG.removed || []).concat(l) }, 'Compte retiré'); }; c.append(x); ch.append(c); });
   const T = ST.templates;
   $('replyInfo').textContent = !CFG.syncCode ? 'Ajoute ton code pour que le pilote lise tes prix et tes messages.' : ST.posts ? ST.posts + ' post-its lus par l\'extension' : 'L\'extension va lire Reply dans la minute';
   const box = $('tpls'); box.replaceChildren();
@@ -440,7 +492,7 @@ let addTimer = 0, addTick = 0;
 function openAdd() { $('addM').classList.add('open'); paintSteps(); ask(true); clearInterval(addTimer); addTimer = setInterval(() => { ask(++addTick % 6 === 0); paintSteps(); }, 2500); }
 function closeAdd() { $('addM').classList.remove('open'); clearInterval(addTimer); }
 $('addClose').onclick = closeAdd; $('addM').onclick = e => { if (e.target === $('addM')) closeAdd(); };
-$('copyLink').onclick = async () => { try { await navigator.clipboard.writeText('https://foxflow-reply.web.app/ajouter.html'); $('copyLink').textContent = '✓ Lien copié'; setTimeout(() => $('copyLink').textContent = 'Copier le lien d\'ajout', 2500); } catch { prompt('Copie ce lien', 'https://foxflow-reply.web.app/ajouter.html'); } };
+$('copyLink').onclick = async () => { try { await navigator.clipboard.writeText('https://foxflow-reply.web.app/ajouter.html'); $('copyLink').textContent = '✓ Lien copié'; setTimeout(() => $('copyLink').textContent = 'Copier le lien d\'ajout', 2500); } catch { dialog('Copie ce lien', 'Colle-le dans un onglet du profil Chrome à ajouter.', { ok: 'OK', value: 'https://foxflow-reply.web.app/ajouter.html' }); } };
 function paintSteps() {
   const S = $('steps'); S.replaceChildren();
   const inst = !!BR, conn = !!(BR && BR.email), v = BR && BR.vinted && BR.vinted.login ? BR.vinted : null;
@@ -477,7 +529,41 @@ $('mAcc').onchange = () => paintList();
 $('fNeed').onclick = () => { FILTER = 'need'; $('fNeed').className = 'on'; $('fAll').className = ''; paintList(); };
 $('fAll').onclick = () => { FILTER = 'all'; $('fAll').className = 'on'; $('fNeed').className = ''; paintList(); };
 $('mRefresh').onclick = async () => { await cmd('tick'); toast('Actualisation demandée'); };
-$('mHist').onclick = async () => { await cmd('history', { login: $('mAcc').value || (CFG.accounts || [])[0] }); toast('Chargement de toute la messagerie, quelques minutes'); };
+$('mHist').onclick = async () => {
+  const logins = $('mAcc').value ? [$('mAcc').value] : (CFG.accounts || []);
+  for (const l of logins) { REQ[l] = Date.now(); await cmd('history', { login: l }); }
+  paintProg();
+};
+/* barre de progression par compte */
+const PRG = {}, REQ = {};
+function paintProg() {
+  const rows = [];
+  for (const l of CFG.accounts || []) {
+    const p = PRG[l], asked = REQ[l];
+    const fresh = p && (!p.done || Date.now() - p.t < 20e3);
+    const waiting = asked && !(p && p.t >= asked - 5e3);
+    if (!fresh && !waiting) continue;
+    const r = el('div', 'prog'), bar = el('div', 'bar'), fill = el('i');
+    bar.append(fill);
+    let txt = '';
+    if (waiting) {
+      const late = Date.now() - asked > 90e3;
+      r.classList.toggle('err', late); bar.classList.toggle('ind', !late); fill.style.width = late ? '100%' : '30%';
+      txt = late ? 'l\'extension ne répond pas, vérifie qu\'elle est en 0.6.1 et que Chrome est ouvert' : 'en attente de l\'extension…';
+    } else if (p.done) {
+      r.classList.add('ok'); fill.style.width = '100%'; txt = '✓ ' + p.count + ' conversations chargées';
+    } else if (p.total) {
+      fill.style.width = Math.max(4, Math.round(100 * p.page / p.total)) + '%'; txt = 'page ' + p.page + ' sur ' + p.total + ' · ' + p.count + ' conversations';
+    } else {
+      bar.classList.add('ind'); txt = 'page ' + p.page + ' · ' + p.count + ' conversations';
+    }
+    r.append(avatar(photoFor(l, (ST.accounts && ST.accounts[l] || {}).photo), l), el('b', '', '@' + l), bar, el('small', '', txt));
+    rows.push(r);
+  }
+  $('progs').replaceChildren(...rows);
+  $('progsH').replaceChildren(...rows.map(r => r.cloneNode(true)));
+}
+setInterval(paintProg, 5000);
 const avatar = (photo, name, cls = 'av') => { const a = el('div', cls); if (photo) { const i = el('img'); i.src = photo; i.alt = ''; i.onerror = () => { a.textContent = (name || '?')[0].toUpperCase(); }; a.append(i); } else a.textContent = (name || '?')[0].toUpperCase(); return a; };
 function paintList() {
   if (VIEW !== 'msg') return;
@@ -554,9 +640,9 @@ async function sendNow() {
 }
 async function makeOffer(d) {
   const sug = d.prices ? d.prices.ideal : '';
-  const v = prompt('Montant de l\'offre en €' + (d.prices ? ' (min ' + d.prices.min + ', idéal ' + d.prices.ideal + ')' : ''), sug);
+  const v = await dialog('Faire une offre', d.item && d.item.title ? d.item.title : '', { ok: 'Envoyer l\'offre', value: String(sug), placeholder: 'Montant en €', hints: d.prices ? [{ label: 'min ' + d.prices.min + ' €', value: d.prices.min }, { label: 'idéal ' + d.prices.ideal + ' €', value: d.prices.ideal }] : [] });
   const n = Number(String(v || '').replace(',', '.')); if (!(n > 0)) return;
-  if (d.prices && n < d.prices.min && !confirm(n + ' € est sous ton min de ' + d.prices.min + ' €. Envoyer quand même ?')) return;
+  if (d.prices && n < d.prices.min && !(await dialog(n + ' € est sous ton min', 'Ton prix min est ' + d.prices.min + ' €. Envoyer quand même ?', { ok: 'Envoyer quand même' }))) return;
   PENDING.push({ text: 'Offre ' + n + ' €', t: Date.now() }); paintThread();
   await cmd('offer', { convId: SEL.id, login: SEL.login, txId: d.txId, price: n }); toast('Offre à ' + n + ' € en cours d\'envoi');
 }
