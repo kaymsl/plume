@@ -27,10 +27,11 @@ input:focus,select:focus{border-color:var(--bd);background-color:#20295a}
 
 /* comptes */
 .accs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.acc{flex:0 0 auto;min-width:220px;display:flex;align-items:center;gap:14px;background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:14px 18px 14px 14px}
+.acc{flex:0 0 auto;display:flex;align-items:center;gap:12px;background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:12px 18px 12px 12px}
 .av{width:56px;height:56px;border-radius:50%;background:var(--pn2);border:1px solid var(--bd);display:grid;place-items:center;font-weight:700;font-size:20px;color:var(--tx);overflow:hidden;flex:none;position:relative}
 .av img{width:100%;height:100%;object-fit:cover}
-.acc b{display:block;font-size:16px}
+.acc b{font-size:16px}
+.acc .dot{flex:none}
 .link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);margin-top:3px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--off)}
 .dot.on{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%,transparent)}
@@ -93,7 +94,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 0;border
 pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--pn2);border-radius:10px;padding:10px;max-height:260px;overflow:auto}
 
 /* ajout de compte */
-.acc.add{border-style:dashed;cursor:pointer;color:var(--mu);min-width:170px;justify-content:center}
+.acc.add{border-style:dashed;cursor:pointer;color:var(--mu);justify-content:center;padding:12px}
 .acc.add:hover{border-color:var(--ac);color:var(--tx)}
 .acc.add .av{background:var(--pn2);color:var(--ac);font-size:28px}
 .modal{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(5,8,20,.6);z-index:8;opacity:0;pointer-events:none;transition:.25s}
@@ -366,11 +367,11 @@ function paint() {
     const on = live() && info.seen && Date.now() - info.seen < 7 * 60e3;
     const c = el('div', 'acc'), av = el('div', 'av'), ph = photoFor(login, info.photo);
     if (ph) { const i = el('img'); i.src = ph; i.alt = ''; i.onerror = () => { av.textContent = login[0].toUpperCase(); }; av.append(i); } else av.textContent = login[0].toUpperCase();
-    const t = el('div'); t.append(el('b', '', '@' + login));
-    const l = el('span', 'link'); l.append(el('i', 'dot' + (on ? ' on' : '')), on ? 'Lié' : 'Non lié'); t.append(l);
-    c.append(av, t); A.append(c);
+    const d = el('i', 'dot' + (on ? ' on' : '')); d.title = on ? 'Lié' : 'Non lié';
+    c.title = '@' + login + (on ? ' · lié' : ' · non lié');
+    c.append(av, el('b', '', '@' + login), d); A.append(c);
   });
-  const add = el('button', 'acc add'); const pa = el('div', 'av', '+'); add.append(pa, el('b', '', 'Ajouter un compte')); add.onclick = openAdd; A.append(add);
+  const add = el('button', 'acc add'); add.title = 'Ajouter un compte'; add.setAttribute('aria-label', 'Ajouter un compte'); add.append(el('div', 'av', '+')); add.onclick = openAdd; A.append(add);
   /* interrupteur */
   $('sw').className = 'sw' + (CFG.paused ? '' : ' on');
   $('swT').textContent = CFG.paused ? 'Pilote en pause' : 'Pilote actif';
@@ -462,11 +463,13 @@ function guess(title, items) { const a = new Set(norm(title)); let best = null, 
 let pendingMap = null;
 async function paintWardrobe(w) {
   const items = await replyItems();
-  $('wInfo').textContent = (w.items || []).length + ' annonces de @' + (w.login || '?') + (items.length ? '' : ', ajoute ton code Reply');
+  $('wInfo').textContent = (w.items || []).length + ' annonces en ligne de @' + (w.login || '?') + (items.length ? '' : ', ajoute ton code Reply');
   pendingMap = Object.assign({}, CFG.map || {});
   const T = $('mapT'); T.replaceChildren();
   (w.items || []).forEach(a => {
-    const tr = el('tr'), t1 = el('td', '', a.title), t2 = el('td');
+    const tr = el('tr'), t1 = el('td'), t2 = el('td');
+    const r1 = el('div', 'row'); if (a.photo) { const im = el('img'); im.src = a.photo; im.alt = ''; im.style.cssText = 'width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none'; r1.append(im); }
+    r1.append(el('span', '', a.title + (a.price ? ' · ' + a.price + ' €' : ''))); t1.append(r1);
     const sel = el('select'); sel.append(new Option('Aucun post-it', '')); items.forEach(i => sel.append(new Option(i.name, i.id)));
     const g = pendingMap[a.id] || (guess(a.title, items) || {}).id || ''; sel.value = g; if (g) pendingMap[a.id] = g;
     sel.onchange = () => { if (sel.value) pendingMap[a.id] = sel.value; else delete pendingMap[a.id]; };
