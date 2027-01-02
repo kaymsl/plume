@@ -42,6 +42,7 @@ aside{overflow:hidden}
 
 /* Pilote, intégré à Reply */
 body.mini #pilBtn,body.mini #pilV{display:none!important}
+.pi.flash{box-shadow:0 0 0 2px var(--acc);border-radius:12px;transition:box-shadow .3s}
 body.mini{font-size:14px}
 #pilV{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .25s var(--ease)}
 #pilV.open{opacity:1;pointer-events:auto}
@@ -505,6 +506,10 @@ let S=null;
 {const raw=ls.get(KEY);let ok=null;try{ok=raw&&normalize(JSON.parse(raw))}catch{}S=ok||normalize(SEED)||normalize({});if(!ok)ls.set(KEY,JSON.stringify(S))}
 
 /* historique persistant (30 états) */
+/* le Pilote demande un post-it (celui de la conversation ouverte) : onglet Post-its, post-it ouvert et montré */
+function focusPost(id){const x=S.items.find(y=>String(y.id)===String(id));if(!x)return;if(x.sold){showSold=true}if(pfFilter&&x.profile!==pfFilter)pfFilter='';setTab('post');openP=x.id;renderPosts();requestAnimationFrame(()=>{const el=document.querySelector('.pi[data-id="'+CSS.escape(String(x.id))+'"]');if(el){el.scrollIntoView({block:'start',behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400)}})}
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data)return;if(e.data.ffPost)focusPost(e.data.ffPost)});
+{const q=new URLSearchParams(location.search).get('post');if(q)addEventListener('load',()=>setTimeout(()=>focusPost(q),400))}
 /* une autre fenêtre Reply (la mini fenêtre du Pilote, un autre onglet) a modifié tes données : cette fenêtre les reprend tout de suite, pour ne jamais réécrire d'anciens prix */
 addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue||e.newValue===JSON.stringify(S))return;try{const n=normalize(JSON.parse(e.newValue));if(n){S=n;if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))renderAll();else setTimeout(renderAll,800)}}catch{}});
 function hist(){try{return JSON.parse(ls.get(HKEY)||'[]')}catch{return[]}}
@@ -1028,7 +1033,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(lo
   if(new URLSearchParams(location.search).has('pilote'))openP();})();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='b9abac7e';
+window.REPLY_V='b75a3ae4';
 (()=>{let shown=false;async function checkUpd(){if(shown||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>

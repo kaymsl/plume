@@ -42,6 +42,12 @@ body.embed .top img,body.embed .top h1{display:none}
 
 /* comptes, comme les puces de Reply */
 .accs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.crown{display:grid;gap:10px;background:var(--pn);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px;margin-bottom:18px}
+.crown .big{display:flex;align-items:baseline;gap:10px}.crown .big b{font-size:26px;font-weight:700}.crown .big span{color:var(--mu);font-size:13px}
+.crown .wk{display:flex;gap:6px;flex-wrap:wrap}.crown .wk span{font:11.5px var(--mono);color:var(--mu);border:1px solid var(--bd2);border-radius:99px;padding:3px 9px}.crown .wk span b{color:var(--tx)}
+.crown .ls{display:grid;gap:6px}.crown .ls div{display:flex;gap:8px;align-items:center;font-size:13px}.crown .ls div em{margin-left:auto;font:11.5px var(--mono);color:var(--mu);font-style:normal}
+.crown .ls a{font-size:12px;color:var(--ac);text-decoration:none;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);border-radius:99px;padding:2px 9px}
+.pop .bl{margin-top:6px;display:inline-block;font-size:12px;font-weight:700;color:#0e1330;background:var(--ac);border-radius:99px;padding:3px 10px}
 .acc{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px 0 4px;border:1px solid var(--bd2);border-radius:var(--r);background:transparent;font-size:13px;font-weight:500}
 .acc b{font-weight:600}
 .av{width:30px;height:30px;border-radius:50%;background:var(--pn2);border:1px solid var(--bd2);display:grid;place-items:center;font-weight:700;font-size:12px;overflow:hidden;flex:none}
@@ -192,7 +198,11 @@ body.msgv{overflow:hidden}
 .rfab{position:fixed;z-index:70;width:38px;height:38px;border-radius:11px;overflow:hidden;box-shadow:0 10px 30px -8px #000a,0 0 0 1px var(--bd2);cursor:grab;touch-action:none;user-select:none;padding:0;background:var(--pn)}
 .rfab img{width:100%;height:100%;display:block;pointer-events:none}
 .rfab:active{cursor:grabbing}
-.rwin{position:fixed;z-index:71;width:420px;height:620px;min-width:320px;min-height:360px;max-width:96vw;max-height:94vh;background:var(--bg);border:1px solid var(--bd2);border-radius:16px;overflow:hidden;display:none;flex-direction:column;resize:both;box-shadow:0 24px 70px -16px #000c}
+.rwin{position:fixed;z-index:71;width:380px;height:620px;background:var(--bg);border:1px solid var(--bd2);border-radius:16px;overflow:visible;display:none;flex-direction:column;box-shadow:0 24px 70px -16px #000c}
+.rwin iframe{border-radius:0 0 16px 16px}.rwin .hd{border-radius:16px 16px 0 0}
+.rh{position:absolute;z-index:2;touch-action:none}.rh.n,.rh.s{left:10px;right:10px;height:10px;cursor:ns-resize}.rh.n{top:-5px}.rh.s{bottom:-5px}
+.rh.e,.rh.w{top:10px;bottom:10px;width:10px;cursor:ew-resize}.rh.e{right:-5px}.rh.w{left:-5px}
+.rh.ne,.rh.nw,.rh.se,.rh.sw{width:16px;height:16px}.rh.ne{top:-6px;right:-6px;cursor:nesw-resize}.rh.sw{bottom:-6px;left:-6px;cursor:nesw-resize}.rh.nw{top:-6px;left:-6px;cursor:nwse-resize}.rh.se{bottom:-6px;right:-6px;cursor:nwse-resize}
 .rwin.open{display:flex}
 .rwin .hd .grip{width:36px;height:4px;border-radius:99px;background:var(--bd2);margin-left:calc(50% - 36px)}
 .rwin .hd .ib{width:30px;height:30px}
@@ -200,7 +210,7 @@ body.msgv{overflow:hidden}
 .rwin .hd .sp{flex:1}
 .rwin iframe{flex:1;width:100%;border:0;background:var(--bg)}
 .rwin.drag iframe{pointer-events:none}
-@media (max-width:760px){.rwin{inset:0!important;width:auto!important;height:auto!important;max-width:none;max-height:none;border-radius:0;resize:none}}
+@media (max-width:760px){.rwin{inset:0!important;width:auto!important;height:auto!important;border-radius:0}.rwin .rh{display:none}.rwin iframe,.rwin .hd{border-radius:0}}
 .qk{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0}
 .qk button{--cb:#7C9CFF;flex:none;padding:3px 10px;border:1px solid color-mix(in srgb,var(--cb) 55%,transparent);border-radius:999px;background:color-mix(in srgb,var(--cb) 10%,transparent);color:var(--cb);font-size:12px;font-weight:500;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp{display:flex;gap:8px;padding:10px 12px 12px;align-items:flex-end}
@@ -319,6 +329,7 @@ body.msgv{overflow:hidden}
   <div class="progs" id="progsH"></div>
 
 
+  <div class="crown" id="crown" hidden></div>
   <h2 id="hList">À valider <span class="n" id="nd" hidden></span></h2>
   <div class="cards" id="cards"></div>
 
@@ -424,6 +435,7 @@ function popup(v, l) {
   const P = el('div', 'pop' + (v.urgent ? ' urg' : '')), i = el('img'), tx = el('div');
   i.src = photoFor(l, (ST.accounts && ST.accounts[l] || {}).photo) || '/icon-192.png?v=2'; i.onerror = () => { i.src = '/icon-192.png?v=2'; };
   tx.append(el('b', '', v.title), el('span', '', v.message || ''));
+  if (v.url) { const bl = el('a', 'bl', 'Bordereau'); bl.href = v.url; bl.target = '_blank'; bl.rel = 'noopener'; bl.onclick = e => e.stopPropagation(); tx.append(bl); }
   P.append(i, tx);
   P.onclick = () => { P.remove(); if (v.convId) { view('msg'); const row = (INB[l] && INB[l].list.find(r => String(r.id) === String(v.convId))) || { id: v.convId, who: '' }; openConv(Object.assign({ login: l }, row)); } };
   $('pops').append(P); requestAnimationFrame(() => P.classList.add('on'));
@@ -521,7 +533,8 @@ function follow() {
     const e = ref('pilote-discovery-' + l).onSnapshot(s => { DSC[l] = parse(s) || null; paintDisc(); });
     const f = ref('pilote-threads-' + l).onSnapshot(s => { THC[l] = parse(s) || null; paintThread(); });
     const g = ref('pilote-wardrobe-' + l).onSnapshot(s => { WRD[l] = parse(s) || null; if (VIEW === 'art') paintArts(); });
-    subs[l] = () => { a(); b(); c(); d(); e(); f(); g(); delete INB[l]; delete THR[l]; delete THC[l]; delete PRG[l]; delete DSC[l]; };
+    const h = ref('pilote-sales-' + l).onSnapshot(s => { SALES[l] = parse(s) || null; paintCrown(); });
+    subs[l] = () => { a(); b(); c(); d(); e(); f(); g(); h(); delete INB[l]; delete THR[l]; delete THC[l]; delete PRG[l]; delete DSC[l]; };
   }
   merge(); msgAcc();
 }
@@ -838,7 +851,7 @@ function paintProg() {
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = EXTV || '0.11.0', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = EXTV || '0.12.0', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
@@ -892,10 +905,12 @@ async function openConv(c) {
   SEL = { id: c.id, login: c.login, who: c.who, photo: c.photo, asked: Date.now() };
   $('msgBox').classList.add('open'); paintList(); paintThread();
   READ.add(String(c.id)); paintList();
+  setTimeout(() => window.miniPost && miniPost(), 50);
   beat(); await cmd('thread', { convId: c.id, login: c.login, read: true });
 }
 function paintThread() {
   if (VIEW !== 'msg') return;
+  if (window.miniPost) setTimeout(() => miniPost(), 0);
   const T = $('thr'); const hadFocus = document.activeElement && document.activeElement.id === 'ta';
   if (!SEL) { T.replaceChildren(el('div', 'ph', 'Choisis une conversation')); return; }
   /* la version la plus récente entre la conversation demandée et celle préparée à l'avance */
@@ -921,7 +936,7 @@ function paintThread() {
   const B = el('div', 'bub');
   if (!d) {
     const late = SEL.asked && Date.now() - SEL.asked > 25e3;
-    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.11.0') + '.' : 'Chargement de la conversation…'));
+    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.12.0') + '.' : 'Chargement de la conversation…'));
     if (!late) { clearTimeout(paintThread._t); paintThread._t = setTimeout(paintThread, 26e3); }
   }
   else (d.messages || []).forEach(m => {
@@ -987,6 +1002,20 @@ const grow = () => { const ta = $('ta'); if (!ta) return; ta.style.height = 'aut
 const whenTxt = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 16 ? "durant l'après midi" : h < 19 ? 'durant la soirée' : 'demain matin'; };
 const fillTpl = (t, d) => String(t).replace(/\{(\w+)\}/g, (m, k) => k === 'date' ? whenTxt() : k === 'prix' ? (d && d.prices ? d.prices.ideal + ' €' : '') : m).replace(/\s{2,}/g, ' ').trim();
 let ATT = [];
+/* ---------- ventes : 👑 et le compte de chaque semaine ---------- */
+const SALES = {};
+const weekOf = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7)); const w1 = new Date(d.getFullYear(), 0, 4); return d.getFullYear() + '-S' + String(1 + Math.round(((d - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7)).padStart(2, '0'); };
+function paintCrown() {
+  const all = Object.entries(SALES).filter(([, v]) => v).flatMap(([l, v]) => (v.list || []).map(x => Object.assign({ login: l }, x))).sort((a, b) => b.t - a.t);
+  const C = $('crown'); C.hidden = !all.length; if (!all.length) return;
+  const now = weekOf(Date.now()), wk = all.filter(x => x.week === now);
+  C.replaceChildren();
+  const big = el('div', 'big'); big.append(el('b', '', '👑 ' + wk.length), el('span', '', 'cette semaine · ' + wk.filter(x => x.byReply).length + ' par Reply sans toi'));
+  const weeks = {}; all.forEach(x => { const w = weeks[x.week] = weeks[x.week] || { n: 0, r: 0 }; w.n++; if (x.byReply) w.r++; });
+  const W = el('div', 'wk'); Object.entries(weeks).slice(0, 8).forEach(([k, v]) => { const sp = el('span'); sp.append(k.replace(/^\d+-/, '') + ' · '); sp.append(el('b', '', String(v.n))); sp.append(' · ' + v.r + ' Reply'); W.append(sp); });
+  const L = el('div', 'ls'); all.slice(0, 5).forEach(x => { const r = el('div'); r.append(el('span', '', '✨ ' + (x.title || 'Article')), el('em', '', (x.price ? x.price + ' € · ' : '') + '@' + x.login)); const a = el('a', '', 'Bordereau'); a.href = 'https://www.vinted.fr/inbox/' + x.convId; a.target = '_blank'; a.rel = 'noopener'; r.append(a); L.append(r); });
+  C.append(big, W, L);
+}
 /* ---------- tes post-its Reply (ceux de cet appareil, sinon ceux du cloud) ---------- */
 let POSTS = [];
 async function loadPosts() {
@@ -1185,43 +1214,53 @@ const FFS = (() => {
   return { play, names: ['lueur', 'renard', 'cristal', 'minuit', 'plume'] };
 })();
 
-/* mini Reply : une icône que tu déplaces où tu veux, qui s'ouvre en fenêtre (prix, post-its, messages) */
+/* mini Reply : une icône que tu déplaces où tu veux ; ouverte, elle se range à droite ; tu la déplaces, tu l'agrandis par n'importe quel bord ; refermée, elle reprend sa place */
 (() => {
   const F = $('rfab'), W = $('rwin'), H = $('rhd'), I = $('rfr');
   const K = 'ffMiniReply', st = (() => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch { return {}; } })();
-  const keep = () => { try { localStorage.setItem(K, JSON.stringify(st)); } catch {} };
+  const keep = () => { try { localStorage.setItem(K, JSON.stringify({ fx: st.fx, fy: st.fy, open: st.open })); } catch {} };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const place = () => {
-    const fx = clamp(st.fx ?? innerWidth - 50, 6, innerWidth - 44), fy = clamp(st.fy ?? Math.round(innerHeight * 0.42), 6, innerHeight - 44);
-    F.style.left = fx + 'px'; F.style.top = fy + 'px';
-    if (innerWidth > 760) {
-      const w = clamp(st.w || 420, 320, innerWidth - 16), h = clamp(st.h || 620, 360, innerHeight - 16);
-      W.style.width = w + 'px'; W.style.height = h + 'px';
-      W.style.left = clamp(st.wx ?? innerWidth - w - 24, 8, innerWidth - w - 8) + 'px'; W.style.top = clamp(st.wy ?? 80, 8, innerHeight - 60) + 'px';
-    }
+  let geo = null;
+  const dock = () => {
+    const mb = $('msgBox'), top = VIEW === 'msg' && mb ? Math.max(70, mb.getBoundingClientRect().top) : 80;
+    const w = clamp(Math.round(innerWidth * 0.26), 340, 460);
+    return { x: innerWidth - w - 14, y: top, w, h: innerHeight - top - 14 };
   };
-  function drag(el, onMove, onEnd) {
+  const apply = () => { if (innerWidth <= 760) { W.removeAttribute('style'); return; } const g = geo || dock(); W.style.left = g.x + 'px'; W.style.top = g.y + 'px'; W.style.width = g.w + 'px'; W.style.height = g.h + 'px'; };
+  const placeFab = () => { F.style.left = clamp(st.fx ?? innerWidth - 50, 6, innerWidth - 44) + 'px'; F.style.top = clamp(st.fy ?? Math.round(innerHeight * 0.42), 6, innerHeight - 44) + 'px'; };
+  function drag(el, onStart, onMove, onEnd) {
     el.addEventListener('pointerdown', e => {
-      if (e.button !== 0 || e.target.closest('button:not(.rfab)') && e.target !== F && !F.contains(e.target)) return;
+      if (e.button !== 0 || (e.target.closest('button') && e.target.closest('button') !== F)) return;
       const sx = e.clientX, sy = e.clientY; let moved = false;
-      el.setPointerCapture(e.pointerId); W.classList.add('drag');
+      el.setPointerCapture(e.pointerId); W.classList.add('drag'); onStart && onStart();
       const mv = ev => { const dx = ev.clientX - sx, dy = ev.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 4) moved = true; if (moved) onMove(dx, dy); };
-      const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); W.classList.remove('drag'); onEnd(moved); };
+      const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); W.classList.remove('drag'); onEnd && onEnd(moved); };
       el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+      e.preventDefault();
     });
   }
-  let bx = 0, by = 0;
-  F.addEventListener('pointerdown', () => { bx = F.offsetLeft; by = F.offsetTop; });
-  drag(F, (dx, dy) => { F.style.left = clamp(bx + dx, 4, innerWidth - 42) + 'px'; F.style.top = clamp(by + dy, 4, innerHeight - 42) + 'px'; },
+  /* icône */
+  let b0 = null;
+  drag(F, () => { b0 = { x: F.offsetLeft, y: F.offsetTop }; }, (dx, dy) => { F.style.left = clamp(b0.x + dx, 4, innerWidth - 42) + 'px'; F.style.top = clamp(b0.y + dy, 4, innerHeight - 42) + 'px'; },
     moved => { if (moved) { st.fx = F.offsetLeft; st.fy = F.offsetTop; keep(); } else toggle(true); });
-  let wx = 0, wy = 0;
-  H.addEventListener('pointerdown', () => { wx = W.offsetLeft; wy = W.offsetTop; });
-  drag(H, (dx, dy) => { W.style.left = clamp(wx + dx, 4 - W.offsetWidth + 80, innerWidth - 80) + 'px'; W.style.top = clamp(wy + dy, 4, innerHeight - 42) + 'px'; },
-    () => { st.wx = W.offsetLeft; st.wy = W.offsetTop; keep(); });
-  new ResizeObserver(() => { if (W.classList.contains('open') && innerWidth > 760) { st.w = W.offsetWidth; st.h = W.offsetHeight; keep(); } }).observe(W);
+  /* déplacer par la barre */
+  let g0 = null;
+  drag(H, () => { g0 = Object.assign({}, geo || dock()); }, (dx, dy) => { geo = Object.assign({}, g0, { x: clamp(g0.x + dx, 80 - g0.w, innerWidth - 80), y: clamp(g0.y + dy, 0, innerHeight - 40) }); apply(); });
+  /* agrandir par chaque bord et chaque coin */
+  ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].forEach(d => {
+    const h = el('i', 'rh ' + d); W.append(h);
+    drag(h, () => { g0 = Object.assign({}, geo || dock()); }, (dx, dy) => {
+      const g = Object.assign({}, g0);
+      if (d.includes('e')) g.w = clamp(g0.w + dx, 300, innerWidth - g0.x);
+      if (d.includes('s')) g.h = clamp(g0.h + dy, 300, innerHeight - g0.y);
+      if (d.includes('w')) { const w = clamp(g0.w - dx, 300, g0.x + g0.w); g.x = g0.x + g0.w - w; g.w = w; }
+      if (d.includes('n')) { const hh = clamp(g0.h - dy, 300, g0.y + g0.h); g.y = g0.y + g0.h - hh; g.h = hh; }
+      geo = g; apply();
+    });
+  });
   function toggle(on) {
-    if (on) link();
-    if (on && !I.src) I.src = '/?mini=1';
+    if (on) { link(); if (!I.src) I.src = '/?mini=1'; geo = null; apply(); sendPost(); }
+    else geo = null;
     W.classList.toggle('open', on); F.hidden = on; st.open = on; keep();
   }
   /* ce profil n'a pas encore Reply : on le relie avec ton code de synchro, les données arrivent du cloud */
@@ -1232,17 +1271,29 @@ const FFS = (() => {
       if (I.src) I.src = '/?mini=1&r=' + Date.now();
     } catch {}
   }
+  /* la conversation ouverte montre son post-it dans la mini fenêtre */
+  let lastPost = '';
+  function sendPost(force) {
+    if (!W.classList.contains('open') || !SEL) return;
+    const d = (THR[SEL.login] && String(THR[SEL.login].convId) === String(SEL.id) && THR[SEL.login]) || (THC[SEL.login] && THC[SEL.login].convs && THC[SEL.login].convs[SEL.id]);
+    if (!d || !d.item || !d.item.id) return;
+    const L = linkOf(String(d.item.id), d.item.title); if (!L.p) return;
+    if (!force && lastPost === SEL.id + ':' + L.p.id) return; lastPost = SEL.id + ':' + L.p.id;
+    const go = () => { try { I.contentWindow.postMessage({ ffPost: L.p.id }, location.origin); } catch {} };
+    if (I.contentDocument && I.contentDocument.readyState === 'complete') go(); else I.addEventListener('load', () => setTimeout(go, 500), { once: true });
+  }
+  window.miniPost = sendPost;
   window.miniLink = link;
   $('rclose').onclick = () => toggle(false);
-  addEventListener('resize', place);
-  window.showMini = () => { F.hidden = !!st.open; place(); if (st.open) toggle(true); };
+  addEventListener('resize', () => { placeFab(); if (W.classList.contains('open')) apply(); });
+  window.showMini = () => { F.hidden = !!st.open; placeFab(); if (st.open) toggle(true); };
   /* prix ou messages changés dans Reply : l'extension les relit tout de suite */
   let rt = 0;
   addEventListener('storage', e => { if (!/^foxflow-v.*-data$/.test(e.key || '')) return; clearTimeout(rt); rt = setTimeout(() => cmd('reloadReply').catch(() => {}), 2500); });
 })();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='b9abac7e';
+window.REPLY_V='b75a3ae4';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
