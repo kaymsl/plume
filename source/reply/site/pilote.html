@@ -220,7 +220,11 @@ body.msgv{overflow:hidden}
 .offb{height:34px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid hsl(60 85% 72% / .6);color:hsl(60 85% 72%);background:hsl(60 85% 72% / .1)}
 .ph{flex:1;display:grid;place-items:center;color:var(--mu);text-align:center;padding:20px;font-size:13px}
 .back{display:none}
-@media (max-width:560px){.top h1,.top img{display:none}.wrap{padding:16px 14px 70px}.seg button,.nav button{padding:0 8px;font-size:12px}}
+@media (max-width:560px){.top h1,.top img{display:none}.wrap{padding:12px 12px 20px}.seg button,.nav button{padding:0 8px;font-size:12.5px}
+  .top{flex-wrap:wrap;gap:8px;padding-bottom:10px;margin-bottom:12px}.top>.sp{display:none}.tctl{flex:1}
+  .top .nav{order:9;width:100%;display:flex}.top .nav button{flex:1;height:38px}
+  html,body{overflow-x:hidden}.mbar .seg{flex:1}.mbar .seg button{flex:1}
+  .crown .big b{font-size:22px}.arts{grid-template-columns:1fr}}
 @media (max-width:760px){.msg{grid-template-columns:1fr}.msg.open .list{display:none}.msg:not(.open) .thr{display:none}.back{display:inline-flex}
   .b{max-width:86%;font-size:14.5px}.cmp textarea{font-size:16px}.send,.att{width:44px;height:44px}.cv{padding:12px}.b .x{display:grid;opacity:.75}
   .mbar{gap:6px;margin-bottom:8px}.mbar .mu{display:none}}
@@ -1293,7 +1297,7 @@ const FFS = (() => {
 })();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='b75a3ae4';
+window.REPLY_V='4a975f76';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
