@@ -514,34 +514,49 @@ async function pairKeys(code) {
   return { id, key };
 }
 let pairT = 0;
-async function showCode() {
+/* le code reste valable 10 min, même si tu changes d'onglet ou recharges la page */
+const PKEY = 'ffPiloteCode';
+async function showCode(fresh) {
   const u = auth.currentUser; if (!u) return;
-  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', rnd = crypto.getRandomValues(new Uint8Array(6));
-  const code = [...rnd].map(b => A[b % 36]).join('');
-  const { id, key } = await pairKeys(code);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify({ rt: u.refreshToken, uid: u.uid, email: u.email }))));
-  const b64 = a => btoa(String.fromCharCode(...a)), exp = Date.now() + 10 * 60e3;
-  const r = await fetch(PAIR + id + '.json', { method: 'PUT', body: JSON.stringify({ c: b64(ct), iv: b64(iv), exp }) }).catch(() => null);
-  if (!r || !r.ok) { toast('Impossible de créer le code, réessaie'); return; }
-  const D = $('dlg'); $('dlgT').textContent = 'Code de connexion'; $('dlgP').textContent = 'Clique sur le renard de l\'extension, dans le profil Chrome du compte Vinted, et tape ce code.';
+  let P = null;
+  try { P = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch {}
+  if (fresh === true || !P || P.exp < Date.now() + 20e3 || P.uid !== u.uid) {
+    if (P) fetch(PAIR + P.id + '.json', { method: 'DELETE' }).catch(() => {});
+    const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', rnd = crypto.getRandomValues(new Uint8Array(6));
+    const code = [...rnd].map(b => A[b % 36]).join('');
+    const { id, key } = await pairKeys(code);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify({ rt: u.refreshToken, uid: u.uid, email: u.email }))));
+    const b64 = a => btoa(String.fromCharCode(...a)), exp = Date.now() + 10 * 60e3;
+    const r = await fetch(PAIR + id + '.json', { method: 'PUT', body: JSON.stringify({ c: b64(ct), iv: b64(iv), exp }) }).catch(() => null);
+    if (!r || !r.ok) { toast('Impossible de créer le code, réessaie'); return; }
+    P = { code, id, exp, uid: u.uid }; localStorage.setItem(PKEY, JSON.stringify(P));
+  }
+  const { code, id, exp } = P;
+  const D = $('dlg'); $('dlgT').textContent = 'Code de connexion'; $('dlgP').textContent = 'Clique sur le renard de l\'extension, dans le profil Chrome du compte Vinted, et tape ou colle ce code.'; $('dlgP').hidden = false;
   $('dlgI').hidden = true; $('dlgH').replaceChildren();
   let box = $('pbox'); if (!box) { box = el('div'); box.id = 'pbox'; $('dlgP').after(box); }
-  const cEl = el('div', 'pcode', code), bar = el('div', 'pbar'), fill = el('i'); bar.append(fill); fill.style.width = '100%';
-  box.replaceChildren(cEl, bar); box.hidden = false;
+  const cEl = el('div', 'pcode', code), bar = el('div', 'pbar'), fill = el('i'), left = el('div', 'mu'); bar.append(fill);
+  left.style.cssText = 'text-align:center;font:11px var(--mono);margin:-4px 0 12px';
+  const cp = el('button', 'btn', 'Copier'); cp.style.cssText = 'display:flex;margin:0 auto 12px';
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(code); cp.textContent = '✓ Copié'; setTimeout(() => cp.textContent = 'Copier', 2000); } catch { toast('Copie impossible, tape le code'); } };
+  box.replaceChildren(cEl, cp, bar, left); box.hidden = false;
   $('dlgY').textContent = 'Nouveau code'; $('dlgN').textContent = 'Fermer';
-  const stop = () => { clearInterval(pairT); box.hidden = true; D.classList.remove('open'); fetch(PAIR + id + '.json', { method: 'DELETE' }).catch(() => {}); };
-  $('dlgN').onclick = stop; D.onclick = e => { if (e.target === D) stop(); };
-  $('dlgY').onclick = () => { stop(); showCode(); };
+  const close = () => { clearInterval(pairT); box.hidden = true; D.classList.remove('open'); };
+  $('dlgN').onclick = close;
+  D.onclick = null; /* un clic à côté ne ferme plus la fenêtre */
+  $('dlgY').onclick = () => { clearInterval(pairT); showCode(true); };
   D.classList.add('open');
   clearInterval(pairT); let n = 0;
-  pairT = setInterval(async () => {
-    const left = exp - Date.now(); fill.style.width = Math.max(0, 100 * left / 600e3) + '%';
-    if (left <= 0) { cEl.textContent = 'expiré'; cEl.style.color = 'var(--mu)'; clearInterval(pairT); return; }
-    if (++n % 3) return;
+  const tick = async () => {
+    const ms = exp - Date.now(); fill.style.width = Math.max(0, 100 * ms / 600e3) + '%';
+    left.textContent = ms > 0 ? 'valable encore ' + Math.floor(ms / 60e3) + ' min ' + String(Math.floor(ms / 1e3) % 60).padStart(2, '0') + ' s' : '';
+    if (ms <= 0) { cEl.textContent = 'expiré'; cEl.style.color = 'var(--mu)'; cp.hidden = true; clearInterval(pairT); localStorage.removeItem(PKEY); return; }
+    if (n++ % 3) return;
     const v = await fetch(PAIR + id + '.json').then(x => x.json()).catch(() => null);
-    if (v && v.used) { clearInterval(pairT); cEl.textContent = '✓ reliée'; cEl.style.color = 'var(--ok)'; cEl.style.letterSpacing = '0'; fetch(PAIR + id + '.json', { method: 'DELETE' }).catch(() => {}); setTimeout(() => { box.hidden = true; D.classList.remove('open'); }, 1800); toast('Extension reliée'); }
-  }, 1000);
+    if (v && v.used) { clearInterval(pairT); localStorage.removeItem(PKEY); cEl.textContent = '✓ reliée'; cEl.style.color = 'var(--ok)'; cEl.style.letterSpacing = '0'; cp.hidden = true; left.textContent = ''; fetch(PAIR + id + '.json', { method: 'DELETE' }).catch(() => {}); toast('Extension reliée'); }
+  };
+  tick(); pairT = setInterval(tick, 1000);
 }
 $('codeBtn').onclick = showCode;
 setInterval(() => { if ($('extV')) $('extV').textContent = 'Dernière version ' + (EXTV ? 'v' + EXTV : ''); }, 2000);
@@ -567,7 +582,7 @@ const ask = tick => window.postMessage({ ffPiloteAsk: true, tick: !!tick }, loca
 let addTimer = 0, addTick = 0;
 function openAdd() { $('addM').classList.add('open'); paintSteps(); ask(true); clearInterval(addTimer); addTimer = setInterval(() => { ask(++addTick % 6 === 0); paintSteps(); }, 2500); }
 function closeAdd() { $('addM').classList.remove('open'); clearInterval(addTimer); }
-$('addClose').onclick = closeAdd; $('addM').onclick = e => { if (e.target === $('addM')) closeAdd(); };
+$('addClose').onclick = closeAdd;
 $('copyLink').onclick = async () => { try { await navigator.clipboard.writeText('https://foxflow-reply.web.app/ajouter.html'); $('copyLink').textContent = '✓ Lien copié'; setTimeout(() => $('copyLink').textContent = 'Copier le lien d\'ajout', 2500); } catch { dialog('Copie ce lien', 'Colle-le dans un onglet du profil Chrome à ajouter.', { ok: 'OK', value: 'https://foxflow-reply.web.app/ajouter.html' }); } };
 function paintSteps() {
   const S = $('steps'); S.replaceChildren();
@@ -653,7 +668,7 @@ function paintProg() {
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = EXTV || '0.6.7', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = EXTV || '0.6.8', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
@@ -758,7 +773,7 @@ async function makeOffer(d) {
 
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='93e8cc8e';
+window.REPLY_V='c40debd9';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
