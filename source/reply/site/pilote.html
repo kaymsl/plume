@@ -42,6 +42,8 @@ body.embed .top img,body.embed .top h1{display:none}
 
 /* comptes, comme les puces de Reply */
 .accs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.sent{display:grid;gap:4px;margin-bottom:24px}.sr{display:flex;gap:10px;align-items:baseline;font-size:13px;padding:7px 12px;background:var(--pn);border:1px solid var(--bd);border-radius:10px}.sr time{font:12px var(--mono);color:var(--ac);flex:none}.sr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sr em{font:11px var(--mono);color:var(--mu);font-style:normal;flex:none}
+.card time.at{font:11.5px var(--mono);color:var(--ac)}
 .card .by{font-size:12.5px;color:var(--mu);margin-top:-2px}.card .by b{color:var(--tx);font-weight:600}
 .crown{display:grid;gap:10px;background:var(--pn);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px;margin-bottom:18px}
 .crown .big{display:flex;align-items:baseline;gap:10px}.crown .big b{font-size:26px;font-weight:700}.crown .big span{color:var(--mu);font-size:13px}
@@ -338,6 +340,8 @@ body.msgv{overflow:hidden}
   <div class="crown" id="crown" hidden></div>
   <h2 id="hList">À valider <span class="n" id="nd" hidden></span></h2>
   <div class="cards" id="cards"></div>
+  <h2>Envoyés</h2>
+  <div class="sent" id="sent"></div>
 
   </div>
 </section>
@@ -408,6 +412,7 @@ const $ = id => document.getElementById(id);
 if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const hm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const hms = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); };
 
 firebase.initializeApp({ apiKey: "AIzaSyDH3qAyc2XEWL992yrd3nlIDRqwnxpxJEQ", authDomain: "foxflow-resell.firebaseapp.com", projectId: "foxflow-resell", storageBucket: "foxflow-resell.firebasestorage.app", messagingSenderId: "637026538217", appId: "1:637026538217:web:acb99514290523aeb3d678" });
@@ -587,6 +592,11 @@ function paint() {
   const C = $('cards'); C.replaceChildren();
   if (!list.length) C.append(el('div', 'empty', auto ? 'Rien en attente, tout est parti ✨' : 'Tout est à jour ✨'));
   list.forEach(d => C.append(card(d)));
+  /* chaque envoi, à la seconde près */
+  const S2 = $('sent'); S2.replaceChildren();
+  const sent = (ST.journal || []).filter(j => j.kind === 'ok' && /→/.test(j.text)).slice(0, 40);
+  if (!sent.length) S2.append(el('div', 'empty', 'Rien envoyé pour l\'instant'));
+  sent.forEach(j => { const r = el('div', 'sr'); r.append(el('time', '', new Date(j.t).toDateString() === new Date().toDateString() ? hms(j.t) : new Date(j.t).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' + hm(j.t)), el('span', '', j.text.replace(/^@\S+ · /, '')), el('em', '', '@' + (j.login || ''))); S2.append(r); });
 }
 const KIND = { fav: 'Favori', counter: 'Offre reçue', relance: 'Relance', accept: 'Prix idéal', answer: 'Réponse' };
 /* une carte ignorée ou envoyée disparaît tout de suite, et ne revient pas */
@@ -596,7 +606,7 @@ function card(d) {
   const c = el('div', 'card ' + (d.type || ''));
   const hd = el('div', 'hd'); hd.append(el('span', 'lib', KIND[d.type] || 'Action'));
   if ((CFG.accounts || []).length > 1 && d.login) hd.append(el('span', 'mu', '@' + d.login));
-  if (d.dueAt > Date.now()) hd.append(el('time', '', hm(d.dueAt)));
+  if (d.dueAt) hd.append(el('time', 'at', (d.dueAt > Date.now() ? 'envoi à ' : 'dès validation · ') + hms(d.dueAt)));
   const ti = el('b', 'ti', d.item || d.label);
   c.append(hd, ti);
   const row0 = d.convId && INB[d.login] && INB[d.login].list.find(r => String(r.id) === String(d.convId));
@@ -1303,7 +1313,7 @@ const FFS = (() => {
 })();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='2dfec7d8';
+window.REPLY_V='0d4d2ccc';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
