@@ -505,7 +505,8 @@ let S=null;
 {const raw=ls.get(KEY);let ok=null;try{ok=raw&&normalize(JSON.parse(raw))}catch{}S=ok||normalize(SEED)||normalize({});if(!ok)ls.set(KEY,JSON.stringify(S))}
 
 /* historique persistant (30 états) */
-addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue||e.newValue===JSON.stringify(S))return;try{const n=normalize(JSON.parse(e.newValue));if(n){S=n;renderAll()}}catch{}});
+/* une autre fenêtre Reply (la mini fenêtre du Pilote, un autre onglet) a modifié tes données : cette fenêtre les reprend tout de suite, pour ne jamais réécrire d'anciens prix */
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue||e.newValue===JSON.stringify(S))return;try{const n=normalize(JSON.parse(e.newValue));if(n){S=n;if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))renderAll();else setTimeout(renderAll,800)}}catch{}});
 function hist(){try{return JSON.parse(ls.get(HKEY)||'[]')}catch{return[]}}
 function pushHist(label,raw){const h=hist();if(h[0]&&h[0].d===raw)return;h.unshift({t:Date.now(),l:label,d:raw});while(h.length>30)h.pop();if(!ls.set(HKEY,JSON.stringify(h))){h.length=10;ls.set(HKEY,JSON.stringify(h))}}
 
@@ -983,6 +984,8 @@ const Sync=(()=>{
   function editing(){const a=document.activeElement;return a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=='q'}
   function incoming(v){
     if(!v||v.deviceId===dev)return;const last=+ls.get('foxflowLastSync')||0;if(!(v.updatedAt>last))return;
+    /* déjà à jour (une autre fenêtre Reply l'a écrit ici) */
+    if(v.data===ls.get(KEY)){ls.set('foxflowLastSync',String(v.updatedAt));return}
     /* jamais de saut d'écran pendant la saisie : on attend la fin */
     if(editing()||document.querySelector('.scrim.open')){queued=v;return}
     apply(v);
@@ -990,7 +993,8 @@ const Sync=(()=>{
   function apply(v){
     try{const n=normalize(JSON.parse(v.data));if(!n)return;pushHist('Synchro reçue',ls.get(KEY));S=n;ls.set(KEY,JSON.stringify(S));ls.set(LTS,String(v.updatedAt));ls.set('foxflowLastSync',String(v.updatedAt));lastOk=v.updatedAt;renderAll();ensureImgs();pill('ok','Reçu '+hm(Date.now()));toast('Mis à jour depuis un autre appareil')}catch{}
   }
-  function flushQueue(){if(queued&&!editing()&&!document.querySelector('.scrim.open')){const v=queued;queued=null;apply(v)}}
+  /* une version mise de côté pendant la saisie n'est appliquée que si elle est toujours la plus récente (jamais d'anciens prix remis) */
+  function flushQueue(){if(queued&&!editing()&&!document.querySelector('.scrim.open')){const v=queued;queued=null;if(v.updatedAt>(+ls.get('foxflowLastSync')||0)&&v.updatedAt>(+ls.get(LTS)||0))apply(v)}}
   document.addEventListener('focusout',()=>setTimeout(flushQueue,300));
   new MutationObserver(()=>setTimeout(flushQueue,300)).observe(document.body,{subtree:true,attributeFilter:['class'],attributes:true});
   function schedule(ms){ls.set('ffReplyPending','1');if(!code())return;clearTimeout(tm);tm=setTimeout(push,ms)}
@@ -1024,7 +1028,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(lo
   if(new URLSearchParams(location.search).has('pilote'))openP();})();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='239ca2de';
+window.REPLY_V='6967c679';
 (()=>{let shown=false;async function checkUpd(){if(shown||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>

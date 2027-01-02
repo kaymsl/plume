@@ -169,7 +169,7 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
 .vol::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ac);border:0;cursor:pointer}
 .vol::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ac);border:0}
 /* mini Reply, déplaçable */
-.rfab{position:fixed;z-index:70;width:52px;height:52px;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px -8px #000a,0 0 0 1px var(--bd2);cursor:grab;touch-action:none;user-select:none;padding:0;background:var(--pn)}
+.rfab{position:fixed;z-index:70;width:38px;height:38px;border-radius:11px;overflow:hidden;box-shadow:0 10px 30px -8px #000a,0 0 0 1px var(--bd2);cursor:grab;touch-action:none;user-select:none;padding:0;background:var(--pn)}
 .rfab img{width:100%;height:100%;display:block;pointer-events:none}
 .rfab:active{cursor:grabbing}
 .rwin{position:fixed;z-index:71;width:420px;height:620px;min-width:320px;min-height:360px;max-width:96vw;max-height:94vh;background:var(--bg);border:1px solid var(--bd2);border-radius:16px;overflow:hidden;display:none;flex-direction:column;resize:both;box-shadow:0 24px 70px -16px #000c}
@@ -1032,7 +1032,7 @@ const FFS = (() => {
   const keep = () => { try { localStorage.setItem(K, JSON.stringify(st)); } catch {} };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const place = () => {
-    const fx = clamp(st.fx ?? innerWidth - 66, 8, innerWidth - 60), fy = clamp(st.fy ?? Math.round(innerHeight * 0.42), 8, innerHeight - 60);
+    const fx = clamp(st.fx ?? innerWidth - 50, 6, innerWidth - 44), fy = clamp(st.fy ?? Math.round(innerHeight * 0.42), 6, innerHeight - 44);
     F.style.left = fx + 'px'; F.style.top = fy + 'px';
     if (innerWidth > 760) {
       const w = clamp(st.w || 420, 320, innerWidth - 16), h = clamp(st.h || 620, 360, innerHeight - 16);
@@ -1052,7 +1052,7 @@ const FFS = (() => {
   }
   let bx = 0, by = 0;
   F.addEventListener('pointerdown', () => { bx = F.offsetLeft; by = F.offsetTop; });
-  drag(F, (dx, dy) => { F.style.left = clamp(bx + dx, 4, innerWidth - 56) + 'px'; F.style.top = clamp(by + dy, 4, innerHeight - 56) + 'px'; },
+  drag(F, (dx, dy) => { F.style.left = clamp(bx + dx, 4, innerWidth - 42) + 'px'; F.style.top = clamp(by + dy, 4, innerHeight - 42) + 'px'; },
     moved => { if (moved) { st.fx = F.offsetLeft; st.fy = F.offsetTop; keep(); } else toggle(true); });
   let wx = 0, wy = 0;
   H.addEventListener('pointerdown', () => { wx = W.offsetLeft; wy = W.offsetTop; });
@@ -1069,7 +1069,7 @@ const FFS = (() => {
     try {
       if (localStorage.getItem('foxflowSyncCode') || !CFG.syncCode) return;
       localStorage.setItem('foxflowSyncCode', CFG.syncCode); localStorage.setItem('ffReplyFresh', '1'); localStorage.setItem('foxflowLastSync', '0');
-      if (I.src) I.contentWindow.location.reload();
+      if (I.src) I.src = '/?mini=1&r=' + Date.now();
     } catch {}
   }
   window.miniLink = link;
@@ -1082,7 +1082,7 @@ const FFS = (() => {
 })();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='d19b7f9e';
+window.REPLY_V='6967c679';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
