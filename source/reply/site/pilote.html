@@ -3,125 +3,172 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Reply Pilote · FoxFlow</title>
 <link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#0b1026">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1026;--card:#141a3a;--line:#252d5c;--ink:#E6EAFF;--mut:#9aa3d1;--acc:#7C9CFF;--ok:#9FE3C1;--warn:#F5D58B;--err:#F6A6B8;--pink:#F4B8E4;--lav:#C9B8FF}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1b2463 0,transparent 60%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
-.wrap{max-width:860px;margin:0 auto;padding:22px 16px 80px}
-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header img{width:40px;height:40px;border-radius:12px}
-h1{font-size:20px;margin:0}
-h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:26px 0 10px}
-.sp{flex:1}
-.card{background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.mut{color:var(--mut);font-size:13px}
-button{font:inherit;border:1px solid var(--line);background:#1c2350;color:var(--ink);border-radius:12px;padding:9px 14px;cursor:pointer}
-button:hover{border-color:var(--acc)}
-button.pri{background:var(--acc);border-color:var(--acc);color:#0b1026;font-weight:600}
-button.stop{background:#3a1f33;border-color:#6b3555;color:var(--err)}
-button.sm{padding:6px 11px;font-size:13px;border-radius:10px}
-input,select,textarea{font:inherit;background:#0f1533;color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:9px 11px;width:100%}
-textarea{min-height:64px;resize:vertical}
-label{display:block;margin:12px 0 5px;color:var(--mut);font-size:13px}
-.pill{border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700}
-.ok{background:#173b34;color:var(--ok)}.off{background:#3a1f33;color:var(--err)}.dr{background:#3b3420;color:var(--warn)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.seg button{border:0;border-radius:0;background:transparent}
-.seg button.on{background:var(--acc);color:#0b1026;font-weight:700}
-.item{border-top:1px solid var(--line);padding:10px 0}.item:first-child{border-top:0}
-.k-ok{color:var(--ok)}.k-err{color:var(--err)}.k-warn{color:var(--warn)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}
-table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-top:1px solid var(--line);vertical-align:middle}
-pre{white-space:pre-wrap;word-break:break-all;background:#0f1533;border-radius:12px;padding:12px;font-size:12px;max-height:320px;overflow:auto}
-.login{max-width:380px;margin:12vh auto 0}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:10px 16px;opacity:0;transition:.25s;pointer-events:none}
-.toast.on{opacity:1}
+:root{--bg:#0b1026;--pn:#131a38;--pn2:#1a2247;--bd:#252f5e;--tx:#e8ecff;--mu:#9aa3d1;--ac:#7c9cff;
+  --pink:#F8E0FF;--yel:#FEFFC7;--cya:#D6FCFF;--grn:#DFEED4;--lav:#E3DCFF;--ok:#5fd39b;--off:#6b7399;--err:#ff9bb0;--ease:cubic-bezier(.22,.8,.24,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select{font:inherit;color:var(--tx);background:var(--pn2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--ac)}
 [hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 90px}
+
+/* barre du haut */
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.top img{width:38px;height:38px;border-radius:12px}
+.top h1{font-size:19px;font-weight:700;margin:0;letter-spacing:-.01em}
+.top h1 small{display:block;font-size:12px;font-weight:500;color:var(--mu)}
+.sp{flex:1}
+.ib{width:42px;height:42px;border-radius:14px;background:var(--pn);border:1px solid var(--bd);display:grid;place-items:center;font-size:19px;transition:.2s var(--ease)}
+.ib:hover{border-color:var(--ac)}
+
+/* comptes */
+.accs{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.acc{flex:0 0 auto;min-width:220px;display:flex;align-items:center;gap:14px;background:var(--pn);border:1px solid var(--bd);border-radius:22px;padding:14px 18px 14px 14px}
+.av{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#f4b8e4,#7c9cff);display:grid;place-items:center;font-weight:700;font-size:22px;color:#0b1026;overflow:hidden;flex:0 0 auto;position:relative}
+.av img{width:100%;height:100%;object-fit:cover}
+.acc b{display:block;font-size:16px}
+.link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);margin-top:3px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--off)}
+.dot.on{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%,transparent)}
+
+/* pilote */
+.ctl{background:var(--pn);border:1px solid var(--bd);border-radius:22px;padding:16px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sw{width:58px;height:34px;border-radius:99px;background:var(--off);position:relative;transition:.25s var(--ease);flex:0 0 auto}
+.sw::after{content:'';position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.25s var(--ease)}
+.sw.on{background:var(--ok)}.sw.on::after{left:28px}
+.ctl .lbl b{display:block;font-size:16px}.ctl .lbl span{font-size:13px;color:var(--mu)}
+.seg{display:flex;background:var(--pn2);border-radius:14px;padding:4px}
+.seg button{padding:8px 14px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mu);transition:.2s var(--ease)}
+.seg button.on{background:var(--ac);color:#0b1026}
+
+h2{font-size:15px;font-weight:700;margin:26px 4px 10px;display:flex;align-items:center;gap:8px}
+h2 .n{background:var(--ac);color:#0b1026;border-radius:99px;font-size:12px;padding:1px 9px}
+
+/* cartes d'action, aux couleurs de Reply */
+.cards{display:grid;gap:10px}
+.card{display:flex;align-items:center;gap:14px;border-radius:20px;padding:14px 14px 14px 16px;color:#1b1f33;animation:in .35s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.card.fav{background:var(--pink)}.card.counter{background:var(--yel)}.card.relance{background:var(--lav)}.card.accept{background:var(--grn)}
+.ico{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:19px;flex:0 0 auto}
+.card .tx{flex:1;min-width:0}
+.card .tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .tx span{font-size:13.5px;opacity:.75}
+.rb{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:700;transition:.15s var(--ease)}
+.rb.yes{background:#1b1f33;color:#fff}.rb.no{background:rgba(27,31,51,.1)}
+.rb:hover{transform:scale(1.06)}
+.empty{background:var(--pn);border:1px dashed var(--bd);border-radius:20px;padding:22px;text-align:center;color:var(--mu)}
+
+/* activité */
+.act{background:var(--pn);border:1px solid var(--bd);border-radius:20px;padding:6px 16px}
+.ev{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd);font-size:14px}
+.ev:first-child{border-top:0}
+.ev i{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:0 0 auto;background:var(--ac)}
+.ev.ok i{background:var(--ok)}.ev.err i{background:var(--err)}.ev.warn i{background:#f5d58b}
+.ev time{color:var(--mu);font-size:12.5px;margin-left:auto;white-space:nowrap;padding-left:10px}
+.more{display:block;margin:8px auto 0;color:var(--ac);font-weight:600;font-size:14px}
+
+/* tiroir réglages */
+.scrim{position:fixed;inset:0;background:rgba(5,8,20,.55);opacity:0;pointer-events:none;transition:.25s}
+.scrim.open{opacity:1;pointer-events:auto}
+.drw{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--bg);border-left:1px solid var(--bd);transform:translateX(100%);transition:.3s var(--ease);overflow-y:auto;padding:18px 18px 60px;z-index:5}
+.drw.open{transform:none}
+.grp{background:var(--pn);border:1px solid var(--bd);border-radius:20px;padding:14px 16px;margin:12px 0}
+.grp>b{display:block;margin-bottom:10px}
+.mu{color:var(--mu);font-size:13px}
+.row{display:flex;gap:8px;align-items:center}
+.btn{background:var(--pn2);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px;white-space:nowrap}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#0b1026}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--pn2);border:1px solid var(--bd);border-radius:99px;padding:6px 8px 6px 14px;display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.chip button{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.08)}
+.tpl{font-size:13px;padding:8px 0;border-top:1px solid var(--bd);display:flex;gap:10px}
+.tpl:first-of-type{border-top:0}
+.tpl em{font-style:normal;color:var(--mu);min-width:82px}
+.okk{color:var(--ok)}.nok{color:var(--err)}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 0;border-top:1px solid var(--bd)}td+td{padding-left:10px;width:50%}
+pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--pn2);border-radius:12px;padding:10px;max-height:260px;overflow:auto}
+
+/* connexion */
+.login{max-width:380px;margin:14vh auto 0;text-align:center}
+.login img{width:64px;height:64px;border-radius:20px}
+.login .grp{text-align:left}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);background:var(--pn);border:1px solid var(--ac);border-radius:16px;padding:11px 18px;opacity:0;transition:.25s var(--ease);pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head><body>
-<div class="wrap">
 
-<section id="vLogin" class="login" hidden>
-  <header><img src="/icon-192.png" alt=""><h1>Reply Pilote</h1></header>
-  <p class="mut">Connecte-toi avec ton compte FoxFlow, le même que pour Resell Business.</p>
-  <div class="card">
-    <label for="em">Email</label><input id="em" type="email" autocomplete="username">
-    <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password">
-    <div class="row" style="margin-top:14px"><button id="go" class="pri sp">Se connecter</button></div>
-    <div id="err" class="mut" style="color:var(--err);margin-top:8px"></div>
+<section id="vLogin" class="wrap login" hidden>
+  <img src="/icon-192.png" alt="">
+  <h1 style="font-size:22px;margin:14px 0 4px">Reply Pilote</h1>
+  <div class="mu">Ton compte FoxFlow, comme pour Resell Business</div>
+  <div class="grp">
+    <input id="em" type="email" placeholder="Email" autocomplete="username" style="margin-bottom:10px">
+    <input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password">
+    <button id="go" class="btn pri" style="width:100%;margin-top:12px;padding:12px">Se connecter</button>
+    <div id="err" class="mu nok" style="margin-top:8px"></div>
   </div>
 </section>
 
-<section id="vApp" hidden>
-  <header>
-    <img src="/icon-192.png" alt=""><h1>Reply Pilote</h1><span id="pill" class="pill"></span>
-    <span class="sp"></span><span class="mut" id="who"></span><button id="out" class="sm">Déconnexion</button>
-  </header>
-
-  <div class="card">
-    <div class="row">
-      <div class="sp"><div id="stTxt">En attente de l'extension…</div><div class="mut" id="stSeen"></div></div>
-      <div class="seg"><button id="mDraft">Brouillon</button><button id="mAuto">Automatique</button></div>
-      <button id="pause" class="stop">Pause</button>
-    </div>
-    <div class="row" style="margin-top:10px"><button id="now" class="sm">Vérifier maintenant</button><span class="mut" id="today"></span></div>
+<section id="vApp" class="wrap" hidden>
+  <div class="top">
+    <img src="/icon-192.png" alt=""><h1>Reply Pilote<small>FoxFlow Reply, en automatique</small></h1>
+    <span class="sp"></span><button class="ib" id="openSet" title="Réglages">⚙︎</button>
   </div>
 
-  <h2>À valider <span id="nd"></span></h2>
-  <div class="card" id="drafts"></div>
+  <div class="accs" id="accs"></div>
 
-  <h2>En file</h2>
-  <div class="card" id="queue"></div>
-
-  <h2>Journal</h2>
-  <div class="card" id="journal"></div>
-
-  <h2>Réglages</h2>
-  <div class="card">
-    <div class="grid">
-      <div><label for="syncCode">Code de synchro FoxFlow Reply</label><input id="syncCode"></div>
-      <div><label for="accounts">Comptes Vinted autorisés (un par ligne)</label><textarea id="accounts" style="min-height:42px"></textarea></div>
-      <div><label for="startH">Début (heure)</label><input id="startH" type="number" min="0" max="23"></div>
-      <div><label for="endH">Fin (heure)</label><input id="endH" type="number" min="1" max="24"></div>
-      <div><label for="favMinDelay">Favori, réponse au plus tôt (min)</label><input id="favMinDelay" type="number" min="1" max="5"></div>
-      <div><label for="favMaxDelay">Favori, réponse au plus tard (min)</label><input id="favMaxDelay" type="number" min="1" max="5"></div>
-      <div><label for="replyMinSec">Offre reçue, réponse au plus tôt (s)</label><input id="replyMinSec" type="number" min="30"></div>
-      <div><label for="replyMaxSec">Offre reçue, réponse au plus tard (s)</label><input id="replyMaxSec" type="number" min="30"></div>
-      <div><label for="relanceOn">Relance</label><select id="relanceOn"><option value="true">Oui, une fois</option><option value="false">Non</option></select></div>
-      <div><label for="relanceMin">Relance sans réponse après (min)</label><input id="relanceMin" type="number" min="5"></div>
-      <div><label for="firstOffer">Offre après un favori</label><select id="firstOffer"><option value="ideal">Prix idéal</option><option value="mid">Entre min et idéal</option></select></div>
-      <div><label for="belowMin">Offre reçue sous ton min, je propose</label><select id="belowMin"><option value="ideal">Le prix idéal</option><option value="min">Le prix min</option></select></div>
-      <div><label for="maxPerHour">Actions par heure, au plus</label><input id="maxPerHour" type="number" min="1"></div>
-      <div><label for="maxPerDay">Actions par jour, au plus</label><input id="maxPerDay" type="number" min="1"></div>
-    </div>
-    <label for="txtFav">Message favori</label><textarea id="txtFav"></textarea>
-    <label for="txtCounter">Message proposition ({prix} devient le montant)</label><textarea id="txtCounter"></textarea>
-    <label for="txtRelance">Relance</label><input id="txtRelance">
-    <div class="grid">
-      <div><label for="shipAM">Avant 12 h</label><input id="shipAM"></div>
-      <div><label for="shipPM">De 12 h à 18 h</label><input id="shipPM"></div>
-      <div><label for="shipNext">Après 18 h</label><input id="shipNext"></div>
-    </div>
-    <label for="ntfyTopic">Sujet ntfy pour l'iPhone (garde-le secret)</label>
-    <div class="row"><input id="ntfyTopic" class="sp" style="width:auto"><button id="genTopic" class="sm">Créer un sujet</button><button id="testNotif" class="sm">Tester</button></div>
-    <div class="row" style="margin-top:14px"><button id="save" class="pri">Enregistrer</button><span class="mut">Appliqué par l'extension dans la minute.</span></div>
+  <div class="ctl">
+    <button class="sw" id="sw" aria-label="Activer ou mettre en pause"></button>
+    <div class="lbl sp"><b id="swT">Pilote actif</b><span id="swS"></span></div>
+    <div class="seg"><button id="mDraft">Je valide</button><button id="mAuto">Automatique</button></div>
   </div>
 
-  <h2>Relier mes annonces à mes post-its</h2>
-  <div class="card">
-    <div class="row"><button id="loadW" class="pri sm">Lire mes annonces Vinted</button><button id="reloadReply" class="sm">Recharger Reply</button><span class="mut" id="wInfo"></span></div>
+  <h2 id="hList">À valider <span class="n" id="nd" hidden></span></h2>
+  <div class="cards" id="cards"></div>
+
+  <h2>Aujourd'hui</h2>
+  <div class="act" id="act"></div>
+  <button class="more" id="more" hidden>Tout voir</button>
+</section>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drw" id="drw">
+  <div class="top"><h1>Réglages</h1><span class="sp"></span><button class="ib" id="closeSet">✕</button></div>
+
+  <div class="grp"><b>FoxFlow Reply</b>
+    <div class="row"><input id="syncCode" placeholder="Code de synchro Reply"></div>
+    <div class="mu" id="replyInfo" style="margin-top:8px"></div>
+    <div id="tpls" style="margin-top:6px"></div>
+  </div>
+
+  <div class="grp"><b>Comptes Vinted</b>
+    <div class="chips" id="chips"></div>
+    <div class="row" style="margin-top:10px"><input id="newAcc" placeholder="Ajouter un pseudo"><button class="btn" id="addAcc">Ajouter</button></div>
+  </div>
+
+  <div class="grp"><b>Horaires</b>
+    <div class="row"><select id="startH"></select><span class="mu">à</span><select id="endH"></select></div>
+    <div class="mu" style="margin-top:8px">Favoris en 2 à 5 min, offres en 1 à 2 min. L'expédition annoncée suit l'heure toute seule.</div>
+  </div>
+
+  <div class="grp"><b>Notifications iPhone</b>
+    <div class="mu" style="margin-bottom:8px">App ntfy, abonne-toi à ce sujet. Seules les vraies questions sonnent.</div>
+    <div class="row"><input id="ntfyTopic" placeholder="Sujet ntfy"><button class="btn" id="genTopic">Créer</button><button class="btn pri" id="testNotif">Tester</button></div>
+  </div>
+
+  <div class="grp"><b>Outils</b>
+    <div class="row" style="flex-wrap:wrap"><button class="btn" id="loadW">Relier mes annonces</button><button class="btn" id="diag">Diagnostic</button><button class="btn" id="clearQ">Vider la file</button></div>
+    <div class="mu" id="wInfo" style="margin-top:10px"></div>
     <table id="mapT"></table>
-    <div class="row" style="margin-top:10px" id="mapSaveRow" hidden><button id="mapSave" class="pri sm">Enregistrer les liens</button></div>
-  </div>
-
-  <h2>Diagnostic</h2>
-  <div class="card">
-    <div class="row"><button id="diag" class="pri sm">Lancer le diagnostic</button><button id="clearQ" class="sm">Vider la file</button></div>
+    <button class="btn pri" id="mapSave" style="margin-top:10px" hidden>Enregistrer les liens</button>
     <pre id="diagOut" hidden></pre>
   </div>
-</section>
-</div>
+
+  <div class="row" style="margin-top:20px"><span class="mu sp" id="who"></span><button class="btn" id="out">Déconnexion</button></div>
+</aside>
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
@@ -130,114 +177,138 @@ pre{white-space:pre-wrap;word-break:break-all;background:#0f1533;border-radius:1
 <script>
 const $ = id => document.getElementById(id);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
-const fmt = t => new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2400); };
+const hm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); };
 
 firebase.initializeApp({ apiKey: "AIzaSyDH3qAyc2XEWL992yrd3nlIDRqwnxpxJEQ", authDomain: "foxflow-resell.firebaseapp.com", projectId: "foxflow-resell", storageBucket: "foxflow-resell.firebasestorage.app", messagingSenderId: "637026538217", appId: "1:637026538217:web:acb99514290523aeb3d678" });
 const auth = firebase.auth(), db = firebase.firestore();
-const DEF = { paused: false, mode: 'draft', accounts: ['noemie_riel'], syncCode: '', ntfyTopic: '', startH: 7, endH: 22, favMinDelay: 2, favMaxDelay: 5, replyMinSec: 60, replyMaxSec: 120, relanceOn: true, relanceMin: 30, firstOffer: 'ideal', belowMin: 'ideal', gapMin: 15, gapMax: 40, maxPerHour: 30, maxPerDay: 200, txtFav: "Bonjour, ravie que l'article vous intéresse, je vous fais cette offre avec plaisir !", txtCounter: "Bonjour, merci pour votre offre, je peux vous le faire à {prix} €", txtRelance: "Etes vous toujours intéressée ?", shipAM: "Expédition possible durant l'après midi", shipPM: "Expédition possible durant la soirée", shipNext: "Expédition possible demain matin", map: {} };
-let U = null, CFG = Object.assign({}, DEF), STATE = null, unsub = [];
+const DEF = { paused: false, mode: 'draft', accounts: ['noemie_riel'], syncCode: '', ntfyTopic: '', startH: 7, endH: 22, map: {} };
+let U = null, CFG = Object.assign({}, DEF), ST = {}, unsub = [], showAll = false;
 const ref = d => db.collection('users').doc(U.uid).collection('kv').doc(d);
 const parse = s => { try { return s && s.exists ? JSON.parse(s.data().j) : null; } catch { return null; } };
 const put = (d, v) => ref(d).set({ j: JSON.stringify(v), t: Date.now() }, { merge: true });
-
-async function saveCfg(patch, msg) {
-  Object.assign(CFG, patch);
-  try { await put('pilote-config', CFG); if (msg) toast(msg); } catch (e) { toast('Enregistrement refusé par FoxFlow'); }
-  paintHead();
-}
+async function save(patch, msg) { Object.assign(CFG, patch); paint(); try { await put('pilote-config', CFG); if (msg) toast(msg); } catch { toast('FoxFlow a refusé l\'enregistrement'); } }
 async function cmd(type, extra = {}) {
-  const s = await ref('pilote-cmd').get(); let list = parse(s) || [];
+  let list = parse(await ref('pilote-cmd').get()) || [];
   list = list.filter(c => Date.now() - c.t < 15 * 60e3);
   list.push(Object.assign({ id: type + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7), type, t: Date.now() }, extra));
   await put('pilote-cmd', list);
 }
 
-/* ---------- connexion ---------- */
+/* connexion */
 $('go').onclick = async () => {
   $('err').textContent = ''; $('go').textContent = 'Connexion…';
   try { await auth.signInWithEmailAndPassword($('em').value.trim(), $('pw').value); }
   catch (e) { $('err').textContent = /password|credential|user-not-found/.test(e.code || '') ? 'Email ou mot de passe incorrect' : 'Connexion impossible (' + (e.code || e.message) + ')'; }
   $('go').textContent = 'Se connecter';
 };
-$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
-$('out').onclick = () => auth.signOut();
-
+$('pw').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };
+$('out').onclick = () => { closeSet(); auth.signOut(); };
 auth.onAuthStateChanged(u => {
   unsub.forEach(f => f()); unsub = []; U = u;
   $('vLogin').hidden = !!u; $('vApp').hidden = !u;
   if (!u) return;
   $('who').textContent = u.email;
-  unsub.push(ref('pilote-config').onSnapshot(s => { const c = parse(s); if (c) { CFG = Object.assign({}, DEF, c); } fillForm(); paintHead(); }, () => toast('Lecture refusée par FoxFlow')));
-  unsub.push(ref('pilote-state').onSnapshot(s => { STATE = parse(s); paintState(); }));
+  unsub.push(ref('pilote-config').onSnapshot(s => { const c = parse(s); if (c) CFG = Object.assign({}, DEF, c); fillSet(); paint(); }));
+  unsub.push(ref('pilote-state').onSnapshot(s => { ST = parse(s) || {}; paint(); fillSet(); }));
   unsub.push(ref('pilote-wardrobe').onSnapshot(s => { const w = parse(s); if (w) paintWardrobe(w); }));
   unsub.push(ref('pilote-diag').onSnapshot(s => { const d = parse(s); if (d) paintDiag(d); }));
 });
 
-/* ---------- affichage ---------- */
-function paintHead() {
-  const p = $('pill');
-  if (CFG.paused) { p.className = 'pill off'; p.textContent = 'En pause'; }
-  else if (CFG.mode === 'draft') { p.className = 'pill dr'; p.textContent = 'Brouillon'; }
-  else { p.className = 'pill ok'; p.textContent = 'Automatique'; }
-  $('mDraft').className = CFG.mode === 'draft' ? 'on' : ''; $('mAuto').className = CFG.mode === 'auto' ? 'on' : '';
-  $('pause').textContent = CFG.paused ? 'Reprendre' : 'Pause'; $('pause').className = CFG.paused ? 'pri' : 'stop';
-}
-function paintState() {
-  const S = STATE || {};
-  const age = S.seen ? Math.round((Date.now() - S.seen) / 60e3) : null;
-  $('stTxt').textContent = S.status ? S.status.text : 'En attente de l\'extension…';
-  $('stSeen').textContent = S.seen ? (age < 7 ? 'Extension active' : 'Dernier signe de l\'extension il y a ' + age + ' min') + (S.version ? ' · version ' + S.version : '') : 'Installe l\'extension et connecte-la avec ce compte.';
-  $('today').textContent = S.today ? S.today + ' action(s) aujourd\'hui' : '';
-  const drafts = S.drafts || [], queue = S.queue || [], journal = S.journal || [];
-  $('nd').textContent = drafts.length ? '(' + drafts.length + ')' : '';
-  const D = $('drafts'); D.replaceChildren();
-  if (!drafts.length) D.append(el('div', 'mut', 'Rien à valider.'));
-  drafts.forEach(d => {
-    const it = el('div', 'item'); it.append(el('div', '', d.label));
-    it.append(el('div', 'mut', d.dueAt > Date.now() ? 'Prévu vers ' + fmt(d.dueAt) : 'Prêt à partir'));
-    const r = el('div', 'row'); r.style.marginTop = '6px';
-    const ok = el('button', 'pri sm', d.type === 'accept' ? 'Accepter' : 'Envoyer');
-    ok.onclick = async () => { ok.disabled = true; await cmd('approve', { key: d.key }); toast('Validé, part dans la minute'); };
-    const no = el('button', 'sm', 'Ignorer');
-    no.onclick = async () => { no.disabled = true; await cmd('dismiss', { key: d.key }); toast('Ignoré'); };
-    r.append(ok, no); it.append(r); D.append(it);
+/* écran principal */
+const live = () => ST.seen && Date.now() - ST.seen < 7 * 60e3;
+function paint() {
+  /* comptes */
+  const A = $('accs'); A.replaceChildren();
+  (CFG.accounts || []).forEach(login => {
+    const info = (ST.accounts || {})[login] || {};
+    const on = live() && info.seen && Date.now() - info.seen < 7 * 60e3;
+    const c = el('div', 'acc'), av = el('div', 'av');
+    if (info.photo) { const i = el('img'); i.src = info.photo; i.alt = ''; i.onerror = () => { av.textContent = login[0].toUpperCase(); }; av.append(i); } else av.textContent = login[0].toUpperCase();
+    const t = el('div'); t.append(el('b', '', '@' + login));
+    const l = el('span', 'link'); l.append(el('i', 'dot' + (on ? ' on' : '')), on ? 'Lié' : 'Non lié'); t.append(l);
+    c.append(av, t); A.append(c);
   });
-  const Q = $('queue'); Q.replaceChildren();
-  if (!queue.length) Q.append(el('div', 'mut', 'File vide.'));
-  queue.forEach(a => { const it = el('div', 'item'); it.append(el('div', '', a.label)); it.append(el('div', 'mut', a.dueAt > Date.now() ? 'Part vers ' + fmt(a.dueAt) : 'Part au prochain créneau')); Q.append(it); });
-  const J = $('journal'); J.replaceChildren();
-  if (!journal.length) J.append(el('div', 'mut', 'Vide pour l\'instant.'));
-  journal.slice(0, 40).forEach(j => { const it = el('div', 'item'); it.append(el('span', 'mut', fmt(j.t) + '  ')); it.append(el('span', 'k-' + j.kind, j.text)); J.append(it); });
+  /* interrupteur */
+  $('sw').className = 'sw' + (CFG.paused ? '' : ' on');
+  $('swT').textContent = CFG.paused ? 'Pilote en pause' : 'Pilote actif';
+  $('swS').textContent = CFG.paused ? 'Rien ne part' : (live() ? `De ${CFG.startH} h à ${CFG.endH} h` : 'En attente de l\'extension');
+  $('mDraft').className = CFG.mode === 'draft' ? 'on' : ''; $('mAuto').className = CFG.mode === 'auto' ? 'on' : '';
+  /* cartes */
+  const auto = CFG.mode === 'auto';
+  const drafts = ST.drafts || [], queue = ST.queue || [];
+  const list = drafts.concat(auto ? queue.map(q => Object.assign({ queued: true }, q)) : []);
+  $('hList').firstChild.textContent = auto ? 'En cours ' : 'À valider ';
+  $('nd').hidden = !list.length; $('nd').textContent = list.length;
+  const C = $('cards'); C.replaceChildren();
+  if (!list.length) C.append(el('div', 'empty', auto ? 'Rien en attente, tout est parti ✨' : 'Tout est à jour ✨'));
+  list.forEach(d => C.append(card(d)));
+  /* activité du jour */
+  const day = new Date().toDateString();
+  const J = (ST.journal || []).filter(j => new Date(j.t).toDateString() === day);
+  const E = $('act'); E.replaceChildren();
+  if (!J.length) E.append(el('div', 'ev', 'Pas encore d\'activité aujourd\'hui'));
+  (showAll ? J : J.slice(0, 6)).forEach(j => { const r = el('div', 'ev ' + j.kind); r.append(el('i'), el('span', '', j.text), el('time', '', hm(j.t))); E.append(r); });
+  $('more').hidden = J.length <= 6 || showAll;
 }
-
-/* ---------- réglages ---------- */
-const NUM = ['startH', 'endH', 'favMinDelay', 'favMaxDelay', 'replyMinSec', 'replyMaxSec', 'relanceMin', 'maxPerHour', 'maxPerDay'];
-const TXT = ['syncCode', 'ntfyTopic', 'txtFav', 'txtCounter', 'txtRelance', 'shipAM', 'shipPM', 'shipNext', 'firstOffer', 'belowMin'];
-let filled = false;
-function fillForm() {
-  if (filled && document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
-  TXT.forEach(k => $(k).value = CFG[k] ?? ''); NUM.forEach(k => $(k).value = CFG[k]);
-  $('relanceOn').value = String(CFG.relanceOn); $('accounts').value = (CFG.accounts || []).join('\n'); filled = true;
+const KIND = { fav: ['♥', 'Favori'], counter: ['€', 'Offre reçue'], relance: ['↺', 'Relance'], accept: ['✓', 'Prix idéal atteint'] };
+function card(d) {
+  const [ico, name] = KIND[d.type] || ['•', ''];
+  const c = el('div', 'card ' + (d.type || ''));
+  c.append(el('div', 'ico', ico));
+  const tx = el('div', 'tx');
+  tx.append(el('b', '', d.item || d.label));
+  let sub = name;
+  if (d.type === 'fav') sub += ' · offre ' + d.price + ' €';
+  if (d.type === 'counter') sub += ' ' + d.offered + ' € · je propose ' + d.price + ' €';
+  if (d.type === 'accept') sub += ' · ' + d.price + ' € à accepter';
+  if (d.dueAt > Date.now()) sub += ' · vers ' + hm(d.dueAt);
+  tx.append(el('span', '', sub)); c.append(tx);
+  if (!d.queued) {
+    const no = el('button', 'rb no', '✕'); no.title = 'Ignorer';
+    no.onclick = async () => { c.style.opacity = .4; await cmd('dismiss', { key: d.key }); toast('Ignoré'); };
+    const yes = el('button', 'rb yes', '✓'); yes.title = d.type === 'accept' ? 'Accepter' : 'Envoyer';
+    yes.onclick = async () => { c.style.opacity = .4; await cmd('approve', { key: d.key }); toast('Part dans la minute'); };
+    c.append(no, yes);
+  }
+  return c;
 }
-$('save').onclick = () => {
-  const p = {};
-  TXT.forEach(k => p[k] = $(k).value.trim());
-  NUM.forEach(k => { const v = Number($(k).value); if (isFinite(v) && $(k).value !== '') p[k] = v; });
-  p.favMaxDelay = Math.min(5, Math.max(1, p.favMaxDelay || 5)); p.favMinDelay = Math.min(p.favMaxDelay, Math.max(1, p.favMinDelay || 2));
-  p.relanceOn = $('relanceOn').value === 'true';
-  p.accounts = $('accounts').value.split(/\s+/).map(x => x.replace(/^@/, '').trim()).filter(Boolean);
-  saveCfg(p, 'Réglages enregistrés');
-};
-$('genTopic').onclick = () => { $('ntfyTopic').value = 'ffpilote-' + crypto.getRandomValues(new Uint32Array(2)).join('').slice(0, 14); toast('Sujet créé, pense à enregistrer'); };
-$('testNotif').onclick = async () => { await cmd('testNotif'); toast('Test demandé à l\'extension'); };
-$('mDraft').onclick = () => saveCfg({ mode: 'draft' }, 'Mode brouillon');
-$('mAuto').onclick = () => { if (confirm('Passer en automatique ? Favoris et propositions partiront sans ton clic, pendant tes horaires.')) saveCfg({ mode: 'auto' }, 'Mode automatique'); };
-$('pause').onclick = () => saveCfg({ paused: !CFG.paused }, CFG.paused ? 'Reprise' : 'En pause');
-$('now').onclick = async () => { await cmd('tick'); toast('Vérification demandée'); };
-$('clearQ').onclick = async () => { if (confirm('Vider la file ? Les envois prévus seront annulés.')) { await cmd('clearQueue'); toast('File vidée'); } };
+$('sw').onclick = () => save({ paused: !CFG.paused }, CFG.paused ? 'C\'est reparti' : 'En pause');
+$('mDraft').onclick = () => save({ mode: 'draft' }, 'Tu valides chaque envoi');
+$('mAuto').onclick = () => { if (CFG.mode !== 'auto' && confirm('Passer en automatique ? Les envois partiront seuls pendant tes horaires.')) save({ mode: 'auto' }, 'Automatique activé'); };
+$('more').onclick = () => { showAll = true; paint(); };
+setInterval(paint, 30e3);
 
-/* ---------- annonces et post-its ---------- */
+/* réglages */
+const openSet = () => { $('drw').classList.add('open'); $('scrim').classList.add('open'); fillSet(true); };
+const closeSet = () => { $('drw').classList.remove('open'); $('scrim').classList.remove('open'); };
+$('openSet').onclick = openSet; $('closeSet').onclick = closeSet; $('scrim').onclick = closeSet;
+for (let h = 0; h < 24; h++) { $('startH').append(new Option(h + ' h', h)); $('endH').append(new Option((h + 1) + ' h', h + 1)); }
+function fillSet(force) {
+  const a = document.activeElement;
+  if (force || !(a && $('drw').contains(a) && a.tagName === 'INPUT')) { $('syncCode').value = CFG.syncCode || ''; $('ntfyTopic').value = CFG.ntfyTopic || ''; }
+  $('startH').value = CFG.startH; $('endH').value = CFG.endH;
+  const ch = $('chips'); ch.replaceChildren();
+  (CFG.accounts || []).forEach(l => { const c = el('span', 'chip', '@' + l); const x = el('button', '', '✕'); x.onclick = () => save({ accounts: CFG.accounts.filter(v => v !== l) }, 'Compte retiré'); c.append(x); ch.append(c); });
+  const T = ST.templates;
+  $('replyInfo').textContent = !CFG.syncCode ? 'Ajoute ton code pour que le pilote lise tes prix et tes messages.' : ST.posts ? ST.posts + ' post-its lus par l\'extension' : 'L\'extension va lire Reply dans la minute';
+  const box = $('tpls'); box.replaceChildren();
+  if (T) [['fav', 'Favori'], ['counter', 'Offre'], ['relance', 'Relance'], ['ship', 'Envoi'], ['accepted', 'Acceptée']].forEach(([k, n]) => {
+    const r = el('div', 'tpl'); r.append(el('em', '', n), el('span', T[k] ? '' : 'nok', T[k] || 'introuvable dans Reply, texte par défaut')); box.append(r);
+  });
+}
+let deb = 0;
+const later = (fn) => { clearTimeout(deb); deb = setTimeout(fn, 700); };
+$('syncCode').oninput = () => later(() => { save({ syncCode: $('syncCode').value.trim() }, 'Code enregistré'); cmd('reloadReply'); });
+$('ntfyTopic').oninput = () => later(() => save({ ntfyTopic: $('ntfyTopic').value.trim() }, 'Sujet enregistré'));
+$('startH').onchange = () => save({ startH: +$('startH').value }, 'Horaires enregistrés');
+$('endH').onchange = () => save({ endH: +$('endH').value }, 'Horaires enregistrés');
+$('addAcc').onclick = () => { const v = $('newAcc').value.trim().replace(/^@/, ''); if (!v) return; if (!(CFG.accounts || []).includes(v)) save({ accounts: (CFG.accounts || []).concat(v) }, 'Compte ajouté'); $('newAcc').value = ''; };
+$('genTopic').onclick = () => { const t = 'ffpilote-' + crypto.getRandomValues(new Uint32Array(2)).join('').slice(0, 14); $('ntfyTopic').value = t; save({ ntfyTopic: t }, 'Sujet créé'); };
+$('testNotif').onclick = async () => { await cmd('testNotif'); toast('Notification de test demandée'); };
+$('clearQ').onclick = async () => { if (confirm('Vider la file ? Les envois prévus sont annulés.')) { await cmd('clearQueue'); toast('File vidée'); } };
+
+/* annonces et post-its */
 async function replyItems() {
   if (!CFG.syncCode) return [];
   const p = 'foxflowSync/' + CFG.syncCode.trim().toLowerCase().replace(/[.#$\[\]\/\s]+/g, '-');
@@ -248,29 +319,27 @@ function guess(title, items) { const a = new Set(norm(title)); let best = null, 
 let pendingMap = null;
 async function paintWardrobe(w) {
   const items = await replyItems();
-  $('wInfo').textContent = (w.items || []).length + ' annonces de ' + (w.login || '?') + ' lues le ' + fmt(w.t) + (items.length ? '' : ' · code Reply manquant ou vide');
+  $('wInfo').textContent = (w.items || []).length + ' annonces de @' + (w.login || '?') + (items.length ? '' : ', ajoute ton code Reply');
   pendingMap = Object.assign({}, CFG.map || {});
   const T = $('mapT'); T.replaceChildren();
   (w.items || []).forEach(a => {
-    const tr = el('tr'), t1 = el('td', '', a.title + (a.price ? ' · ' + a.price + ' €' : '')), t2 = el('td'); t2.style.width = '46%';
+    const tr = el('tr'), t1 = el('td', '', a.title), t2 = el('td');
     const sel = el('select'); sel.append(new Option('Aucun post-it', '')); items.forEach(i => sel.append(new Option(i.name, i.id)));
     const g = pendingMap[a.id] || (guess(a.title, items) || {}).id || ''; sel.value = g; if (g) pendingMap[a.id] = g;
     sel.onchange = () => { if (sel.value) pendingMap[a.id] = sel.value; else delete pendingMap[a.id]; };
     t2.append(sel); tr.append(t1, t2); T.append(tr);
   });
-  $('mapSaveRow').hidden = !(w.items || []).length;
+  $('mapSave').hidden = !(w.items || []).length;
 }
-$('mapSave').onclick = () => saveCfg({ map: pendingMap || {} }, 'Liens enregistrés');
-$('loadW').onclick = async () => { await cmd('wardrobe'); $('wInfo').textContent = 'Demandé à l\'extension, réponse dans la minute…'; };
-$('reloadReply').onclick = async () => { await cmd('reloadReply'); toast('Rechargement demandé'); };
+$('mapSave').onclick = () => save({ map: pendingMap || {} }, 'Liens enregistrés');
+$('loadW').onclick = async () => { await cmd('wardrobe'); $('wInfo').textContent = 'L\'extension lit tes annonces…'; };
 
-/* ---------- diagnostic ---------- */
-$('diag').onclick = async () => { await cmd('diagnostic'); $('diagOut').hidden = false; $('diagOut').textContent = 'Demandé à l\'extension, réponse dans la minute…'; };
+/* diagnostic */
+$('diag').onclick = async () => { await cmd('diagnostic'); $('diagOut').hidden = false; $('diagOut').textContent = 'Diagnostic en cours, réponse dans la minute…'; };
 function paintDiag(d) {
   $('diagOut').hidden = false;
   const lines = Object.entries(d).filter(([, v]) => v && typeof v === 'object').map(([k, v]) => (v.ok ? '✅ ' : '❌ ') + k + (v.ok ? '' : ' (' + (v.status || '') + ' ' + (v.detail || '') + ')'));
-  $('diagOut').textContent = 'Diagnostic du ' + fmt(d.t) + (d.error ? '\n❌ ' + d.error : '') + '\n' + lines.join('\n') + '\n\nCSRF ' + (d.csrf ? 'trouvé' : 'absent') + '\n\n' + JSON.stringify(d, null, 1);
+  $('diagOut').textContent = 'Diagnostic de ' + hm(d.t) + (d.error ? '\n❌ ' + d.error : '') + '\n' + lines.join('\n') + '\n\n' + JSON.stringify(d, null, 1);
 }
-setInterval(paintState, 60e3);
 </script>
 </body></html>
