@@ -226,7 +226,8 @@ body.msgv{overflow:hidden}
   html,body{overflow-x:hidden}.mbar .seg{flex:1}.mbar .seg button{flex:1}
   .crown .big b{font-size:22px}.arts{grid-template-columns:1fr}}
 @media (max-width:760px){.msg{grid-template-columns:1fr}.msg.open .list{display:none}.msg:not(.open) .thr{display:none}.back{display:inline-flex}
-  .b{max-width:86%;font-size:14.5px}.cmp textarea{font-size:16px}.send,.att{width:44px;height:44px}.cv{padding:12px}.b .x{display:grid;opacity:.75}
+  .b{max-width:86%;font-size:14.5px}.cmp textarea{font-size:16px}.send,.att{width:44px;height:44px}.cv{padding:12px}
+  .th{padding:8px 10px;gap:8px}.th .av{width:32px;height:32px}.offb{padding:0 10px;height:32px;font-size:12.5px}.itm{flex-wrap:wrap;padding:8px 10px;gap:6px 8px}.itm .sp{flex:1 1 60%;font-size:12.5px}.itm .lk{margin-top:0}
   .mbar{gap:6px;margin-bottom:8px}.mbar .mu{display:none}}
 
 
@@ -855,7 +856,7 @@ function paintProg() {
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = EXTV || '0.12.0', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = EXTV || '0.12.1', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
@@ -898,7 +899,7 @@ function paintList() {
     const tx = el('div', 'tx'), b = el('b', '', c.who || 'Conversation');
     if (many) b.append(el('span', 'mu', '@' + c.login));
     if (isPin(c)) b.append(el('span', 'pin', '📌'));
-    b.append(el('em', '', dayHm(c.t))); tx.append(b, el('span', '', c.text || ''));
+    b.append(el('em', '', dayHm(c.t))); tx.append(b, el('span', '', unesc(c.text || '')));
     r.append(avatar(c.photo, c.who), tx); if (unr) r.append(el('i', 'nd'));
     r.oncontextmenu = e => { e.preventDefault(); ctxMenu(e.clientX, e.clientY, c); };
     r.onclick = () => openConv(c); L.append(r);
@@ -928,7 +929,7 @@ function paintThread() {
   h.append(bk, avatar((d && d.photo) || SEL.photo, SEL.who), who);
   { const row = { id: SEL.id, login: SEL.login, t: (d && d.upd) || 0 }; const arc = isArc(Object.assign(row, (INB[SEL.login] && INB[SEL.login].list.find(r => String(r.id) === String(SEL.id))) || {}));
     const ab = el('button', 'ib', arc ? '⤒' : '⤓'); ab.title = arc ? 'Désarchiver' : 'Archiver'; ab.onclick = () => archive(SEL, !arc); h.append(ab); }
-  if (d && d.txId) { const ob = el('button', 'offb', 'Faire une offre'); ob.onclick = () => makeOffer(d); h.append(ob); }
+  if (d && d.txId) { const ob = el('button', 'offb', innerWidth <= 560 ? 'Offre' : 'Faire une offre'); ob.onclick = () => makeOffer(d); h.append(ob); }
   T.append(h);
   if (d && d.item && d.item.title) {
     const it = el('div', 'itm'); if (d.item.photo) { const i = el('img'); i.src = d.item.photo; it.append(i); }
@@ -940,7 +941,7 @@ function paintThread() {
   const B = el('div', 'bub');
   if (!d) {
     const late = SEL.asked && Date.now() - SEL.asked > 25e3;
-    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.12.0') + '.' : 'Chargement de la conversation…'));
+    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.12.1') + '.' : 'Chargement de la conversation…'));
     if (!late) { clearTimeout(paintThread._t); paintThread._t = setTimeout(paintThread, 26e3); }
   }
   else (d.messages || []).forEach(m => {
@@ -952,7 +953,7 @@ function paintThread() {
       x.append(pr);
       const stt = m.status || (m.cur ? 'En attente' : '');
       if (stt) x.append(el('div', 'stt', stt));
-    } else if (m.text) x.append(document.createTextNode(m.text));
+    } else if (m.text) x.append(document.createTextNode(unesc(m.text)));
     if (!m.sys && m.t) x.append(el('small', '', dayHm(m.t)));
     if (m.me && m.del) { const k = el('button', 'x', '✕'); k.title = 'Supprimer'; k.onclick = e => { e.stopPropagation(); removeMsg(m); }; x.append(k); x.onclick = () => x.classList.toggle('tap'); }
     if (m.oid && m.open && d.txId && !DONEO.has(m.oid)) {
@@ -1005,6 +1006,7 @@ $('thr').addEventListener('drop', e => { e.preventDefault(); $('thr').classList.
 const grow = () => { const ta = $('ta'); if (!ta) return; ta.style.height = 'auto'; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; };
 const whenTxt = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 16 ? "durant l'après midi" : h < 19 ? 'durant la soirée' : 'demain matin'; };
 const fillTpl = (t, d) => String(t).replace(/\{(\w+)\}/g, (m, k) => k === 'date' ? whenTxt() : k === 'prix' ? (d && d.prices ? d.prices.ideal + ' €' : '') : m).replace(/\s{2,}/g, ' ').trim();
+const unesc = t => String(t).replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 let ATT = [];
 /* ---------- ventes : 👑 et le compte de chaque semaine ---------- */
 const SALES = {};
@@ -1297,7 +1299,7 @@ const FFS = (() => {
 })();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='4a975f76';
+window.REPLY_V='f7f80a09';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
