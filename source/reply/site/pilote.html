@@ -663,13 +663,13 @@ function paintProg() {
     if (waiting) {
       const late = Date.now() - asked > 90e3;
       r.classList.toggle('err', late); bar.classList.toggle('ind', !late); fill.style.width = late ? '100%' : '30%';
-      txt = late ? 'l\'extension ne répond pas, vérifie qu\'elle est en 0.6.1 et que Chrome est ouvert' : 'en attente de l\'extension…';
+      txt = late ? 'l\'extension ne répond pas, vérifie que Chrome est ouvert sur Vinted' : 'en attente de l\'extension…';
     } else if (p.done && p.error) {
       r.classList.add('err'); fill.style.width = '100%'; txt = 'arrêté · ' + p.error + (p.count ? ' · ' + p.count + ' conversations déjà chargées' : '');
     } else if (p.done) {
       r.classList.add('ok'); fill.style.width = '100%'; txt = '✓ ' + p.count + ' conversations chargées';
     } else if (Date.now() - p.t > 120e3) {
-      r.classList.add('err'); fill.style.width = '100%'; txt = 'bloqué depuis ' + Math.round((Date.now() - p.t) / 60e3) + ' min · installe l\'extension 0.6.6 puis « Tout recharger »';
+      r.classList.add('err'); fill.style.width = '100%'; txt = 'bloqué depuis ' + Math.round((Date.now() - p.t) / 60e3) + ' min · vérifie que Chrome est ouvert sur Vinted';
     } else if (p.entries) {
       /* barre réelle : conversations chargées sur le total annoncé par Vinted */
       const n = Math.min(p.loaded || p.count, p.entries);
@@ -677,14 +677,15 @@ function paintProg() {
     } else if (p.total) {
       fill.style.width = Math.max(2, Math.round(100 * p.page / p.total)) + '%'; txt = (p.loaded || p.count) + ' conversations · page ' + p.page + ' sur ' + p.total;
     } else {
-      fill.style.width = '0%'; txt = (p.loaded || p.count) + ' conversations chargées, total pas encore connu';
+      /* Vinted lit sa messagerie par curseur, sans annoncer le total : le compteur est réel, la barre avance tant que ça charge */
+      bar.classList.add('ind'); txt = (p.loaded || p.count || 0) + ' conversations chargées · page ' + (p.page || 0) + ' · chargement…';
     }
     r.dataset.l = l;
     r.append(avatar(photoFor(l, (ST.accounts && ST.accounts[l] || {}).photo), l), el('b', '', '@' + l), bar, el('small', '', txt));
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = EXTV || '0.7.3', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = EXTV || '0.8.0', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
@@ -789,7 +790,7 @@ async function makeOffer(d) {
 
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='b9b30516';
+window.REPLY_V='f763c70d';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
