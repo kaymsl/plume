@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ajouter un compte · Reply Pilote</title>
+<link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#0b1026">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1026;--pn:#131a38;--pn2:#1a2247;--bd:#252f5e;--tx:#e8ecff;--mu:#9aa3d1;--ac:#7c9cff;--ok:#5fd39b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+.box{width:min(440px,100%);text-align:center}
+.box>img{width:60px;height:60px;border-radius:18px}
+h1{font-size:22px;margin:14px 0 4px}
+.mu{color:var(--mu);font-size:13.5px}
+.bar{display:flex;gap:6px;justify-content:center;margin:18px 0}
+.bar i{width:34px;height:5px;border-radius:9px;background:var(--bd);transition:.3s}
+.bar i.on{background:var(--ac)}
+.card{background:var(--pn);border:1px solid var(--bd);border-radius:24px;padding:20px;text-align:left}
+.st{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
+.ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--bd);display:grid;place-items:center;font-size:13px;flex:0 0 auto;color:transparent;transition:.2s}
+.st.ok .ck{background:var(--ok);border-color:var(--ok);color:#0b1026}
+.st.now .ck{border-color:var(--ac)}
+.st b{display:block;font-size:14.5px}
+ol{margin:6px 0 0;padding-left:18px;color:var(--mu);font-size:13px;line-height:1.6}
+.btn{display:inline-block;background:var(--ac);color:#0b1026;font-weight:700;text-decoration:none;border-radius:14px;padding:11px 16px;margin-top:10px;border:0;font:inherit;cursor:pointer}
+.vcard{display:flex;align-items:center;gap:12px;background:var(--pn2);border-radius:16px;padding:10px 12px;margin-top:8px}
+.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#f4b8e4,#7c9cff);display:grid;place-items:center;font-weight:700;color:#0b1026;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.done{margin-top:16px;text-align:center}
+</style></head><body>
+<div class="box">
+  <img src="/icon-192.png" alt="">
+  <h1 id="title">Installe Reply Pilote dans cette fenêtre</h1>
+  <div class="mu" id="sub">Une fois l'extension installée et connectée, cette page avance toute seule.</div>
+  <div class="bar"><i id="b1"></i><i id="b2"></i><i id="b3"></i></div>
+  <div class="card" id="steps"></div>
+  <div class="done" id="done" hidden><a class="btn" href="/pilote.html">Ouvrir le panneau</a></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+let BR = null, n = 0;
+addEventListener('message', e => { if (e.source === window && e.data && e.data.ffPilote) { BR = e.data.ffPilote; paint(); } });
+const ask = tick => postMessage({ ffPiloteAsk: true, tick: !!tick }, location.origin);
+function paint() {
+  const inst = !!BR, conn = !!(BR && BR.email), v = BR && BR.vinted && BR.vinted.login ? BR.vinted : null;
+  $('b1').className = inst ? 'on' : ''; $('b2').className = conn ? 'on' : ''; $('b3').className = v ? 'on' : '';
+  $('title').textContent = v ? '@' + v.login + ' est relié' : !inst ? 'Installe Reply Pilote dans cette fenêtre' : !conn ? 'Connecte l\'extension' : 'Ouvre le compte Vinted';
+  $('sub').textContent = v ? 'Il apparaît dans ton panneau. Garde ce navigateur ouvert.' : 'Une fois chaque étape faite, cette page avance toute seule.';
+  $('done').hidden = !v;
+  const S = $('steps'); S.replaceChildren();
+  const step = (ok, now, title, body) => { const r = el('div', 'st' + (ok ? ' ok' : now ? ' now' : '')); r.append(el('div', 'ck', '✓')); const t = el('div'); t.append(el('b', '', title)); if (body) t.append(body); r.append(t); S.append(r); };
+  let b = null;
+  if (!inst) { b = el('div'); b.innerHTML = '<ol><li>Télécharge l\'extension et décompresse-la (clic droit, Extraire tout)</li><li>Ouvre chrome://extensions et active le Mode développeur</li><li>Clique sur Charger l\'extension non empaquetée et choisis le dossier reply-pilote</li><li>Recharge cette page</li></ol>'; const a = el('a', 'btn', 'Télécharger l\'extension'); a.href = '/reply-pilote.zip'; a.setAttribute('download', ''); b.append(a); }
+  step(inst, !inst, 'Extension Reply Pilote installée', b);
+  step(conn, inst && !conn, conn ? 'Connectée à ' + BR.email : 'Connectée à ton compte FoxFlow', inst && !conn ? el('div', 'mu', 'Clique sur le renard en haut à droite de Chrome et connecte-toi avec ton compte FoxFlow.') : null);
+  let vb = null;
+  if (v) { vb = el('div', 'vcard'); const av = el('div', 'av'); if (v.photo) { const i = el('img'); i.src = v.photo; av.append(i); } else av.textContent = v.login[0].toUpperCase(); const t = el('div'); t.append(el('b', '', '@' + v.login), el('div', 'mu', 'Ouvert dans ce navigateur')); vb.append(av, t); }
+  else if (conn) { vb = el('div'); vb.append(el('div', 'mu', 'Connecte-toi à Vinted dans ce profil Chrome, la coche se valide toute seule.')); const a = el('a', 'btn', 'Ouvrir Vinted'); a.href = 'https://www.vinted.fr/'; a.target = '_blank'; vb.append(a); }
+  step(!!v, conn && !v, 'Compte Vinted relié', vb);
+}
+paint(); ask(true);
+setInterval(() => { ask(++n % 6 === 0); if (!BR) paint(); }, 2500);
+</script>
+</body></html>

@@ -91,6 +91,23 @@ h2 .n{background:var(--ac);color:#0b1026;border-radius:99px;font-size:12px;paddi
 table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 0;border-top:1px solid var(--bd)}td+td{padding-left:10px;width:50%}
 pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--pn2);border-radius:12px;padding:10px;max-height:260px;overflow:auto}
 
+/* ajout de compte */
+.acc.add{border-style:dashed;cursor:pointer;color:var(--mu);min-width:170px;justify-content:center}
+.acc.add:hover{border-color:var(--ac);color:var(--tx)}
+.acc.add .av{background:var(--pn2);color:var(--ac);font-size:28px}
+.modal{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(5,8,20,.6);z-index:8;opacity:0;pointer-events:none;transition:.25s}
+.modal.open{opacity:1;pointer-events:auto}
+.mbox{width:min(460px,100%);background:var(--pn);border:1px solid var(--bd);border-radius:24px;padding:20px;max-height:90vh;overflow:auto}
+.steps{display:grid;gap:12px;margin:14px 0}
+.st{display:flex;gap:12px;align-items:flex-start}
+.st .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--bd);display:grid;place-items:center;font-size:13px;flex:0 0 auto;color:transparent;transition:.2s}
+.st.ok .ck{background:var(--ok);border-color:var(--ok);color:#0b1026}
+.st.now .ck{border-color:var(--ac)}
+.st b{display:block;font-size:14.5px}.st .mu{margin-top:2px}
+.st ol{margin:6px 0 0;padding-left:18px;color:var(--mu);font-size:13px;line-height:1.6}
+.vcard{display:flex;align-items:center;gap:12px;background:var(--pn2);border-radius:16px;padding:10px 12px;margin-top:8px}
+.vcard .av{width:40px;height:40px;font-size:16px}
+hr{border:0;border-top:1px solid var(--bd);margin:16px 0}
 /* connexion */
 .login{max-width:380px;margin:14vh auto 0;text-align:center}
 .login img{width:64px;height:64px;border-radius:20px}
@@ -146,7 +163,7 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--pn
 
   <div class="grp"><b>Comptes Vinted</b>
     <div class="chips" id="chips"></div>
-    <div class="row" style="margin-top:10px"><input id="newAcc" placeholder="Ajouter un pseudo"><button class="btn" id="addAcc">Ajouter</button></div>
+    <div class="mu" style="margin-top:10px">Un compte s'ajoute tout seul dès que l'extension le voit ouvert. Pour en ajouter un, utilise « Ajouter un compte » sur l'accueil.</div>
   </div>
 
   <div class="grp"><b>Horaires</b>
@@ -160,6 +177,7 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--pn
   </div>
 
   <div class="grp"><b>Outils</b>
+    <select id="toolAcc" style="margin-bottom:10px"></select>
     <div class="row" style="flex-wrap:wrap"><button class="btn" id="loadW">Relier mes annonces</button><button class="btn" id="diag">Diagnostic</button><button class="btn" id="clearQ">Vider la file</button></div>
     <div class="mu" id="wInfo" style="margin-top:10px"></div>
     <table id="mapT"></table>
@@ -169,6 +187,15 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--pn
 
   <div class="row" style="margin-top:20px"><span class="mu sp" id="who"></span><button class="btn" id="out">Déconnexion</button></div>
 </aside>
+<div class="modal" id="addM"><div class="mbox">
+  <div class="row"><b style="font-size:17px">Ajouter un compte Vinted</b><span class="sp"></span><button class="ib" id="addClose">✕</button></div>
+  <div class="mu" style="margin-top:4px">Dans ce navigateur</div>
+  <div class="steps" id="steps"></div>
+  <hr>
+  <b>Ajouter un autre compte ?</b>
+  <div class="mu" style="margin:4px 0 10px">Il s'ajoute depuis son propre profil Chrome. Copie ce lien, puis colle-le dans un nouvel onglet de ce profil.</div>
+  <button class="btn pri" id="copyLink" style="width:100%;padding:12px">Copier le lien d'ajout</button>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
@@ -183,7 +210,7 @@ const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('o
 firebase.initializeApp({ apiKey: "AIzaSyDH3qAyc2XEWL992yrd3nlIDRqwnxpxJEQ", authDomain: "foxflow-resell.firebaseapp.com", projectId: "foxflow-resell", storageBucket: "foxflow-resell.firebasestorage.app", messagingSenderId: "637026538217", appId: "1:637026538217:web:acb99514290523aeb3d678" });
 const auth = firebase.auth(), db = firebase.firestore();
 const DEF = { paused: false, mode: 'draft', accounts: ['noemie_riel'], syncCode: '', ntfyTopic: '', startH: 7, endH: 22, map: {} };
-let U = null, CFG = Object.assign({}, DEF), ST = {}, unsub = [], showAll = false;
+let U = null, CFG = Object.assign({}, DEF), ST = {}, STS = {}, subs = {}, unsub = [], showAll = false, BR = null;
 const ref = d => db.collection('users').doc(U.uid).collection('kv').doc(d);
 const parse = s => { try { return s && s.exists ? JSON.parse(s.data().j) : null; } catch { return null; } };
 const put = (d, v) => ref(d).set({ j: JSON.stringify(v), t: Date.now() }, { merge: true });
@@ -209,11 +236,45 @@ auth.onAuthStateChanged(u => {
   $('vLogin').hidden = !!u; $('vApp').hidden = !u;
   if (!u) return;
   $('who').textContent = u.email;
-  unsub.push(ref('pilote-config').onSnapshot(s => { const c = parse(s); if (c) CFG = Object.assign({}, DEF, c); fillSet(); paint(); }));
-  unsub.push(ref('pilote-state').onSnapshot(s => { ST = parse(s) || {}; paint(); fillSet(); }));
-  unsub.push(ref('pilote-wardrobe').onSnapshot(s => { const w = parse(s); if (w) paintWardrobe(w); }));
-  unsub.push(ref('pilote-diag').onSnapshot(s => { const d = parse(s); if (d) paintDiag(d); }));
+  unsub.push(ref('pilote-config').onSnapshot(s => { const c = parse(s); if (c) CFG = Object.assign({}, DEF, c); follow(); fillSet(); paint(); }));
+  unsub.push(() => { Object.values(subs).forEach(f => f()); subs = {}; STS = {}; });
 });
+
+/* un état par compte : chaque profil Chrome a son extension */
+function follow() {
+  const want = new Set(CFG.accounts || []);
+  for (const l of Object.keys(subs)) if (!want.has(l)) { subs[l](); delete subs[l]; delete STS[l]; }
+  for (const l of want) if (!subs[l]) subs[l] = ref('pilote-state-' + l).onSnapshot(s => { STS[l] = parse(s) || {}; merge(); });
+  merge(); toolAcc();
+}
+function merge() {
+  const all = Object.values(STS);
+  ST = {
+    seen: Math.max(0, ...all.map(x => x.seen || 0)),
+    drafts: all.flatMap(x => (x.drafts || []).map(d => Object.assign({ login: x.login }, d))),
+    queue: all.flatMap(x => (x.queue || []).map(d => Object.assign({ login: x.login }, d))),
+    journal: all.flatMap(x => (x.journal || []).map(j => Object.assign({ login: x.login }, j))).sort((a, b) => b.t - a.t),
+    accounts: Object.fromEntries(all.filter(x => x.login).map(x => [x.login, { photo: x.photo, seen: x.seen }])),
+    templates: (all.find(x => x.templates) || {}).templates || null,
+    posts: Math.max(0, ...all.map(x => x.posts || 0))
+  };
+  paint(); fillSet();
+}
+let toolW = null, toolD = null;
+function toolAcc() {
+  const sel = $('toolAcc'), cur = sel.value;
+  sel.replaceChildren(...(CFG.accounts || []).map(l => new Option('@' + l, l)));
+  if (cur && (CFG.accounts || []).includes(cur)) sel.value = cur;
+  watchTools();
+}
+function watchTools() {
+  const l = $('toolAcc').value; if (toolW) toolW(); if (toolD) toolD(); toolW = toolD = null;
+  $('mapT').replaceChildren(); $('mapSave').hidden = true; $('diagOut').hidden = true; $('wInfo').textContent = '';
+  if (!l) return;
+  toolW = ref('pilote-wardrobe-' + l).onSnapshot(s => { const w = parse(s); if (w) paintWardrobe(w); });
+  toolD = ref('pilote-diag-' + l).onSnapshot(s => { const d = parse(s); if (d) paintDiag(d); });
+}
+$('toolAcc').onchange = watchTools;
 
 /* écran principal */
 const live = () => ST.seen && Date.now() - ST.seen < 7 * 60e3;
@@ -229,6 +290,7 @@ function paint() {
     const l = el('span', 'link'); l.append(el('i', 'dot' + (on ? ' on' : '')), on ? 'Lié' : 'Non lié'); t.append(l);
     c.append(av, t); A.append(c);
   });
+  const add = el('button', 'acc add'); const pa = el('div', 'av', '+'); add.append(pa, el('b', '', 'Ajouter un compte')); add.onclick = openAdd; A.append(add);
   /* interrupteur */
   $('sw').className = 'sw' + (CFG.paused ? '' : ' on');
   $('swT').textContent = CFG.paused ? 'Pilote en pause' : 'Pilote actif';
@@ -248,7 +310,8 @@ function paint() {
   const J = (ST.journal || []).filter(j => new Date(j.t).toDateString() === day);
   const E = $('act'); E.replaceChildren();
   if (!J.length) E.append(el('div', 'ev', 'Pas encore d\'activité aujourd\'hui'));
-  (showAll ? J : J.slice(0, 6)).forEach(j => { const r = el('div', 'ev ' + j.kind); r.append(el('i'), el('span', '', j.text), el('time', '', hm(j.t))); E.append(r); });
+  const many = (CFG.accounts || []).length > 1;
+  (showAll ? J : J.slice(0, 6)).forEach(j => { const r = el('div', 'ev ' + j.kind); r.append(el('i'), el('span', '', (many && j.login ? '@' + j.login + ' · ' : '') + j.text), el('time', '', hm(j.t))); E.append(r); });
   $('more').hidden = J.length <= 6 || showAll;
 }
 const KIND = { fav: ['♥', 'Favori'], counter: ['€', 'Offre reçue'], relance: ['↺', 'Relance'], accept: ['✓', 'Prix idéal atteint'] };
@@ -263,12 +326,13 @@ function card(d) {
   if (d.type === 'counter') sub += ' ' + d.offered + ' € · je propose ' + d.price + ' €';
   if (d.type === 'accept') sub += ' · ' + d.price + ' € à accepter';
   if (d.dueAt > Date.now()) sub += ' · vers ' + hm(d.dueAt);
+  if ((CFG.accounts || []).length > 1 && d.login) sub += ' · @' + d.login;
   tx.append(el('span', '', sub)); c.append(tx);
   if (!d.queued) {
     const no = el('button', 'rb no', '✕'); no.title = 'Ignorer';
-    no.onclick = async () => { c.style.opacity = .4; await cmd('dismiss', { key: d.key }); toast('Ignoré'); };
+    no.onclick = async () => { c.style.opacity = .4; await cmd('dismiss', { key: d.key, login: d.login }); toast('Ignoré'); };
     const yes = el('button', 'rb yes', '✓'); yes.title = d.type === 'accept' ? 'Accepter' : 'Envoyer';
-    yes.onclick = async () => { c.style.opacity = .4; await cmd('approve', { key: d.key }); toast('Part dans la minute'); };
+    yes.onclick = async () => { c.style.opacity = .4; await cmd('approve', { key: d.key, login: d.login }); toast('Part dans la minute'); };
     c.append(no, yes);
   }
   return c;
@@ -289,7 +353,7 @@ function fillSet(force) {
   if (force || !(a && $('drw').contains(a) && a.tagName === 'INPUT')) { $('syncCode').value = CFG.syncCode || ''; $('ntfyTopic').value = CFG.ntfyTopic || ''; }
   $('startH').value = CFG.startH; $('endH').value = CFG.endH;
   const ch = $('chips'); ch.replaceChildren();
-  (CFG.accounts || []).forEach(l => { const c = el('span', 'chip', '@' + l); const x = el('button', '', '✕'); x.onclick = () => save({ accounts: CFG.accounts.filter(v => v !== l) }, 'Compte retiré'); c.append(x); ch.append(c); });
+  (CFG.accounts || []).forEach(l => { const c = el('span', 'chip', '@' + l); const x = el('button', '', '✕'); x.onclick = () => { if (confirm('Retirer @' + l + ' du pilote ? Rien ne partira plus sur ce compte.')) save({ accounts: CFG.accounts.filter(v => v !== l), removed: (CFG.removed || []).concat(l) }, 'Compte retiré'); }; c.append(x); ch.append(c); });
   const T = ST.templates;
   $('replyInfo').textContent = !CFG.syncCode ? 'Ajoute ton code pour que le pilote lise tes prix et tes messages.' : ST.posts ? ST.posts + ' post-its lus par l\'extension' : 'L\'extension va lire Reply dans la minute';
   const box = $('tpls'); box.replaceChildren();
@@ -303,7 +367,6 @@ $('syncCode').oninput = () => later(() => { save({ syncCode: $('syncCode').value
 $('ntfyTopic').oninput = () => later(() => save({ ntfyTopic: $('ntfyTopic').value.trim() }, 'Sujet enregistré'));
 $('startH').onchange = () => save({ startH: +$('startH').value }, 'Horaires enregistrés');
 $('endH').onchange = () => save({ endH: +$('endH').value }, 'Horaires enregistrés');
-$('addAcc').onclick = () => { const v = $('newAcc').value.trim().replace(/^@/, ''); if (!v) return; if (!(CFG.accounts || []).includes(v)) save({ accounts: (CFG.accounts || []).concat(v) }, 'Compte ajouté'); $('newAcc').value = ''; };
 $('genTopic').onclick = () => { const t = 'ffpilote-' + crypto.getRandomValues(new Uint32Array(2)).join('').slice(0, 14); $('ntfyTopic').value = t; save({ ntfyTopic: t }, 'Sujet créé'); };
 $('testNotif').onclick = async () => { await cmd('testNotif'); toast('Notification de test demandée'); };
 $('clearQ').onclick = async () => { if (confirm('Vider la file ? Les envois prévus sont annulés.')) { await cmd('clearQueue'); toast('File vidée'); } };
@@ -332,10 +395,35 @@ async function paintWardrobe(w) {
   $('mapSave').hidden = !(w.items || []).length;
 }
 $('mapSave').onclick = () => save({ map: pendingMap || {} }, 'Liens enregistrés');
-$('loadW').onclick = async () => { await cmd('wardrobe'); $('wInfo').textContent = 'L\'extension lit tes annonces…'; };
+$('loadW').onclick = async () => { await cmd('wardrobe', { login: $('toolAcc').value }); $('wInfo').textContent = 'L\'extension lit tes annonces…'; };
+
+/* ajout de compte, comme chez Bleam : les coches se valident toutes seules */
+window.addEventListener('message', e => { if (e.source === window && e.data && e.data.ffPilote) { BR = e.data.ffPilote; if ($('addM').classList.contains('open')) paintSteps(); } });
+const ask = tick => window.postMessage({ ffPiloteAsk: true, tick: !!tick }, location.origin);
+let addTimer = 0, addTick = 0;
+function openAdd() { $('addM').classList.add('open'); paintSteps(); ask(true); clearInterval(addTimer); addTimer = setInterval(() => { ask(++addTick % 6 === 0); paintSteps(); }, 2500); }
+function closeAdd() { $('addM').classList.remove('open'); clearInterval(addTimer); }
+$('addClose').onclick = closeAdd; $('addM').onclick = e => { if (e.target === $('addM')) closeAdd(); };
+$('copyLink').onclick = async () => { try { await navigator.clipboard.writeText('https://foxflow-reply.web.app/ajouter.html'); $('copyLink').textContent = '✓ Lien copié'; setTimeout(() => $('copyLink').textContent = 'Copier le lien d\'ajout', 2500); } catch { prompt('Copie ce lien', 'https://foxflow-reply.web.app/ajouter.html'); } };
+function paintSteps() {
+  const S = $('steps'); S.replaceChildren();
+  const inst = !!BR, conn = !!(BR && BR.email), v = BR && BR.vinted && BR.vinted.login ? BR.vinted : null;
+  const step = (ok, now, title, body) => { const r = el('div', 'st' + (ok ? ' ok' : now ? ' now' : '')); r.append(el('div', 'ck', '✓')); const t = el('div'); t.append(el('b', '', title)); if (body) t.append(body); r.append(t); S.append(r); };
+  let b = null;
+  if (!inst) { b = el('div'); b.innerHTML = '<ol><li>Télécharge l\'extension et décompresse-la (clic droit, Extraire tout)</li><li>Ouvre chrome://extensions et active le Mode développeur</li><li>Charger l\'extension non empaquetée, choisis le dossier reply-pilote</li><li>Recharge cette page</li></ol>'; const a = el('a', 'btn pri', 'Télécharger l\'extension'); a.href = '/reply-pilote.zip'; a.setAttribute('download', ''); a.style.cssText = 'display:inline-block;margin-top:8px;text-decoration:none'; b.append(a); }
+  step(inst, !inst, 'Extension Reply Pilote installée', b);
+  step(conn, inst && !conn, conn ? 'Extension connectée à ' + BR.email : 'Extension connectée à ton compte FoxFlow', inst && !conn ? el('div', 'mu', 'Clique sur le renard en haut à droite de Chrome et connecte-toi.') : null);
+  let vb = null;
+  if (v) {
+    vb = el('div', 'vcard'); const av = el('div', 'av'); if (v.photo) { const i = el('img'); i.src = v.photo; av.append(i); } else av.textContent = v.login[0].toUpperCase();
+    const t = el('div'); t.append(el('b', '', '@' + v.login), el('div', 'mu', 'Ouvert dans ce navigateur')); vb.append(av, t);
+    if ((CFG.removed || []).includes(v.login)) { const r = el('button', 'btn pri', 'Remettre dans le pilote'); r.onclick = () => save({ removed: CFG.removed.filter(x => x !== v.login), accounts: [...new Set((CFG.accounts || []).concat(v.login))] }, '@' + v.login + ' relié'); vb.append(el('span', 'sp'), r); }
+  } else if (conn) { vb = el('div', 'mu'); vb.textContent = 'Connecte-toi à Vinted dans ce profil Chrome, la coche se valide toute seule.'; }
+  step(!!v, conn && !v, 'Compte Vinted relié à Reply Pilote', vb);
+}
 
 /* diagnostic */
-$('diag').onclick = async () => { await cmd('diagnostic'); $('diagOut').hidden = false; $('diagOut').textContent = 'Diagnostic en cours, réponse dans la minute…'; };
+$('diag').onclick = async () => { await cmd('diagnostic', { login: $('toolAcc').value }); $('diagOut').hidden = false; $('diagOut').textContent = 'Diagnostic en cours, réponse dans la minute…'; };
 function paintDiag(d) {
   $('diagOut').hidden = false;
   const lines = Object.entries(d).filter(([, v]) => v && typeof v === 'object').map(([k, v]) => (v.ok ? '✅ ' : '❌ ') + k + (v.ok ? '' : ' (' + (v.status || '') + ' ' + (v.detail || '') + ')'));
