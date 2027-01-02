@@ -258,6 +258,10 @@ hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
     <div class="mu" style="margin-top:10px">Un compte s'ajoute tout seul dès que l'extension le voit ouvert. Pour en ajouter un, utilise « Ajouter un compte » sur l'accueil.</div>
   </div>
 
+  <div class="grp"><b>Téléphone pro</b>
+    <div class="row"><span class="mu sp" id="phTxt"></span><button class="btn" id="phBtn">Relier</button></div>
+  </div>
+
   <div class="grp"><b>Horaires</b>
     <div class="row"><select id="startH"></select><span class="mu">à</span><select id="endH"></select></div>
     <div class="mu" style="margin-top:8px">Favoris en 2 à 5 min, offres en 1 à 2 min. L'expédition annoncée suit l'heure toute seule.</div>
@@ -468,6 +472,8 @@ function fillSet(force) {
   const a = document.activeElement;
   if (force || !(a && $('drw').contains(a) && a.tagName === 'INPUT')) { $('syncCode').value = CFG.syncCode || ''; }
   $('startH').value = CFG.startH; $('endH').value = CFG.endH;
+  $('phTxt').textContent = CFG.ntfyTopic ? 'Relié, les notifications arrivent aussi sur le téléphone' : 'Notifications sur le PC seulement';
+  $('phBtn').textContent = CFG.ntfyTopic ? 'Voir le code' : 'Relier';
   const ch = $('chips'); ch.replaceChildren();
   (CFG.accounts || []).forEach(l => { const c = el('span', 'chip', '@' + l); const x = el('button', '', '✕'); x.onclick = async () => { if (await dialog('Retirer @' + l + ' ?', 'Rien ne partira plus sur ce compte.', { ok: 'Retirer' })) save({ accounts: CFG.accounts.filter(v => v !== l), removed: (CFG.removed || []).concat(l) }, 'Compte retiré'); }; c.append(x); ch.append(c); });
   const T = ST.templates;
@@ -477,6 +483,12 @@ function fillSet(force) {
     const r = el('div', 'tpl'); r.append(el('em', '', n), el('span', T[k] ? '' : 'nok', T[k] || 'introuvable dans Reply, texte par défaut')); box.append(r);
   });
 }
+$('phBtn').onclick = async () => {
+  let t = CFG.ntfyTopic;
+  if (!t) { t = 'ffpilote-' + crypto.getRandomValues(new Uint32Array(2)).join('').slice(0, 14); await save({ ntfyTopic: t }); }
+  const ok = await dialog('Relier ton téléphone pro', 'Installe l\'app gratuite ntfy sur le téléphone, touche +, puis colle ce code. Tu seras prévenue des favoris, des offres et des questions, même en mode Manuel.', { ok: 'Envoyer un test', cancel: 'Fermer', value: t });
+  if (ok !== null) { await cmd('testNotif'); toast('Test envoyé sur le PC et le téléphone'); }
+};
 let deb = 0;
 const later = (fn) => { clearTimeout(deb); deb = setTimeout(fn, 700); };
 $('syncCode').oninput = () => later(() => { save({ syncCode: $('syncCode').value.trim() }, 'Code enregistré'); cmd('reloadReply'); });
@@ -515,13 +527,15 @@ function vivid(h) { if (!/^#[0-9a-f]{6}$/i.test(h || '')) return '#7C9CFF'; let 
 /* messagerie, comme chez Bleam */
 const INB = {}, THR = {};
 let VIEW = 'home', FILTER = 'need', SEL = null, PENDING = [], liveT = 0;
+/* dit à l'extension que tu regardes la messagerie (et quelle conversation) : elle passe en temps réel */
+const beat = () => put('pilote-live', { t: Date.now(), conv: SEL ? { id: SEL.id, login: SEL.login } : null }).catch(() => {});
 const dayHm = t => { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? hm(t) : d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }); };
 function view(v) {
   VIEW = v; $('vHome').hidden = v !== 'home'; $('vMsg').hidden = v !== 'msg';
   $('tHome').className = v === 'home' ? 'on' : ''; $('tMsg').className = v === 'msg' ? 'on' : '';
   document.querySelector('#vApp').classList.toggle('wide', v === 'msg');
   clearInterval(liveT);
-  if (v === 'msg') { const beat = () => put('pilote-live', { t: Date.now() }).catch(() => {}); beat(); liveT = setInterval(beat, 45e3); cmd('tick'); paintList(); }
+  if (v === 'msg') { beat(); liveT = setInterval(beat, 30e3); cmd('tick'); paintList(); }
 }
 $('tHome').onclick = () => view('home'); $('tMsg').onclick = () => view('msg');
 function msgAcc() { const sel = $('mAcc'), cur = sel.value; sel.replaceChildren(new Option('Tous les comptes', ''), ...(CFG.accounts || []).map(l => new Option('@' + l, l))); sel.value = cur; }
@@ -590,7 +604,7 @@ function paintList() {
 async function openConv(c) {
   SEL = { id: c.id, login: c.login, who: c.who, photo: c.photo }; PENDING = [];
   $('msgBox').classList.add('open'); paintList(); paintThread();
-  await cmd('thread', { convId: c.id, login: c.login });
+  beat(); await cmd('thread', { convId: c.id, login: c.login });
 }
 function paintThread() {
   if (VIEW !== 'msg') return;
