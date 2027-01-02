@@ -42,6 +42,7 @@ body.embed .top img,body.embed .top h1{display:none}
 
 /* comptes, comme les puces de Reply */
 .accs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.card .by{font-size:12.5px;color:var(--mu);margin-top:-2px}.card .by b{color:var(--tx);font-weight:600}
 .crown{display:grid;gap:10px;background:var(--pn);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px;margin-bottom:18px}
 .crown .big{display:flex;align-items:baseline;gap:10px}.crown .big b{font-size:26px;font-weight:700}.crown .big span{color:var(--mu);font-size:13px}
 .crown .wk{display:flex;gap:6px;flex-wrap:wrap}.crown .wk span{font:11.5px var(--mono);color:var(--mu);border:1px solid var(--bd2);border-radius:99px;padding:3px 9px}.crown .wk span b{color:var(--tx)}
@@ -580,33 +581,42 @@ function paint() {
   /* cartes */
   const auto = CFG.mode === 'auto';
   const drafts = ST.drafts || [], queue = ST.queue || [];
-  const list = drafts.concat(auto ? queue.map(q => Object.assign({ queued: true }, q)) : []);
+  const list = drafts.concat(auto ? queue.map(q => Object.assign({ queued: true }, q)) : []).filter(d => !HID.has(d.key));
   $('hList').firstChild.textContent = auto ? 'En cours ' : 'À valider ';
   $('nd').hidden = !list.length; $('nd').textContent = list.length;
   const C = $('cards'); C.replaceChildren();
   if (!list.length) C.append(el('div', 'empty', auto ? 'Rien en attente, tout est parti ✨' : 'Tout est à jour ✨'));
   list.forEach(d => C.append(card(d)));
 }
-const KIND = { fav: 'Favori', counter: 'Offre reçue', relance: 'Relance', accept: 'Prix idéal' };
+const KIND = { fav: 'Favori', counter: 'Offre reçue', relance: 'Relance', accept: 'Prix idéal', answer: 'Réponse' };
+/* une carte ignorée ou envoyée disparaît tout de suite, et ne revient pas */
+const HID = new Set((() => { try { return JSON.parse(localStorage.getItem('ffHid') || '[]'); } catch { return []; } })());
+const hide = k => { HID.add(k); try { localStorage.setItem('ffHid', JSON.stringify([...HID].slice(-400))); } catch {} paint(); };
 function card(d) {
   const c = el('div', 'card ' + (d.type || ''));
   const hd = el('div', 'hd'); hd.append(el('span', 'lib', KIND[d.type] || 'Action'));
   if ((CFG.accounts || []).length > 1 && d.login) hd.append(el('span', 'mu', '@' + d.login));
   if (d.dueAt > Date.now()) hd.append(el('time', '', hm(d.dueAt)));
-  c.append(hd, el('b', 'ti', d.item || d.label));
+  const ti = el('b', 'ti', d.item || d.label);
+  c.append(hd, ti);
+  const row0 = d.convId && INB[d.login] && INB[d.login].list.find(r => String(r.id) === String(d.convId));
+  if (!d.who && row0) d.who = row0.who;
+  if (d.who) { const w = el('div', 'by'); w.append(el('span', '', 'acheteur '), el('b', '', d.who)); c.append(w); }
+  if (d.convId) { c.style.cursor = 'pointer'; c.onclick = e => { if (e.target.closest('button')) return; view('msg'); const row = (INB[d.login] && INB[d.login].list.find(r => String(r.id) === String(d.convId))) || { id: d.convId, who: d.who }; openConv(Object.assign({ login: d.login }, row)); }; }
   const pr = el('div', 'pr');
   const em = t => { const x = el('em', '', t); return x; };
   if (d.type === 'fav') pr.append('offre ', em(d.price + ' €'));
   else if (d.type === 'counter') pr.append('reçue ' + d.offered + ' € → je propose ', em(d.price + ' €'));
   else if (d.type === 'accept') pr.append('offre ', em(d.price + ' €'), ' à accepter');
-  else pr.append('« Etes vous toujours intéressée ? »');
+  else if (d.type === 'answer') pr.append(d.label.split('→').pop().trim());
+  else pr.append('« Êtes-vous toujours intéressée ? »');
   c.append(pr);
   if (!d.queued) {
     const a = el('div', 'acts');
     const no = el('button', 'rb', 'Ignorer');
-    no.onclick = async () => { c.style.opacity = .4; await cmd('dismiss', { key: d.key, login: d.login }); toast('Ignoré'); };
+    no.onclick = async () => { hide(d.key); await cmd('dismiss', { key: d.key, convId: d.convId, login: d.login }); toast('Ignoré'); };
     const yes = el('button', 'rb yes', d.type === 'accept' ? 'Accepter' : 'Envoyer');
-    yes.onclick = async () => { c.style.opacity = .4; await cmd('approve', { key: d.key, login: d.login }); toast('Part dans la minute'); };
+    yes.onclick = async () => { hide(d.key); await cmd('approve', { key: d.key, login: d.login }); toast('Envoi en cours'); };
     a.append(no, yes); c.append(a);
   }
   return c;
@@ -856,7 +866,7 @@ function paintProg() {
     rows.push(r);
   }
   /* état de chaque compte : ce qui bloque la synchro, en clair */
-  const LAST = EXTV || '0.12.1', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
+  const LAST = EXTV || '0.12.2', older = (a, b) => { const x = String(a || '0').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) < y[i]; } return false; };
   for (const l of CFG.accounts || []) {
     if (rows.some(r => r.dataset.l === l)) continue;
     const st = STS[l], h = (st && st.health) || {};
@@ -941,7 +951,7 @@ function paintThread() {
   const B = el('div', 'bub');
   if (!d) {
     const late = SEL.asked && Date.now() - SEL.asked > 25e3;
-    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.12.1') + '.' : 'Chargement de la conversation…'));
+    B.append(el('div', 'ph', late ? 'L\'extension de @' + SEL.login + ' ne répond pas. Vérifie que Chrome est ouvert sur ce compte, avec la version ' + (EXTV || '0.12.2') + '.' : 'Chargement de la conversation…'));
     if (!late) { clearTimeout(paintThread._t); paintThread._t = setTimeout(paintThread, 26e3); }
   }
   else (d.messages || []).forEach(m => {
@@ -1293,7 +1303,7 @@ const FFS = (() => {
 })();
 
 /* nouvelle version en ligne : petit bouton pour recharger, comme dans Plume */
-window.REPLY_V='c8b89049';
+window.REPLY_V='95f02809';
 (()=>{let shown=false;async function checkUpd(){if(shown||window!==top||/claude/.test(location.hostname))return;try{const r=await fetch('/version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).v;if(v&&v!==window.REPLY_V){shown=true;const b=document.createElement('button');b.className='updb';b.type='button';b.innerHTML='<b>Nouvelle version de Reply</b><span>Touche pour recharger</span>';b.onclick=()=>location.reload();document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'))}}catch(e){}}
 setTimeout(checkUpd,4000);setInterval(checkUpd,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})})();
 </script>
